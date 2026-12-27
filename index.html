@@ -788,6 +788,75 @@ body.has-raid .boss-banner,body.has-raid .spawn-banner{top:calc(100px + 112px + 
   body.has-raid .boss-banner,body.has-raid .spawn-banner{top:calc(90px + 98px + var(--safe-top) + var(--ticker-h) + var(--buff-h))}
 }
 @media (prefers-reduced-motion:reduce){.raid-fx,.raid-hpbar::after,.raid-alert-stripe,.chest-sheet .chest-glow,.chest-art{animation:none!important}}
+/* ============ 🛒 온라인 거래소 · 💰 판매 선택 · 🔨 전섭 실시간 경매 ============ */
+.sell-pop{display:grid;gap:8px;margin-top:12px}
+.sell-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 13px;border-radius:15px;border:1px solid rgba(125,220,250,.25);background:rgba(255,255,255,.045);color:#eaf9ff;cursor:pointer;font-family:inherit}
+.sell-opt:active{transform:scale(.985)}
+.sell-opt .so-ic{font-size:24px;flex:none}
+.sell-opt b{display:block;font-family:var(--font-display);font-weight:400;font-size:15px}
+.sell-opt small{display:block;font-size:11px;color:#8fb3c4;margin-top:2px;line-height:1.4}
+.sell-opt.gold-opt{border-color:rgba(255,210,100,.45);background:linear-gradient(160deg,rgba(255,205,90,.14),rgba(255,180,50,.05))}
+.sell-opt.online-opt{border-color:rgba(110,235,255,.5);background:linear-gradient(160deg,rgba(60,200,255,.14),rgba(40,120,255,.06))}
+.sell-fish-line{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+.sell-fish-line b{font-family:var(--font-display);font-weight:400;font-size:15px}
+.price-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.price-preset{padding:8px 4px;border-radius:11px;border:1px solid rgba(125,220,250,.28);background:rgba(255,255,255,.05);color:#eaf9ff;font-family:var(--font-display);font-size:12px;cursor:pointer;line-height:1.25}
+.price-preset b{display:block;font-size:13.5px;color:#ffe08a;font-weight:400}
+.price-preset em{display:block;font-style:normal;font-size:10px;color:#8fb3c4}
+.price-preset.on{border-color:#6fe9ff;background:rgba(80,210,255,.16);box-shadow:0 0 16px -6px #6fe9ff}
+.price-input-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.price-input-row input{flex:1;min-width:0;height:42px;border-radius:12px;border:1px solid rgba(125,220,250,.35);background:rgba(2,16,28,.8);color:#fff;padding:0 12px;font-family:var(--font-display);font-size:17px;text-align:right}
+.price-input-row span{color:#ffe08a;font-family:var(--font-display)}
+.price-note{margin:8px 0 12px;font-size:11px;color:#8fb3c4;line-height:1.5}
+.market-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.market-toolbar input,.market-toolbar select{height:36px;border-radius:11px;border:1px solid rgba(125,220,250,.25);background:rgba(2,16,28,.72);color:#eaf9ff;padding:0 10px;font-size:12.5px;font-family:inherit}
+.market-toolbar input{flex:1;min-width:120px}
+.mk-status{font-size:11.5px;color:#8fb3c4;margin:0 0 6px}
+.mk-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px;font-family:var(--font-display);font-size:14px;color:#cff3ff}
+.mk-section-title small{font-size:11px;color:#87a9bb;font-family:inherit}
+.mk-list{display:flex;flex-direction:column;gap:6px}
+.mk-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-left:3px solid var(--rc,#8fd7ea)}
+.mk-item .mk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mk-item .mk-name{font-family:var(--font-display);font-size:13.5px;color:#f2fcff}
+.mk-item .mk-meta{font-size:10.5px;color:#87a9bb}
+.mk-item .mk-price{font-family:var(--font-display);font-size:13px;color:#ffe08a;white-space:nowrap;text-align:right}
+.mk-item .mk-price small{display:block;font-size:10px;color:#87a9bb;font-family:inherit}
+.mk-item .btn{min-height:32px;padding:5px 9px;font-size:11.5px;border-radius:9px;flex:none}
+.mk-item.mine{border-left-color:#6fe9ff}
+.mk-item.mine .mk-price small{color:#8cecff}
+.mk-empty{padding:14px 10px;text-align:center;font-size:12px;color:#87a9bb;border:1px dashed rgba(125,220,250,.2);border-radius:12px}
+.admin-auction-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.admin-auction-grid .admin-inline{flex-wrap:nowrap;margin-top:0}
+.admin-auction-grid .admin-inline input{min-width:0;flex:1}
+/* 🔨 실시간 경매 카드 */
+.auction-card{position:fixed;left:50%;top:calc(96px + var(--safe-top) + var(--ticker-h));transform:translateX(-50%);z-index:71;width:min(430px,calc(100vw - 16px));padding:11px 13px 12px;border-radius:20px;background:linear-gradient(160deg,rgba(38,22,4,.96),rgba(6,16,26,.97));border:1.5px solid #ffd166;box-shadow:0 0 34px -6px rgba(255,180,60,.7),0 16px 40px rgba(0,0,0,.55);animation:bannerIn .3s ease-out}
+.auction-card[hidden]{display:none}
+.auction-card.done{border-color:rgba(125,220,250,.45);box-shadow:0 0 28px -10px rgba(110,220,255,.5),0 16px 40px rgba(0,0,0,.5)}
+.auction-card.win{border-color:#ffd166;box-shadow:0 0 40px -4px rgba(255,180,60,.85),0 16px 40px rgba(0,0,0,.55)}
+.auction-head{display:flex;align-items:center;gap:6px}
+.auction-tag{font-size:10.5px;padding:2px 7px;border-radius:99px;background:rgba(255,200,80,.2);border:1px solid rgba(255,200,80,.5);color:#ffe08a;font-family:var(--font-display)}
+.auction-timer{margin-left:auto;font-family:var(--font-display);font-size:15px;color:#ffd166}
+.auction-fish{display:flex;align-items:center;gap:8px;margin-top:7px}
+.auction-fish .af-emoji{font-size:24px;line-height:1}
+.auction-fish .af-name{font-family:var(--font-display);font-size:16px;color:#fff7df}
+.auction-fish .af-meta{font-size:11px;color:#c8b891}
+.auction-topbid{display:flex;align-items:baseline;gap:6px;margin-top:6px;padding:6px 9px;border-radius:11px;background:rgba(255,205,90,.1);border:1px solid rgba(255,205,90,.28)}
+.auction-topbid small{font-size:10.5px;color:#c8b891}
+.auction-topbid b{font-family:var(--font-display);font-size:17px;color:#ffe08a;font-weight:400}
+.auction-topbid span{margin-left:auto;font-size:11.5px;color:#fff1c9}
+.auction-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:7px;overflow:hidden}
+.auction-bar>div{height:100%;background:linear-gradient(90deg,#ffd166,#ff8a4c);width:100%;transition:width .25s linear}
+.auction-bids{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}
+.auction-bids .btn{min-height:34px;padding:4px 6px;font-size:12px;border-radius:10px}
+.auction-custom{display:flex;gap:5px;margin-top:6px}
+.auction-custom input{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid rgba(255,210,100,.35);background:rgba(2,14,24,.75);color:#fff;padding:0 9px;font-size:13px;text-align:right}
+.auction-custom .btn{min-height:36px;padding:4px 10px;font-size:12px;border-radius:10px}
+.auction-note{margin-top:6px;font-size:10.5px;color:#c8b891;text-align:center}
+.auction-result{margin-top:6px;padding:9px 10px;border-radius:12px;text-align:center;background:rgba(110,220,255,.1);border:1px solid rgba(110,220,255,.3)}
+.auction-result b{display:block;font-family:var(--font-display);font-weight:400;font-size:15px;color:#fff3c9}
+.auction-result small{display:block;font-size:11px;color:#a9cfdf;margin-top:3px}
+.auction-card.win .auction-result{background:rgba(255,205,90,.18);border-color:#ffd166}
+@media (max-width:640px){.price-presets{grid-template-columns:repeat(2,1fr)}.admin-auction-grid{grid-template-columns:1fr}.auction-card{top:calc(86px + var(--safe-top) + var(--ticker-h));padding:9px 10px 10px}.auction-fish .af-name{font-size:15px}}
 </style>
 </head>
 <body data-phase="idle" data-fever="" data-spawn="none" data-online="offline">
@@ -821,6 +890,7 @@ body.has-raid .boss-banner,body.has-raid .spawn-banner{top:calc(100px + 112px + 
       <button class="quick-btn" id="openCodex" type="button"><span aria-hidden="true">📖</span> 도감 <b id="codexCount">0/34</b></button>
       <button class="quick-btn" id="openShop" type="button"><span aria-hidden="true">🛍️</span> 상점 <b id="holdCountTag" class="hold-tag"></b></button>
       <button class="quick-btn" id="openMulti" type="button"><span aria-hidden="true">👥</span> 친구 <b id="roomCountTag"></b></button>
+      <button class="quick-btn" id="openMarket" type="button"><span aria-hidden="true">🛒</span> 거래소 <b id="marketCountTag"></b></button>
     </div>
     <div class="zone-chip" id="zoneChip" aria-live="polite"><span class="zone-dot" aria-hidden="true"></span><b id="curDepthLabel">0m</b><span id="curZoneLabel">햇살 바다</span></div>
   </div>
@@ -863,6 +933,24 @@ body.has-raid .boss-banner,body.has-raid .spawn-banner{top:calc(100px + 112px + 
       <div class="raid-alert-text" id="raidAlertText">심연의 거대 크라켄이 강림했다!</div>
       <div class="raid-alert-sub" id="raidAlertSub">모두 바다를 탭해서 함께 공격하세요!</div>
     </div>
+  </div>
+
+  <!-- ============ 🔨 전섭 실시간 경매 카드 ============ -->
+  <div id="auctionCard" class="auction-card" hidden role="dialog" aria-modal="false" aria-labelledby="auctionFishName">
+    <div class="auction-head"><span class="auction-tag">🔨 전섭 경매</span><span class="fine-note" id="auctionSubTag" style="font-size:10.5px;color:#c8b891"></span><span class="auction-timer" id="auctionTimer">60초</span></div>
+    <div class="auction-fish"><span class="af-emoji" id="auctionFishEmoji" aria-hidden="true">🐟</span><div><div class="af-name" id="auctionFishName">물고기</div><div class="af-meta" id="auctionFishMeta">0kg · 0cm</div></div></div>
+    <div class="auction-topbid"><small>현재 최고가</small><b id="auctionTopBid">0 🪙</b><span id="auctionTopBidder">입찰 없음</span></div>
+    <div class="auction-bar"><div id="auctionBarFill"></div></div>
+    <div id="auctionBidArea">
+      <div class="auction-bids">
+        <button class="btn gold" type="button" data-auc-add="500">+500</button>
+        <button class="btn gold" type="button" data-auc-add="2000">+2,000</button>
+        <button class="btn gold" type="button" data-auc-add="5000">+5,000</button>
+      </div>
+      <div class="auction-custom"><input id="auctionCustomBid" type="number" inputmode="numeric" min="1" placeholder="직접 입력(총 입찰가)"><button class="btn gold" id="auctionBidBtn" type="button">💰 입찰</button></div>
+      <div class="auction-note" id="auctionNote">최소 입찰가보다 높게 입찰하세요!</div>
+    </div>
+    <div class="auction-result" id="auctionResult" hidden></div>
   </div>
 
   <div id="spawnBanner" class="spawn-banner" hidden role="status" aria-live="polite">
@@ -1111,6 +1199,56 @@ body.has-raid .boss-banner,body.has-raid .spawn-banner{top:calc(100px + 112px + 
     </div>
   </div>
 
+  <!-- ============ 💰 판매 방법 선택 ============ -->
+  <div class="overlay overlay-top" id="sellChoiceModal" role="dialog" aria-modal="true" aria-labelledby="sellChoiceTitle">
+    <div class="sheet sheet-sm">
+      <div class="sheet-head">
+        <div><h2 id="sellChoiceTitle">💰 어떻게 팔까요?</h2><p class="sheet-sub" id="sellChoiceSub">물고기를 파는 방법을 골라 주세요.</p></div>
+        <button class="close-btn" type="button" data-close="sellChoiceModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="sell-fish-line" id="sellChoiceFish"></div>
+      <div class="sell-pop">
+        <button class="sell-opt gold-opt" id="sellChoiceNpc" type="button"><span class="so-ic" aria-hidden="true">🪙</span><div><b>가상에 팔기</b><small id="sellChoiceNpcSub">NPC에게 바로 팔고 코인을 받아요.</small></div></button>
+        <button class="sell-opt online-opt" id="sellChoiceOnline" type="button"><span class="so-ic" aria-hidden="true">🌐</span><div><b>온라인에 팔기</b><small>원하는 가격을 정해 온라인 거래소에 올려요. 다른 어부가 사 가면 코인이 자동 입금돼요!</small></div></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 🌐 온라인에 팔기 — 가격 정하기 ============ -->
+  <div class="overlay overlay-top" id="sellPriceModal" role="dialog" aria-modal="true" aria-labelledby="sellPriceTitle">
+    <div class="sheet sheet-sm">
+      <div class="sheet-head">
+        <div><h2 id="sellPriceTitle">🌐 온라인에 팔기</h2><p class="sheet-sub" id="sellPriceSub">원하는 판매 가격을 정해 주세요.</p></div>
+        <button class="close-btn" type="button" data-close="sellPriceModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="sell-fish-line" id="sellPriceFish"></div>
+      <div class="price-presets" id="sellPricePresets"></div>
+      <div class="price-input-row"><input id="sellPriceInput" type="number" inputmode="numeric" min="1" step="1" placeholder="판매 가격"><span>🪙</span></div>
+      <p class="price-note" id="sellPriceNote"></p>
+      <button class="btn gold full big" id="sellPriceSubmit" type="button">🛒 거래소에 올리기</button>
+    </div>
+  </div>
+
+  <!-- ============ 🛒 온라인 거래소 ============ -->
+  <div class="overlay" id="marketModal" role="dialog" aria-modal="true" aria-labelledby="marketTitle">
+    <div class="sheet sheet-lg">
+      <div class="sheet-head">
+        <div><h2 id="marketTitle">🛒 온라인 거래소</h2><p class="sheet-sub">접속한 모든 어부가 올린 물고기를 실시간으로 사고팔아요!</p></div>
+        <div class="sheet-head-right"><div class="mini-coin">🪙 <b id="marketCoins">0</b></div><button class="close-btn" type="button" data-close="marketModal" aria-label="닫기">✕</button></div>
+      </div>
+      <div class="market-toolbar">
+        <input id="marketSearch" type="search" placeholder="🔍 물고기·어부 이름 검색" autocomplete="off">
+        <select id="marketRarity" aria-label="등급 필터"><option value="">전체 등급</option><option value="common">일반</option><option value="rare">레어</option><option value="epic">에픽</option><option value="legendary">전설</option><option value="mythic">신화</option><option value="divine">디바인</option><option value="boss">보스·시크릿</option></select>
+        <button class="btn small" id="marketRefresh" type="button">🔄 새로고침</button>
+      </div>
+      <p class="mk-status" id="marketStatus" role="status">불러오는 중…</p>
+      <div class="mk-section-title"><span>🧺 내가 올린 매물</span><small id="marketMineCount"></small></div>
+      <div class="mk-list" id="marketMineList"></div>
+      <div class="mk-section-title"><span>🌐 다른 어부들의 매물</span><small id="marketAllCount"></small></div>
+      <div class="mk-list" id="marketList"></div>
+    </div>
+  </div>
+
   <!-- ============ 관리자 PIN ============ -->
   <div class="overlay overlay-top" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
     <div class="sheet pin-sheet">
@@ -1137,6 +1275,7 @@ body.has-raid .boss-banner,body.has-raid .spawn-banner{top:calc(100px + 112px + 
         <button class="admin-tab" type="button" data-atab="resource">💰 자원·등급</button>
         <button class="admin-tab" type="button" data-atab="notice">📢 공지·업데이트</button>
         <button class="admin-tab" type="button" data-atab="bgm">🎵 BGM</button>
+        <button class="admin-tab" type="button" data-atab="auction">🔨 경매</button>
         <button class="admin-tab" type="button" data-atab="json">💾 설정 JSON</button>
       </div>
 
@@ -1211,6 +1350,10 @@ body.has-raid .boss-banner,body.has-raid .spawn-banner{top:calc(100px + 112px + 
           <input id="admCoinCustom" type="number" inputmode="numeric" placeholder="직접 입력" min="1">
           <button class="btn" id="admCoinAddCustom" type="button">추가</button>
         </div>
+        <div class="admin-inline wrap">
+          <button class="btn danger" id="admCoinResetAll" type="button">🪙 전섭 코인 전체 회수 (0원 초기화)</button>
+          <span class="fine-note" id="admCoinResetMsg">누르면 확인 후 내 코인과 전섭 접속자 전원의 코인을 0원으로 회수해요.</span>
+        </div>
         <div class="admin-inline"><button class="admin-toggle" id="admInfiniteCoins" type="button"><i class="switch"></i> 무한 코인</button><span class="fine-note">켜면 업그레이드 비용이 0이 되고 코인이 ∞로 표시돼요.</span></div>
 
         <div class="admin-section-title">🚀 즉시 MAX 업그레이드</div>
@@ -1264,6 +1407,26 @@ body.has-raid .boss-banner,body.has-raid .spawn-banner{top:calc(100px + 112px + 
         <div class="admin-section-title">🌐 전섭 연결 상태 <small>Supabase Realtime</small></div>
         <p class="fine-note" id="admGlobalMsg">연결 확인 중…</p>
         <p class="admin-bgm-note">⚠️ 기본 관리자 PIN(1217)은 추측하기 쉬워요. 전섭 어드밴즈·BGM은 Supabase RPC PIN 검증(5회 실패 시 60초 잠금)을 거쳐요. 「📢 공지·업데이트」 탭의 <b>관리자 PIN 변경</b>으로 바꾸면 전섭 PIN도 함께 바뀝니다.</p>
+      </section>
+
+      <section class="admin-pane" id="atab-auction">
+        <div class="admin-section-title">🔨 전섭 실시간 경매 <small>접속한 모든 어부의 화면에 경매 카드가 뜨고, 실시간으로 입찰해요!</small></div>
+        <div class="admin-inline wrap"><select id="admAucFish" aria-label="경매에 올릴 물고기"></select></div>
+        <div class="admin-auction-grid">
+          <div class="admin-inline wrap"><span class="fine-note">무게(kg)</span><input id="admAucKg" type="number" min="0" step="0.1" value="12.5" aria-label="경매 물고기 무게"></div>
+          <div class="admin-inline wrap"><span class="fine-note">시작가(🪙)</span><input id="admAucStart" type="number" min="1" step="100" value="1000" aria-label="경매 시작가"></div>
+        </div>
+        <div class="admin-inline wrap">
+          <span class="fine-note">제한 시간</span>
+          <div class="seg-mini" id="admAucDuration"><button type="button" data-sec="30">30초</button><button type="button" data-sec="60" class="on">60초</button><button type="button" data-sec="120">120초</button></div>
+          <span class="fine-note">접속자 전원이 +500 / +2,000 / +5,000 / 직접 입력으로 입찰!</span>
+        </div>
+        <div class="admin-inline wrap">
+          <button class="btn gold" id="admAucStartBtn" type="button">🔨 전섭 경매 시작</button>
+          <button class="btn danger" id="admAucStopBtn" type="button">⏹ 경매 중단</button>
+        </div>
+        <p class="fine-note" id="admAucMsg" role="status" aria-live="polite">지금 전섭 경매: 진행 중 아님</p>
+        <p class="admin-bgm-note">마감 시 최고가 입찰자가 낙찰 — 코인이 차감되고 물고기는 보관함으로 들어와요. 입찰자가 없으면 유찰! 경매 시작/중단을 눌러도 이 패널은 그대로 열려 있어요.</p>
       </section>
 
       <section class="admin-pane" id="atab-json">
@@ -4684,6 +4847,7 @@ function actionUp() {
 function updateGame(now, dt) {
   autoSpawnTick(now);
   try { updateGlobalRaid(now, dt); } catch (e) { if (!UI._raidErr) { UI._raidErr = true; console.warn('raid tick', e); } }
+  try { updateAuctionTick(now); } catch (e) { if (!UI._aucErr) { UI._aucErr = true; console.warn('auction tick', e); } }
   tickAI(now, dt);
   if (GAME.phase === 'charging' && GAME.charging) {
     GAME.charge = clamp((now - GAME.chargeStart) / chargeDurationMs(), 0, 1);
@@ -5338,16 +5502,18 @@ function openAdminModal() {
   switchAdminTab(UI.adminTab || 'abuse');
 }
 function switchAdminTab(tab) {
-  if (!['abuse', 'resource', 'notice', 'bgm', 'json'].includes(tab)) tab = 'abuse';
+  if (!['abuse', 'resource', 'notice', 'bgm', 'auction', 'json'].includes(tab)) tab = 'abuse';
   UI.adminTab = tab;
   document.querySelectorAll('.admin-tab').forEach((b) => b.classList.toggle('on', b.dataset.atab === tab));
   document.querySelectorAll('.admin-pane').forEach((p) => p.classList.toggle('on', p.id === 'atab-' + tab));
   if (tab === 'bgm' && typeof renderAdminBgmForm === 'function') renderAdminBgmForm(false);
+  if (tab === 'auction' && typeof renderAdminAuctionForm === 'function') renderAdminAuctionForm();
 }
 function renderAdminPanel() {
   if (!$('adminModal')) return;
   updateAdminSpawnCount();
   if (typeof setAdminRaidStatus === 'function') setAdminRaidStatus();
+  if (typeof setAdminAuctionStatus === 'function') setAdminAuctionStatus();
   const online = isOnline();
   const badge = $('adminSyncBadge');
   const gCloud = !!(typeof GLOBAL !== 'undefined' && GLOBAL && GLOBAL.mode === 'cloud');
@@ -5637,7 +5803,7 @@ function adminCoinGiftFromPanel() {
 }
 
 /* ---------------- 모달 관리 ---------------- */
-const PANEL_IDS = ['codexModal', 'shopModal', 'multiModal', 'settingsModal', 'updatesModal', 'adminModal', 'fishDetailModal'];
+const PANEL_IDS = ['codexModal', 'shopModal', 'multiModal', 'settingsModal', 'updatesModal', 'adminModal', 'fishDetailModal', 'marketModal'];
 function closePanelsExcept(keepId) {
   PANEL_IDS.forEach((id) => { if (id !== keepId) { const el = $(id); if (el) el.classList.remove('show'); } });
   if (keepId !== 'adminModal') document.body.classList.remove('admin-open');
@@ -5742,7 +5908,11 @@ function bindCoreEvents() {
   $('holdSellAll').addEventListener('click', () => { Sound.ui(); sellAllHold(); });
   $('holdList').addEventListener('click', (e) => {
     const b = e.target.closest('[data-sell-hold]'); if (!b) return;
-    Sound.ui(); sellHoldItem(parseInt(b.dataset.sellHold, 10));
+    Sound.ui();
+    const idx = parseInt(b.dataset.sellHold, 10);
+    const item = (state.hold || [])[idx];
+    if (!item) return;
+    openSellChoice({ kind: 'hold', uid: item.uid, index: idx });
   });
 
   /* 멀티 */
@@ -5790,8 +5960,74 @@ function bindCoreEvents() {
 
   /* 포획 모달 */
   $('catchModal').addEventListener('click', (e) => { if (e.target === $('catchModal')) return; });
-  $('sellCatchBtn').addEventListener('click', () => { Sound.unlock(); resolveCatch('sell'); });
+  $('sellCatchBtn').addEventListener('click', () => { Sound.unlock(); openSellChoice({ kind: 'catch' }); });
   $('keepCatchBtn').addEventListener('click', () => { Sound.unlock(); resolveCatch('keep'); });
+
+  /* 💰 판매 선택 · 🌐 온라인 판매 가격 · 🛒 온라인 거래소 */
+  $('openMarket').addEventListener('click', () => openMarket());
+  $('sellChoiceNpc').addEventListener('click', () => {
+    const ctx = UI.sellCtx; if (!ctx) { closeModal('sellChoiceModal'); return; }
+    Sound.unlock(); closeModal('sellChoiceModal'); UI.sellCtx = null;
+    if (ctx.kind === 'catch') resolveCatch('sell');
+    else {
+      const idx = (state.hold || []).findIndex((x) => x.uid === ctx.uid);
+      if (idx >= 0) sellHoldItem(idx);
+    }
+  });
+  $('sellChoiceOnline').addEventListener('click', () => { Sound.ui(); openSellPrice(UI.sellCtx); });
+  $('sellPriceInput').addEventListener('input', updateSellPriceHighlight);
+  $('sellPricePresets').addEventListener('click', (e) => {
+    const b = e.target.closest('.price-preset'); if (!b) return;
+    const p = (UI.sellPresets || []).find((x) => String(x.mul) === String(b.dataset.mul)); if (!p) return;
+    const inp = $('sellPriceInput'); if (inp) inp.value = String(p.price);
+    Sound.ui(); updateSellPriceHighlight();
+  });
+  $('sellPriceSubmit').addEventListener('click', () => { Sound.unlock(); submitSellOnline(); });
+  $('sellPriceInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitSellOnline(); } });
+  $('marketRefresh').addEventListener('click', () => { Sound.ui(); MARKET.refresh({ force: true }); });
+  $('marketSearch').addEventListener('input', (e) => { UI.marketSearch = e.target.value || ''; MARKET.render(); });
+  $('marketRarity').addEventListener('change', (e) => { UI.marketRarity = e.target.value || ''; MARKET.render(); });
+  $('marketList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mk-buy]'); if (!b) return;
+    const id = b.dataset.mkBuy;
+    if (UI.mkConfirmId === id && Date.now() - (UI.mkConfirmAt || 0) < 3000) { UI.mkConfirmId = null; Sound.ui(); MARKET.buy(id); }
+    else { UI.mkConfirmId = id; UI.mkConfirmAt = Date.now(); Sound.ui(); MARKET.render(); }
+  });
+  $('marketMineList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mk-cancel]'); if (!b) return;
+    Sound.ui(); MARKET.cancel(b.dataset.mkCancel);
+  });
+
+  /* 🔨 전섭 실시간 경매 (입찰) */
+  $('auctionCard').addEventListener('click', (e) => {
+    const addBtn = e.target.closest('[data-auc-add]');
+    if (addBtn) {
+      Sound.unlock();
+      const add = Math.round(Number(addBtn.dataset.aucAdd) || 0);
+      const base = AUCTION.topBidderId ? AUCTION.topBid : AUCTION.startPrice;
+      myAuctionBid(base + add);
+    }
+  });
+  $('auctionBidBtn').addEventListener('click', () => {
+    Sound.unlock();
+    const inp = $('auctionCustomBid'); const v = Math.floor(Number(inp && inp.value));
+    if (myAuctionBid(v) && inp) inp.value = '';
+  });
+  $('auctionCustomBid').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('auctionBidBtn').click(); } });
+
+  /* 🔨 관리자 경매 컨트롤 (패널은 열린 채 유지) */
+  $('admAucFish').addEventListener('change', () => { applyAdminAuctionFishDefaults(); Sound.ui(); });
+  $('admAucDuration').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-sec]'); if (!b) return;
+    AUCTION.durationSel = Number(b.dataset.sec) || 60;
+    document.querySelectorAll('#admAucDuration button').forEach((x) => x.classList.toggle('on', x === b));
+    Sound.ui();
+  });
+  $('admAucStartBtn').addEventListener('click', () => { Sound.unlock(); adminStartAuction(); });
+  $('admAucStopBtn').addEventListener('click', () => { Sound.unlock(); adminAbortAuction(); });
+
+  /* 🪙 전섭 코인 전체 회수 (0원 초기화) */
+  $('admCoinResetAll').addEventListener('click', adminCoinResetAll);
   $('bossResultClose').addEventListener('click', () => { Sound.ui(); closeModal('bossResultModal'); });
 
   /* PIN */
@@ -7286,6 +7522,7 @@ const GLOBAL = {
       if (data) this.applyStateRow(data);
       await this.backfillEvents();
       this.subscribe();
+      try { if (typeof MARKET !== 'undefined' && MARKET.onCloudConnected) MARKET.onCloudConnected(); } catch (e) {}
     } catch (e) { this.mode = 'local'; this.scheduleRetry(); }
     this.connecting = false; this.refreshAdminStatus();
   },
@@ -7299,6 +7536,17 @@ const GLOBAL = {
       ['hit', 'sync', 'finish', 'abort'].forEach((ev) => {
         ch.on('broadcast', { event: 'raid_' + ev }, (msg) => { try { onRaidBroadcast(ev, msg && msg.payload ? msg.payload : msg); } catch (e) {} });
       });
+    } catch (e) {}
+    /* 🔨 전섭 실시간 경매 Broadcast 수신 (시작·입찰·동기화·마감·중단) + 🛒 거래소 Broadcast/DB 변경 수신 */
+    try {
+      ['start', 'bid', 'sync', 'end', 'abort', 'ask'].forEach((ev) => {
+        ch.on('broadcast', { event: 'auction_' + ev }, (msg) => { try { onAuctionBroadcast(ev, msg && msg.payload ? msg.payload : msg); } catch (e) {} });
+      });
+      ['market_new', 'market_sold', 'market_cancel'].forEach((ev) => {
+        ch.on('broadcast', { event: ev }, (msg) => { try { MARKET.onBroadcast(ev, msg && msg.payload ? msg.payload : msg); } catch (e) {} });
+      });
+      ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'fishing_market_listings' }, (payload) => { try { if (payload && payload.new) MARKET.onRow(payload.new); } catch (e) {} });
+      ch.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'fishing_market_listings' }, (payload) => { try { if (payload && payload.new) MARKET.onRow(payload.new); } catch (e) {} });
     } catch (e) {}
     this.channel = ch.subscribe((status) => {
       /* 채널 join이 끝나기 전에 발행된 이벤트를 놓치지 않게 join 직후 한 번 더 따라잡아요 */
@@ -7362,6 +7610,8 @@ const GLOBAL = {
         if (!opts.silent) { showToast('🛑 전섭 모든 어드밴즈가 해제됐어요.', 'warn'); }
         if (typeof updateAllUI === 'function') updateAllUI();
       } else if (kind === 'notice') {
+        /* 🔨 전섭 실시간 경매 시작 — 기존 CHECK 허용 kind 'notice' + payload {auction:true, ...} */
+        if (p && p.auction) { try { applyGlobalAuctionStart(p, opts); } catch (e) {} return; }
         if (opts.backfill && ageMs > 90000) return;
         if (typeof showEmergencyNotice === 'function') showEmergencyNotice(String(p.text || '').slice(0, 120), clamp(Number(p.duration) || 8000, 3000, 20000), p.from || '전섭 어드민');
       } else if (kind === 'ticker') {
@@ -7376,6 +7626,15 @@ const GLOBAL = {
         if (typeof updateAllUI === 'function') updateAllUI();
         if (isAdminOpen() && typeof renderAdminPanel === 'function') renderAdminPanel();
       } else if (kind === 'coinGift') {
+        /* 🪙 전섭 코인 전체 회수 — 기존 CHECK 허용 kind 'coinGift' + payload {resetAll:true} */
+        if (p.resetAll) {
+          const eidR = String(p.eventId || ('reset_' + (p.at || opts.createdAt || 0)));
+          if (this.gifts.has(eidR)) return;
+          this.gifts.add(eidR); this.saveGifts();
+          if (opts.backfill && ageMs > 60000) return; /* 오래된 회수 이벤트로 새로고침마다 또 초기화되지 않게 */
+          try { applyCoinResetAll(p.from || '전섭 어드민'); } catch (e) {}
+          return;
+        }
         const eid = String(p.eventId || ('gift_' + (p.amount || 0) + '_' + (p.at || 0)));
         if (this.gifts.has(eid)) return;
         this.gifts.add(eid); this.saveGifts();
@@ -7534,6 +7793,840 @@ function adminBgmStop() {
 }
 
 /* ---------------- 초기화 / 메인 루프 ---------------- */
+
+/* ============================================================
+   🛒 온라인 거래소 · 💰 판매 선택(가상/온라인) · 🔨 전섭 실시간 경매 · 🪙 코인 전체 회수
+   - 매물: Supabase fishing_market_listings (RPC create/buy/cancel) + Realtime + 안전 폴백(localStorage/Broadcast)
+   - 경매: Realtime Broadcast (auction_*) + fishing_global_events kind 'notice' + payload.auction
+   - 코인 회수: fishing_global_events kind 'coinGift' + payload.resetAll
+   ============================================================ */
+const PLAYER_UID_KEY = 'dsf_player_uid_v1';
+const MARKET_SETTLED_KEY = 'dsf_market_settled_v1';
+const MARKET_LOCAL_KEY = 'dsf_market_local_v1';
+const MARKET_BUS_LS = 'dsf_market_bus_v1';
+const AUCTION_BUS_LS = 'dsf_auction_bus_v1';
+
+function myPlayerUid() {
+  let uid = '';
+  try { uid = localStorage.getItem(PLAYER_UID_KEY) || ''; } catch (e) {}
+  if (!/^[A-Za-z0-9_]{6,48}$/.test(uid)) {
+    uid = 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    try { localStorage.setItem(PLAYER_UID_KEY, uid); } catch (e) {}
+  }
+  return uid;
+}
+const MY_UID = myPlayerUid();
+
+function normListing(row) {
+  if (!row || typeof row !== 'object') return null;
+  const pick = (a, b) => (row[a] != null ? row[a] : row[b]);
+  return {
+    listingId: String(pick('listing_id', 'listingId') || ''),
+    sellerId: String(pick('seller_id', 'sellerId') || ''),
+    sellerName: String(pick('seller_name', 'sellerName') || '어부').slice(0, 24),
+    fishId: String(pick('fish_id', 'fishId') || ''),
+    fishName: String(pick('fish_name', 'fishName') || '물고기').slice(0, 48),
+    rarity: String(row.rarity || 'common'),
+    kg: Math.max(0, Number(row.kg) || 0),
+    cm: Math.max(0, Number(row.cm) || 0),
+    rawPrice: Math.max(0, Number(pick('raw_price', 'rawPrice')) || 0),
+    price: Math.max(1, Math.round(Number(row.price) || 1)),
+    spawn: row.spawn === true || row.spawn === 'true',
+    status: String(row.status || 'open'),
+    buyerId: String(pick('buyer_id', 'buyerId') || ''),
+    buyerName: String(pick('buyer_name', 'buyerName') || ''),
+    soldAt: pick('sold_at', 'soldAt') || null,
+    createdAt: pick('created_at', 'createdAt') || null
+  };
+}
+
+const MARKET = {
+  items: [], mode: 'init', loading: false, sqlNeeded: false, lastSyncAt: 0, settled: new Set(), localRows: [],
+  init() {
+    try { const raw = localStorage.getItem(MARKET_SETTLED_KEY); if (raw) JSON.parse(raw).forEach((x) => this.settled.add(String(x))); } catch (e) {}
+    this.loadLocal();
+    this.items = this.localRows.slice();
+    this.render();
+  },
+  saveSettled() { try { localStorage.setItem(MARKET_SETTLED_KEY, JSON.stringify(Array.from(this.settled).slice(-400))); } catch (e) {} },
+  loadLocal() {
+    try {
+      const raw = localStorage.getItem(MARKET_LOCAL_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      this.localRows = Array.isArray(arr) ? arr.map(normListing).filter((x) => x && x.listingId) : [];
+    } catch (e) { this.localRows = []; }
+    return this.localRows;
+  },
+  saveLocal(arr) {
+    this.localRows = Array.isArray(arr) ? arr : [];
+    try { localStorage.setItem(MARKET_LOCAL_KEY, JSON.stringify(this.localRows.slice(0, 150))); } catch (e) {}
+  },
+  loadLocalRows() { return this.loadLocal().slice(); },
+  cloudDb() { try { if (typeof GLOBAL !== 'undefined' && GLOBAL.mode === 'cloud' && GLOBAL.db) return GLOBAL.db; } catch (e) {} return null; },
+  markSettled(id) { this.settled.add(String(id)); this.saveSettled(); },
+  async onCloudConnected() {
+    const db = this.cloudDb();
+    const mineLocal = this.localRows.filter((x) => x.status === 'open' && x.sellerId === MY_UID);
+    if (db && mineLocal.length) {
+      for (const it of mineLocal) { try { await db.rpc('fishing_market_create', { p_listing: it }); } catch (e) {} }
+      this.saveLocal(this.localRows.filter((x) => !(x.sellerId === MY_UID && x.status === 'open')));
+    }
+    this.refresh();
+  },
+  async refresh(opts) {
+    opts = opts || {};
+    const db = this.cloudDb();
+    if (!db) { this.mode = 'local'; this.loadLocal(); this.items = this.localRows.slice(); this.render(); return; }
+    if (this.loading && !opts.force) return;
+    this.loading = true;
+    this.render();
+    try {
+      const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+      const { data, error } = await db.from('fishing_market_listings').select('*')
+        .gte('created_at', since).order('created_at', { ascending: false }).limit(200);
+      this.loading = false;
+      if (error) {
+        const missing = error.code === 'PGRST205' || error.code === '42P01' || /Could not find the table|does not exist/i.test(error.message || '');
+        this.sqlNeeded = missing;
+        this.mode = 'local'; this.loadLocal(); this.items = this.localRows.slice(); this.render();
+        return;
+      }
+      this.sqlNeeded = false; this.mode = 'cloud';
+      const rows = (data || []).map(normListing).filter((x) => x && x.listingId);
+      this.items = rows;
+      this.lastSyncAt = Date.now();
+      rows.forEach((r) => { if (r.status === 'sold' && r.sellerId === MY_UID) this.settleSold(r); });
+      this.render();
+    } catch (e) {
+      this.loading = false; this.mode = 'local'; this.loadLocal(); this.items = this.localRows.slice(); this.render();
+    }
+  },
+  settleSold(row) {
+    const it = normListing(row);
+    if (!it || it.sellerId !== MY_UID || it.status !== 'sold') return false;
+    if (this.settled.has(it.listingId)) return false;
+    this.markSettled(it.listingId);
+    const price = Math.max(0, Math.round(Number(it.price) || 0));
+    if (price > 0) addCoins(price, 'market');
+    state.stats.totalIncome = (state.stats.totalIncome || 0) + price;
+    state.stats.marketSales = (state.stats.marketSales || 0) + 1;
+    saveGame();
+    try { Sound.coin(); } catch (e) {}
+    showToast('💰 내 매물이 팔렸어요! [' + it.fishName + '] +' + fmt(price) + '🪙 입금 (구매자: ' + (it.buyerName || '어부') + ')', 'good');
+    addFloatText(VIEW.W / 2, VIEW.H * 0.4, '+' + fmt(price) + '🪙', '#ffe08a', 26);
+    updateAllUI();
+    if ($('marketModal') && $('marketModal').classList.contains('show')) this.render();
+    return true;
+  },
+  broadcast(ev, payload) {
+    try { localStorage.setItem(MARKET_BUS_LS, JSON.stringify({ kind: ev, payload, at: Date.now(), _r: Math.random() })); } catch (e) {}
+    try {
+      if (typeof GLOBAL !== 'undefined' && GLOBAL.mode === 'cloud' && GLOBAL.channel && typeof GLOBAL.channel.send === 'function') {
+        const ret = GLOBAL.channel.send({ type: 'broadcast', event: ev, payload });
+        if (ret && typeof ret.catch === 'function') ret.catch(() => {});
+      }
+    } catch (e) {}
+  },
+  upsertItem(it) {
+    if (!it || !it.listingId) return;
+    const idx = this.items.findIndex((x) => x.listingId === it.listingId);
+    if (idx >= 0) this.items[idx] = Object.assign({}, this.items[idx], it);
+    else this.items.unshift(it);
+  },
+  onRow(row) {
+    const it = normListing(row); if (!it || !it.listingId) return;
+    this.upsertItem(it);
+    if (it.status === 'sold' && it.sellerId === MY_UID) this.settleSold(it);
+    this.render();
+  },
+  onBroadcast(ev, p) {
+    if (!p) return;
+    try {
+      if (ev === 'market_new' && p.listing) { this.onRow(p.listing); }
+      else if (ev === 'market_sold' && p.listing) {
+        const it = normListing(p.listing); if (!it) return;
+        it.status = 'sold';
+        this.upsertItem(it);
+        if (it.sellerId === MY_UID) this.settleSold(it);
+        this.render();
+      } else if (ev === 'market_cancel' && p.listing) {
+        const it = normListing(p.listing); if (!it) return;
+        it.status = 'cancelled';
+        this.upsertItem(it);
+        this.render();
+      }
+    } catch (e) { console.warn('[MARKET] broadcast', ev, e); }
+  },
+  async create(payload) {
+    const nowIso = new Date().toISOString();
+    const listing = normListing(Object.assign({
+      listingId: 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
+      sellerId: MY_UID, sellerName: String(state.name || '어부').slice(0, 16), status: 'open', createdAt: nowIso
+    }, payload || {}));
+    const db = this.cloudDb();
+    if (db) {
+      try {
+        const { data, error } = await db.rpc('fishing_market_create', { p_listing: listing });
+        if (!error && data && data.ok) {
+          this.mode = 'cloud'; this.sqlNeeded = false;
+          this.upsertItem(listing);
+          this.broadcast('market_new', { listing });
+          this.render();
+          return { ok: true, listing, cloud: true };
+        }
+        const msg = (error && (error.message || error.code)) || (data && data.error) || 'unknown';
+        console.warn('[MARKET] create failed → local fallback:', msg);
+        if (error && (error.code === 'PGRST205' || error.code === '42883')) this.sqlNeeded = true;
+      } catch (e) { console.warn('[MARKET] create error → local fallback', e); }
+    }
+    this.mode = 'local';
+    const arr = this.loadLocalRows();
+    arr.unshift(listing);
+    this.saveLocal(arr);
+    this.items = arr.slice();
+    this.broadcast('market_new', { listing });
+    this.render();
+    return { ok: true, listing, local: true };
+  },
+  async buy(listingId) {
+    const it = this.items.find((x) => x.listingId === listingId);
+    if (!it || it.status !== 'open') { showToast('이미 팔렸거나 사라진 매물이에요.', 'warn'); this.refresh(); return { ok: false }; }
+    if (it.sellerId === MY_UID) { showToast('내가 올린 매물은 살 수 없어요.', 'info'); return { ok: false }; }
+    const price = Math.max(0, Math.round(it.price));
+    if (!ABUSE.infiniteCoins && state.coins < price) { showToast('🪙 코인이 부족해요! (필요: ' + fmt(price) + '🪙 · 내 코인: ' + fmt(state.coins) + '🪙)', 'warn'); try { Sound.deny(); } catch (e) {} return { ok: false }; }
+    if (!spendCoins(price)) { showToast('🪙 코인이 부족해요!', 'warn'); try { Sound.deny(); } catch (e) {} return { ok: false }; }
+    const refund = () => { if (!ABUSE.infiniteCoins && price > 0) addCoins(price, 'refund'); };
+    const db = this.cloudDb();
+    let soldRow = null, usedLocal = false, failedMsg = '';
+    if (db) {
+      try {
+        const { data, error } = await db.rpc('fishing_market_buy', { p_listing_id: listingId, p_buyer_id: MY_UID, p_buyer_name: String(state.name || '어부').slice(0, 16) });
+        if (!error && data && data.ok) {
+          soldRow = normListing(data.listing) || Object.assign({}, it, { status: 'sold', buyerId: MY_UID, buyerName: state.name });
+
+          this.sqlNeeded = false;
+        } else if (!error && data && !data.ok) {
+          refund();
+          const er = data.error || 'unknown';
+          showToast((er === 'already_sold' || er === 'already_cancelled') ? '😢 방금 다른 어부가 사 갔어요!' : '구매 실패: ' + er, 'warn');
+          this.refresh();
+          return { ok: false };
+        } else {
+          console.warn('[MARKET] buy rpc failed → local fallback', error && (error.message || error.code));
+          failedMsg = (error && (error.message || error.code)) || 'rpc';
+          if (error && (error.code === 'PGRST205' || error.code === '42883')) this.sqlNeeded = true;
+          usedLocal = true;
+        }
+      } catch (e) { failedMsg = 'network'; usedLocal = true; }
+    } else usedLocal = true;
+    if (usedLocal) {
+      const arr = this.loadLocalRows();
+      const r = arr.find((x) => x.listingId === listingId);
+      if (r && r.status === 'open' && r.sellerId !== MY_UID) {
+        r.status = 'sold'; r.buyerId = MY_UID; r.buyerName = String(state.name || '어부'); r.soldAt = new Date().toISOString();
+        this.saveLocal(arr);
+        soldRow = r;
+      } else if (!r) {
+        /* 클라우드 매물인데 RPC만 실패한 경우 — 구매 확정 불가 → 환불 */
+        refund();
+        showToast('구매 처리에 실패했어요(' + failedMsg + '). 코인은 그대로예요.', 'bad');
+        return { ok: false };
+      }
+      this.items = arr.slice();
+    }
+    const finalRow = normListing(Object.assign({}, it, soldRow || {}, { status: 'sold', buyerId: MY_UID, buyerName: String(state.name || '어부') }));
+    finalRow.price = price;
+    this.upsertItem(finalRow);
+    this.giveBoughtFish(finalRow);
+    this.broadcast('market_sold', { listing: finalRow });
+    try { Sound.gift(); } catch (e) {}
+    showToast('🎉 ' + finalRow.fishName + ' 구매 완료! 보관함에 넣었어요. -' + fmt(price) + '🪙', 'good');
+    addFloatText(VIEW.W / 2, VIEW.H * 0.36, '-' + fmt(price) + '🪙 🛒', '#ffe08a', 26);
+    updateAllUI();
+    if ($('shopModal') && $('shopModal').classList.contains('show')) renderShop();
+    this.render();
+    return { ok: true };
+  },
+  giveBoughtFish(row) {
+    const sp = FISH_MAP[row.fishId]; if (!sp) return;
+    const kg = Math.max(0.05, Number(row.kg) || sp.kg[0]);
+    const cm = Math.max(1, Number(row.cm) || sp.cm[0]);
+    const rawPrice = Math.max(1, Number(row.rawPrice) || sp.price);
+    state.hold.push({ uid: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), sid: sp.id, rarity: sp.rarity || row.rarity, kg, cm, rawPrice, spawn: !!row.spawn, at: Date.now(), fromMarket: row.sellerName || '거래소' });
+    const prev = state.codex[sp.id];
+    state.codex[sp.id] = { maxKg: Math.max(kg, prev ? prev.maxKg || 0 : 0), maxCm: Math.max(cm, prev ? prev.maxCm || 0 : 0), count: (prev ? prev.count || 0 : 0) + 1 };
+    state.stats.catches = (state.stats.catches || 0) + 1;
+    if (kg > (state.stats.maxKg || 0)) { state.stats.maxKg = kg; state.stats.bestName = sp.name; }
+    saveGame();
+  },
+  async cancel(listingId) {
+    const it = this.items.find((x) => x.listingId === listingId);
+    if (!it || it.status !== 'open') { showToast('이미 사라진 매물이에요.', 'info'); this.refresh(); return { ok: false }; }
+    if (it.sellerId !== MY_UID) return { ok: false };
+    const db = this.cloudDb();
+    let ok = false, usedLocal = false;
+    if (db) {
+      try {
+        const { data, error } = await db.rpc('fishing_market_cancel', { p_listing_id: listingId, p_seller_id: MY_UID });
+        if (!error && data && data.ok) ok = true;
+        else if (!error && data && !data.ok) {
+          showToast(data.error === 'not_open' ? '이미 팔렸어요 — 취소할 수 없어요.' : '매물 취소 실패: ' + data.error, 'warn');
+          this.refresh(); return { ok: false };
+        } else usedLocal = true;
+      } catch (e) { usedLocal = true; }
+    } else usedLocal = true;
+    if (usedLocal) {
+      const arr = this.loadLocalRows(); const r = arr.find((x) => x.listingId === listingId);
+      if (r && r.status === 'open') { r.status = 'cancelled'; this.saveLocal(arr); ok = true; }
+      else if (r) { showToast('이미 팔렸어요 — 취소할 수 없어요.', 'warn'); this.refresh(); return { ok: false }; }
+      else { showToast('매물 취소 처리에 실패했어요.', 'warn'); return { ok: false }; }
+      this.items = arr.slice();
+    }
+    if (!ok) return { ok: false };
+    const idx = this.items.findIndex((x) => x.listingId === listingId);
+    if (idx >= 0) this.items[idx] = Object.assign({}, this.items[idx], { status: 'cancelled' });
+    const sp = FISH_MAP[it.fishId];
+    if (sp) {
+      state.hold.push({ uid: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), sid: sp.id, rarity: it.rarity, kg: it.kg, cm: it.cm, rawPrice: it.rawPrice, spawn: !!it.spawn, at: Date.now() });
+      saveGame();
+    }
+    this.broadcast('market_cancel', { listing: it });
+    showToast('↩️ 매물을 취소했어요. ' + it.fishName + '이(가) 보관함으로 돌아왔어요.', 'info');
+    try { Sound.ui(); } catch (e) {}
+    updateAllUI();
+    if ($('shopModal') && $('shopModal').classList.contains('show')) renderShop();
+    this.render();
+    return { ok: true };
+  },
+  countOpen() { return (this.items || []).filter((x) => x.status === 'open').length; },
+  render() {
+    const listEl = $('marketList'), mineEl = $('marketMineList');
+    if (!listEl && !mineEl) { const tag = $('marketCountTag'); if (tag) setText('marketCountTag', this.countOpen() ? String(this.countOpen()) : ''); return; }
+    const openAll = (this.items || []).filter((x) => x.status === 'open');
+    const mine = openAll.filter((x) => x.sellerId === MY_UID).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    const others = openAll.filter((x) => x.sellerId !== MY_UID).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    const q = String(UI.marketSearch || '').trim().toLowerCase();
+    const rf = UI.marketRarity || '';
+    const filtered = others.filter((x) => {
+      if (rf && x.rarity !== rf) return false;
+      if (!q) return true;
+      return String(x.fishName || '').toLowerCase().includes(q) || String(x.sellerName || '').toLowerCase().includes(q);
+    });
+    setText('marketCoins', coinText());
+    setText('marketCountTag', openAll.length ? String(openAll.length) : '');
+    setText('marketMineCount', mine.length ? mine.length + '개' : '');
+    setText('marketAllCount', filtered.length ? filtered.length + '개' : '');
+    const st = $('marketStatus');
+    if (st) {
+      if (this.mode === 'cloud') st.textContent = '🟢 실시간 거래소 연결됨 · 매물 ' + openAll.length + '개' + (this.lastSyncAt ? ' · 마지막 갱신 ' + new Date(this.lastSyncAt).toLocaleTimeString('ko-KR', { hour12: false }) : '');
+      else if (this.sqlNeeded) st.textContent = '⚠️ 거래소 테이블 미설치 — 오프라인 모드(이 기기에서만 보여요)';
+      else if (this.loading) st.textContent = '🔄 거래소 불러오는 중…';
+      else st.textContent = '📴 오프라인 모드 — 이 기기에서만 보여요';
+    }
+    if (mineEl) {
+      if (!mine.length) mineEl.innerHTML = '<div class="mk-empty">아직 올린 매물이 없어요. 물고기 포획 화면이나 보관함에서 「팔기 → 🌐 온라인에 팔기」로 올려 보세요!</div>';
+      else mineEl.innerHTML = mine.map((x) => {
+        const m = rarityMeta(x.rarity);
+        return '<div class="mk-item mine" style="' + rarityCssVars(x.rarity) + '">' + rarityBadge(x.rarity, 'mini') +
+          '<div class="mk-main"><span class="mk-name">' + esc(x.fishName) + '</span><span class="mk-meta">' + fmtKg(x.kg) + 'kg · ' + esc(String(x.cm)) + 'cm · ' + esc(m.label) + (x.spawn ? ' · ✨출현어' : '') + '</span></div>' +
+          '<span class="mk-price">' + fmt(x.price) + '🪙<small>내 매물</small></span><button class="btn danger" type="button" data-mk-cancel="' + esc(x.listingId) + '">취소</button></div>';
+      }).join('');
+    }
+    if (listEl) {
+      if (!filtered.length) listEl.innerHTML = '<div class="mk-empty">' + (others.length ? '검색 조건에 맞는 매물이 없어요.' : '지금 올라온 매물이 없어요. 첫 물고기를 올려 보세요!') + '</div>';
+      else listEl.innerHTML = filtered.map((x) => {
+        const m = rarityMeta(x.rarity);
+        const confirm = UI.mkConfirmId === x.listingId && (Date.now() - (UI.mkConfirmAt || 0) < 3000);
+        const can = ABUSE.infiniteCoins || state.coins >= x.price;
+        return '<div class="mk-item" style="' + rarityCssVars(x.rarity) + '">' + rarityBadge(x.rarity, 'mini') +
+          '<div class="mk-main"><span class="mk-name">' + esc(x.fishName) + '</span><span class="mk-meta">' + fmtKg(x.kg) + 'kg · ' + esc(String(x.cm)) + 'cm · ' + esc(m.label) + ' · 판매자 ' + esc(x.sellerName || '어부') + '</span></div>' +
+          '<span class="mk-price">' + fmt(x.price) + '🪙<small>' + (can ? '구매 가능' : '코인 부족') + '</small></span>' +
+          '<button class="btn ' + (confirm ? 'danger' : 'gold') + '" type="button" data-mk-buy="' + esc(x.listingId) + '">' + (confirm ? '한 번 더!' : '구매') + '</button></div>';
+      }).join('');
+    }
+  }
+};
+
+function openMarket() {
+  closePanelsExcept('marketModal');
+  Sound.ui();
+  const m = $('marketModal'); if (m) m.classList.add('show');
+  UI.mkConfirmId = null;
+  MARKET.render();
+  MARKET.refresh();
+}
+
+/* ---------------- 💰 팔기 선택 · 🌐 온라인 판매 가격 ---------------- */
+function sellCtxInfo(ctx) {
+  if (!ctx) return null;
+  if (ctx.kind === 'catch') {
+    const c = GAME.pendingCatch; if (!c) return null;
+    return { sp: c.sp, rarity: c.rarity, kg: c.kg, cm: c.cm, rawPrice: c.rawPrice, spawn: !!c.isSpawn, base: catchPrice(c) };
+  }
+  const it = (state.hold || []).find((x) => x.uid === ctx.uid); if (!it) return null;
+  const sp = FISH_MAP[it.sid]; if (!sp) return null;
+  return { sp, rarity: it.rarity, kg: it.kg, cm: it.cm, rawPrice: it.rawPrice, spawn: !!it.spawn, base: catchPrice(it) };
+}
+function openSellChoice(ctx) {
+  const info = sellCtxInfo(ctx); if (!info) return;
+  UI.sellCtx = ctx;
+  const m = rarityMeta(info.rarity);
+  setText('sellChoiceSub', '[' + m.label + '] ' + info.sp.name + ' · ' + fmtKg(info.kg) + 'kg · ' + info.cm + 'cm');
+  const fishEl = $('sellChoiceFish');
+  if (fishEl) fishEl.innerHTML = rarityBadge(info.rarity, 'mini') + '<b>' + esc(info.sp.name) + '</b><small style="color:#8fb3c4;font-size:11px">' + fmtKg(info.kg) + 'kg · ' + info.cm + 'cm</small>';
+  setText('sellChoiceNpcSub', '🪙 NPC에게 바로 팔고 ' + fmt(info.base) + '🪙 받기');
+  try { Sound.ui(); } catch (e) {}
+  const mEl = $('sellChoiceModal'); if (mEl) mEl.classList.add('show');
+}
+function openSellPrice(ctx) {
+  const info = sellCtxInfo(ctx); if (!info) return;
+  UI.sellCtx = ctx;
+  const base = Math.max(1, Math.round(info.base));
+  const prices = [1, 1.5, 2, 3].map((mul) => ({ mul, price: Math.max(1, Math.round(base * mul)) }));
+  UI.sellPresets = prices;
+  const m = rarityMeta(info.rarity);
+  setText('sellPriceSub', '[' + m.label + '] ' + info.sp.name + ' · ' + fmtKg(info.kg) + 'kg · 기본 판매가 ' + fmt(base) + '🪙');
+  const fishEl = $('sellPriceFish');
+  if (fishEl) fishEl.innerHTML = rarityBadge(info.rarity, 'mini') + '<b>' + esc(info.sp.name) + '</b><small style="color:#8fb3c4;font-size:11px">' + fmtKg(info.kg) + 'kg · ' + info.cm + 'cm</small>';
+  const pre = $('sellPricePresets');
+  if (pre) pre.innerHTML = prices.map((p) => '<button class="price-preset" type="button" data-mul="' + p.mul + '">×' + p.mul + '<b>' + fmt(p.price) + '🪙</b><em>' + (p.mul === 1 ? '기본가' : p.mul === 1.5 ? '추천' : p.mul === 2 ? '2배' : '3배') + '</em></button>').join('');
+  const inp = $('sellPriceInput'); if (inp) inp.value = String(Math.max(1, Math.round(base * 1.5)));
+  updateSellPriceHighlight();
+  setText('sellPriceNote', '다른 어부가 이 가격에 사 가면 코인이 자동 입금돼요. 올린 매물은 🛒 온라인 거래소의 「내가 올린 매물」에서 언제든 취소할 수 있어요(취소하면 물고기는 보관함으로 돌아와요).');
+  closeModal('sellChoiceModal');
+  const mEl = $('sellPriceModal'); if (mEl) mEl.classList.add('show');
+}
+function updateSellPriceHighlight() {
+  const inp = $('sellPriceInput'); const v = Math.round(Number(inp && inp.value) || 0);
+  document.querySelectorAll('#sellPricePresets .price-preset').forEach((b) => {
+    const p = (UI.sellPresets || []).find((x) => String(x.mul) === String(b.dataset.mul));
+    b.classList.toggle('on', !!p && p.price === v);
+  });
+}
+async function submitSellOnline() {
+  const ctx = UI.sellCtx; const info = sellCtxInfo(ctx);
+  if (!ctx || !info) { closeModal('sellPriceModal'); return; }
+  const inp = $('sellPriceInput');
+  const price = Math.floor(Number(inp && inp.value));
+  if (!isFinite(price) || price < 1) { showToast('판매 가격을 1🪙 이상 입력해 주세요.', 'warn'); try { Sound.deny(); } catch (e) {} return; }
+  if (price > 999999999) { showToast('가격이 너무 커요 (최대 999,999,999🪙).', 'warn'); return; }
+  const btn = $('sellPriceSubmit'); if (btn && btn.disabled) return;
+  if (btn) btn.disabled = true;
+  const payload = { fishId: info.sp.id, fishName: info.sp.name, rarity: info.rarity, kg: info.kg, cm: info.cm, rawPrice: info.rawPrice, spawn: !!info.spawn, price };
+  const r = await MARKET.create(payload);
+  if (btn) btn.disabled = false;
+  if (!r || !r.ok) { showToast('거래소에 올리지 못했어요. 잠시 후 다시 시도해 주세요.', 'bad'); return; }
+  if (ctx.kind === 'catch') {
+    GAME.pendingCatch = null;
+    if (typeof closeCatchModal === 'function') closeCatchModal();
+    GAME.fish = null; GAME.fight = null; GAME.lureDepth = 0;
+    GAME.lureFx = null; GAME.lureX = 0; GAME.fishSide = -1; GAME.approachFrom = null; GAME.castSpawnId = null;
+    GAME.phase = ROOM.boss && !GAME.boss.joined ? 'bossIdle' : 'idle';
+  } else {
+    const idx = (state.hold || []).findIndex((x) => x.uid === ctx.uid);
+    if (idx >= 0) state.hold.splice(idx, 1);
+    saveGame();
+    if ($('shopModal') && $('shopModal').classList.contains('show')) renderShop();
+  }
+  UI.sellCtx = null;
+  closeModal('sellPriceModal'); closeModal('sellChoiceModal');
+  try { Sound.coin(); } catch (e) {}
+  addFloatText(VIEW.W / 2, VIEW.H * 0.36, '🛒 거래소 등록!', '#8ff0ff', 24);
+  showToast('🛒 온라인 거래소에 올렸어요! [' + info.sp.name + '] ' + fmt(price) + '🪙' + (r.local ? ' · ⚠️ 오프라인 모드(이 기기에서만 보여요)' : ''), 'good');
+  updateAllUI();
+  return r;
+}
+
+/* ---------------- 🪙 전섭 코인 전체 회수 ---------------- */
+function applyCoinResetAll(from) {
+  state.coins = 0; saveGame();
+  if (typeof bumpCoinsUI === 'function') bumpCoinsUI();
+  if (typeof updateHUD === 'function') updateHUD();
+  try { Sound.deny(); } catch (e) {}
+  addFloatText(VIEW.W / 2, VIEW.H * 0.36, '🪙 코인 전체 회수!', '#ffb0b0', 26);
+  showToast('🪙 관리자가 코인을 전체 회수했어요! 내 코인을 0원으로 초기화했어요.', 'warn');
+  if ($('shopModal') && $('shopModal').classList.contains('show')) renderShop();
+  if ($('marketModal') && $('marketModal').classList.contains('show')) MARKET.render();
+  if (isAdminOpen() && typeof renderAdminPanel === 'function') renderAdminPanel();
+}
+function adminCoinResetAll() {
+  try { Sound.unlock(); } catch (e) {}
+  let yes = false;
+  try { yes = window.confirm('🪙 전섭 코인 전체 회수 (0원 초기화)\n\n내 코인과 접속한 모든 어부의 코인을 0원으로 회수할까요?\n되돌릴 수 없어요!'); } catch (e) { yes = false; }
+  if (!yes) { try { Sound.ui(); } catch (e) {} return; }
+  try { Sound.adminHit(); } catch (e) {}
+  state.coins = 0; saveGame();
+  addFloatText(VIEW.W / 2, VIEW.H * 0.36, '🪙 코인 전체 회수!', '#ffb0b0', 26);
+  showToast('🪙 관리자가 코인을 전체 회수했어요! (전섭 접속자 전원 코인 0원)', 'warn');
+  if (UI.globalBroadcast !== false) globalPublish('coinGift', { resetAll: true });
+  const msg = $('admCoinResetMsg'); if (msg) msg.textContent = '🪙 코인 전체 회수 완료 (' + adminActionClock() + ') — 내 코인 0원' + (UI.globalBroadcast !== false ? ' · 전섭 전송 시도' : ' · 전섭 OFF');
+  updateAllUI();
+  renderAdminPanel();
+}
+
+/* ---------------- 🔨 전섭 실시간 경매 ---------------- */
+const AUCTION = {
+  active: false, id: '', phase: '', fishId: '', fishName: '', rarity: 'legendary', kg: 0, cm: 0, rawPrice: 0,
+  startPrice: 0, duration: 60000, startedAt: 0, endsAt: 0, topBid: 0, topBidderId: '', topBidderName: '',
+  bidCount: 0, isStarter: false, from: '', myBid: 0, resolved: false, winnerId: '', result: null,
+  syncTimer: null, hideTimer: null, lastBidAt: 0, _lastTickUi: 0, durationSel: 60
+};
+function cleanAuctionSpec(p) {
+  if (!p || typeof p !== 'object') return null;
+  const sp = FISH_MAP[p.fishId]; if (!sp) return null;
+  const startPrice = Math.max(1, Math.round(Number(p.startPrice) || 1));
+  const duration = clamp(Math.round(Number(p.duration) || 60000), 5000, 600000);
+  const startedAt = Number(p.startedAt) || Date.now();
+  const endsAt = Number(p.endsAt) || (startedAt + duration);
+  const kg = Math.round(Math.max(0.05, Number(p.kg) || ((sp.kg[0] + sp.kg[1]) / 2)) * 100) / 100;
+  const cm = Math.max(1, Math.round(Number(p.cm) || ((sp.cm[0] + sp.cm[1]) / 2)));
+  const sf = sizeFactor(sp, kg, cm);
+  const rawPrice = Math.max(1, Math.round(Number(p.rawPrice) || (sp.price * (0.8 + 0.55 * sf))));
+  return {
+    auctionId: String(p.auctionId || ('auc_' + startedAt.toString(36))), fishId: sp.id, fishName: sp.name,
+    rarity: sp.rarity, kg, cm, rawPrice, startPrice, duration, startedAt, endsAt,
+    from: String(p.from || '전섭 어드민').slice(0, 16)
+  };
+}
+function auctionBroadcast(kind, payload) {
+  const p = payload || {};
+  try { localStorage.setItem(AUCTION_BUS_LS, JSON.stringify({ kind, payload: p, at: Date.now(), _r: Math.random() })); } catch (e) {}
+  try {
+    if (typeof GLOBAL !== 'undefined' && GLOBAL.mode === 'cloud' && GLOBAL.channel && typeof GLOBAL.channel.send === 'function') {
+      const ret = GLOBAL.channel.send({ type: 'broadcast', event: 'auction_' + kind, payload: p });
+      if (ret && typeof ret.catch === 'function') ret.catch(() => {});
+    }
+  } catch (e) {}
+}
+function stopAuctionSync() { if (AUCTION.syncTimer) { clearInterval(AUCTION.syncTimer); AUCTION.syncTimer = null; } }
+function auctionSyncPayload() {
+  return {
+    auctionId: AUCTION.id, topBid: AUCTION.topBid, topBidderId: AUCTION.topBidderId, topBidderName: AUCTION.topBidderName,
+    bidCount: AUCTION.bidCount, endsAt: AUCTION.endsAt,
+    spec: { auctionId: AUCTION.id, fishId: AUCTION.fishId, fishName: AUCTION.fishName, rarity: AUCTION.rarity, kg: AUCTION.kg, cm: AUCTION.cm, rawPrice: AUCTION.rawPrice, startPrice: AUCTION.startPrice, duration: AUCTION.duration, startedAt: AUCTION.startedAt, endsAt: AUCTION.endsAt, from: AUCTION.from }
+  };
+}
+function startAuctionSync() {
+  stopAuctionSync();
+  AUCTION.syncTimer = setInterval(() => {
+    if (!AUCTION.active || AUCTION.phase !== 'active') { stopAuctionSync(); return; }
+    auctionBroadcast('sync', auctionSyncPayload());
+  }, 1500);
+}
+function auctionEmojiFor(rarity) {
+  return rarity === 'divine' ? '🌈' : rarity === 'mythic' ? '💗' : rarity === 'boss' ? '👑' : rarity === 'legendary' ? '✨' : rarity === 'epic' ? '🔮' : rarity === 'rare' ? '💎' : '🐟';
+}
+function renderAuctionResult() {
+  const res = $('auctionResult'); if (!res) return;
+  const r = AUCTION.result || {};
+  if (r.cancelled) res.innerHTML = '<b>⏹ 경매가 중단됐어요</b><small>관리자가 경매를 멈췄어요. 코인 이동 없음.</small>';
+  else if (!r.winnerId) res.innerHTML = '<b>😢 유찰 — 입찰자가 없었어요</b><small>' + esc(AUCTION.fishName) + ' 경매가 끝났어요.</small>';
+  else res.innerHTML = '<b>' + (r.winnerId === MY_UID ? '🎉 내가 낙찰!!' : '🏆 ' + esc(r.winnerName || '어부') + ' 님이 낙찰!') + '</b><small>' + esc(AUCTION.fishName) + ' · ' + fmt(r.amount) + '🪙</small>';
+}
+function updateAuctionTimerUI(now) {
+  if (!AUCTION.id) return;
+  const rem = Math.max(0, AUCTION.endsAt - now);
+  const secs = Math.ceil(rem / 1000);
+  setText('auctionTimer', AUCTION.phase === 'active' ? (secs + '초') : '종료');
+  const fill = $('auctionBarFill');
+  if (fill) { const pct = clamp(rem / Math.max(1, AUCTION.endsAt - AUCTION.startedAt) * 100, 0, 100); fill.style.width = pct + '%'; }
+  const note = $('auctionNote');
+  if (note && AUCTION.phase === 'active') {
+    const minNext = AUCTION.topBidderId ? AUCTION.topBid + 1 : AUCTION.startPrice;
+    setText('auctionNote', '최소 입찰가 ' + fmt(minNext) + '🪙 · 내 코인 ' + coinText() + '🪙' + (AUCTION.topBidderId === MY_UID ? ' · 🏅 내가 최고가!' : ''));
+  }
+}
+function updateAuctionUI() {
+  const card = $('auctionCard'); if (!card) return;
+  if (!AUCTION.id) { card.hidden = true; return; }
+  card.hidden = false;
+  const m = rarityMeta(AUCTION.rarity);
+  card.dataset.rarity = AUCTION.rarity;
+  setText('auctionSubTag', '[' + m.label + ']' + (AUCTION.from ? ' · ' + AUCTION.from + ' 님' : ''));
+  setText('auctionFishEmoji', auctionEmojiFor(AUCTION.rarity));
+  setText('auctionFishName', AUCTION.fishName);
+  setText('auctionFishMeta', fmtKg(AUCTION.kg) + 'kg · ' + AUCTION.cm + 'cm · ' + m.label);
+  const hasBid = !!AUCTION.topBidderId;
+  setText('auctionTopBid', fmt(hasBid ? AUCTION.topBid : AUCTION.startPrice) + ' 🪙');
+  setText('auctionTopBidder', hasBid ? '🏅 ' + AUCTION.topBidderName + (AUCTION.topBidderId === MY_UID ? ' (나)' : '') : '입찰 없음 · 시작가');
+  const done = AUCTION.phase !== 'active';
+  card.classList.toggle('done', done);
+  card.classList.toggle('win', done && AUCTION.winnerId === MY_UID);
+  const bidArea = $('auctionBidArea'); if (bidArea) bidArea.hidden = done;
+  const res = $('auctionResult');
+  if (res) { res.hidden = !done; if (done) renderAuctionResult(); }
+  updateAuctionTimerUI(Date.now());
+}
+function startAuctionLocal(spec, opts) {
+  opts = opts || {};
+  if (!spec || !spec.auctionId) return false;
+  if (AUCTION.phase === 'active' && AUCTION.id === spec.auctionId) return false;
+  const now = Date.now();
+  if (spec.endsAt <= now) return false;
+  clearTimeout(AUCTION.hideTimer);
+  stopAuctionSync();
+  Object.assign(AUCTION, {
+    active: true, id: spec.auctionId, phase: 'active', fishId: spec.fishId, fishName: spec.fishName, rarity: spec.rarity,
+    kg: spec.kg, cm: spec.cm, rawPrice: spec.rawPrice, startPrice: spec.startPrice, duration: spec.duration,
+    startedAt: spec.startedAt, endsAt: spec.endsAt, topBid: spec.startPrice, topBidderId: '', topBidderName: '',
+    bidCount: 0, isStarter: !!opts.starter, from: spec.from || '', myBid: 0, resolved: false, winnerId: '', result: null, lastBidAt: 0, _lastTickUi: 0
+  });
+  const card = $('auctionCard'); if (card) { card.hidden = false; card.classList.remove('done', 'win'); }
+  const ci = $('auctionCustomBid'); if (ci) ci.value = '';
+  updateAuctionUI();
+  if (typeof setAdminAuctionStatus === 'function') setAdminAuctionStatus();
+  if (!opts.quiet) {
+    try { Sound.noticeSiren(); } catch (e) {}
+    startFlash('gold'); triggerShake(10);
+    addFloatText(VIEW.W / 2, VIEW.H * 0.30, '🔨 전섭 경매 시작!', '#ffd166', 26);
+    showToast('🔨 전섭 실시간 경매 시작! [' + rarityMeta(spec.rarity).label + '] ' + spec.fishName + ' · 시작가 ' + fmt(spec.startPrice) + '🪙 · ' + Math.round(spec.duration / 1000) + '초!', 'good');
+  }
+  if (AUCTION.isStarter) startAuctionSync();
+  else auctionBroadcast('ask', { auctionId: AUCTION.id });
+  return true;
+}
+function finishAuctionLocal(res) {
+  if (AUCTION.phase === 'done') return;
+  AUCTION.resolved = true; AUCTION.phase = 'done'; AUCTION.active = false;
+  stopAuctionSync();
+  AUCTION.result = res; AUCTION.winnerId = (res && res.winnerId) || '';
+  let won = false;
+  if (res && !res.cancelled && res.winnerId && res.winnerId === MY_UID) {
+    const cost = Math.max(0, Math.round(Number(res.amount) || 0));
+    const ok = spendCoins(cost);
+    if (ok) {
+      won = true;
+      const sp = FISH_MAP[AUCTION.fishId];
+      if (sp) {
+        const kg = AUCTION.kg, cm = AUCTION.cm, rawPrice = AUCTION.rawPrice;
+        state.hold.push({ uid: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), sid: sp.id, rarity: sp.rarity, kg, cm, rawPrice, spawn: false, at: Date.now(), fromAuction: true });
+        const prev = state.codex[sp.id];
+        state.codex[sp.id] = { maxKg: Math.max(kg, prev ? prev.maxKg || 0 : 0), maxCm: Math.max(cm, prev ? prev.maxCm || 0 : 0), count: (prev ? prev.count || 0 : 0) + 1 };
+        state.stats.catches = (state.stats.catches || 0) + 1;
+        if (kg > (state.stats.maxKg || 0)) { state.stats.maxKg = kg; state.stats.bestName = sp.name; }
+        saveGame();
+      }
+      try { Sound.gift(); } catch (e) {}
+      startFlash('gold'); triggerShake(16);
+      addBurst(VIEW.W / 2, VIEW.H * 0.34, 60, ['#ffd166', '#fff3b0', '#ff9d4c'], { minSpeed: 70, maxSpeed: 280, gravity: 150, minLife: 0.6, maxLife: 1.5, type: 'star' });
+      addFloatText(VIEW.W / 2, VIEW.H * 0.30, '🔨 낙찰!! -' + fmt(cost) + '🪙', '#ffe08a', 28);
+      showToast('🎉 낙찰!! [' + AUCTION.fishName + ']을(를) ' + fmt(cost) + '🪙에 낙찰받아 보관함에 넣었어요! (코인 -' + fmt(cost) + '🪙)', 'good');
+    } else {
+      showToast('⚠️ 코인이 부족해 낙찰이 취소됐어요. (필요: ' + fmt(cost) + '🪙)', 'bad');
+    }
+  } else if (res && !res.cancelled && res.winnerId) {
+    showToast('🏆 ' + (res.winnerName || '어부') + ' 님이 [' + AUCTION.fishName + ']을(를) ' + fmt(res.amount) + '🪙에 낙찰받았어요!', 'info');
+  } else if (res && res.cancelled) {
+    showToast('⏹ 전섭 경매가 중단됐어요.', 'info');
+  } else {
+    showToast('🔨 경매 유찰 — 입찰자가 없었어요.', 'info');
+  }
+  try {
+    addFeed('🔨 <b>전섭 경매</b> ' + esc(AUCTION.fishName) + (res && res.cancelled ? ' 경매 중단' : res && res.winnerId ? ' → 🏆 ' + esc(res.winnerName || '어부') + ' ' + fmt(res.amount) + '🪙 낙찰!' + (won ? ' (내 낙찰!)' : '') : ' → 유찰'));
+  } catch (e) {}
+  if (typeof updateHUD === 'function') updateHUD();
+  if ($('shopModal') && $('shopModal').classList.contains('show')) renderShop();
+  updateAuctionUI();
+  if (typeof setAdminAuctionStatus === 'function') setAdminAuctionStatus();
+  clearTimeout(AUCTION.hideTimer);
+  const keepMs = (res && res.cancelled) ? 5000 : 9000;
+  AUCTION.hideTimer = setTimeout(() => {
+    if (AUCTION.phase === 'done') {
+      AUCTION.id = ''; AUCTION.phase = '';
+      const card = $('auctionCard'); if (card) card.hidden = true;
+      if (typeof setAdminAuctionStatus === 'function') setAdminAuctionStatus();
+    }
+  }, keepMs);
+}
+function resolveAuction() {
+  if (AUCTION.phase !== 'active' || AUCTION.resolved) return;
+  AUCTION.resolved = true;
+  stopAuctionSync();
+  const res = { auctionId: AUCTION.id, winnerId: AUCTION.topBidderId || '', winnerName: AUCTION.topBidderName || '', amount: AUCTION.topBid || 0, cancelled: false, fishId: AUCTION.fishId, fishName: AUCTION.fishName, kg: AUCTION.kg, cm: AUCTION.cm, rawPrice: AUCTION.rawPrice, rarity: AUCTION.rarity };
+  if (AUCTION.isStarter) auctionBroadcast('end', res);
+  finishAuctionLocal(res);
+}
+function updateAuctionTick(now) {
+  if (!AUCTION.id) return;
+  if (AUCTION.phase === 'active') {
+    if (now - (AUCTION._lastTickUi || 0) > 180) {
+      AUCTION._lastTickUi = now;
+      updateAuctionTimerUI(now);
+      if (isAdminOpen() && typeof setAdminAuctionStatus === 'function') setAdminAuctionStatus();
+    }
+    if (now >= AUCTION.endsAt && !AUCTION.resolved) {
+      const grace = AUCTION.isStarter ? 0 : 700;
+      if (now >= AUCTION.endsAt + grace) resolveAuction();
+    }
+  }
+}
+function myAuctionBid(amount) {
+  amount = Math.floor(Number(amount) || 0);
+  if (AUCTION.phase !== 'active' || !AUCTION.active) { showToast('지금 진행 중인 경매가 없어요.', 'info'); return false; }
+  const now = Date.now();
+  if (now > AUCTION.endsAt) { showToast('⏱ 경매가 방금 마감됐어요!', 'warn'); return false; }
+  const minBid = AUCTION.topBidderId ? (AUCTION.topBid + 1) : AUCTION.startPrice;
+  if (!isFinite(amount) || amount < minBid) { showToast('현재 최고가보다 높게 입찰해 주세요! (최소 ' + fmt(minBid) + '🪙)', 'warn'); try { Sound.deny(); } catch (e) {} return false; }
+  if (!ABUSE.infiniteCoins && state.coins < amount) { showToast('🪙 코인이 부족해요! (필요: ' + fmt(amount) + '🪙 · 내 코인: ' + fmt(state.coins) + '🪙)', 'warn'); try { Sound.deny(); } catch (e) {} return false; }
+  AUCTION.topBid = amount; AUCTION.topBidderId = MY_UID; AUCTION.topBidderName = String(state.name || '어부').slice(0, 16);
+  AUCTION.bidCount++; AUCTION.myBid = amount; AUCTION.lastBidAt = now;
+  auctionBroadcast('bid', { auctionId: AUCTION.id, bidderId: MY_UID, bidderName: AUCTION.topBidderName, amount });
+  updateAuctionUI();
+  try { Sound.coin(); } catch (e) {}
+  showToast('🔨 ' + fmt(amount) + '🪙 입찰! 현재 최고가예요!' + (AUCTION.topBidderId === MY_UID ? '' : ''), 'good');
+  addFloatText(VIEW.W / 2, VIEW.H * 0.42, '🔨 ' + fmt(amount) + '🪙', '#ffd166', 24);
+  return true;
+}
+function onAuctionBroadcast(kind, p) {
+  if (!p) return;
+  try {
+    if (kind === 'start') {
+      if (AUCTION.phase === 'active' && AUCTION.id === p.auctionId) return;
+      const spec = cleanAuctionSpec(p);
+      if (!spec) return;
+      if (AUCTION.phase === 'active' && AUCTION.id !== spec.auctionId) { AUCTION.resolved = true; AUCTION.phase = 'done'; AUCTION.active = false; stopAuctionSync(); }
+      startAuctionLocal(spec, { starter: false, quiet: true });
+      return;
+    }
+    if (kind === 'sync') {
+      if (AUCTION.phase === 'active' && AUCTION.id === p.auctionId) {
+        if (Number(p.topBid) > AUCTION.topBid && p.topBidderId) {
+          AUCTION.topBid = Number(p.topBid); AUCTION.topBidderId = String(p.topBidderId); AUCTION.topBidderName = String(p.topBidderName || '어부').slice(0, 16);
+          AUCTION.bidCount = Math.max(AUCTION.bidCount, Number(p.bidCount) || 0);
+          updateAuctionUI();
+        }
+        return;
+      }
+      if (AUCTION.phase !== 'active' && p.spec && Number(p.endsAt) > Date.now()) {
+        const spec = cleanAuctionSpec(p.spec);
+        if (spec && startAuctionLocal(spec, { starter: false, quiet: true })) {
+          if (Number(p.topBid) > AUCTION.topBid && p.topBidderId) {
+            AUCTION.topBid = Number(p.topBid); AUCTION.topBidderId = String(p.topBidderId); AUCTION.topBidderName = String(p.topBidderName || '어부').slice(0, 16);
+            updateAuctionUI();
+          }
+        }
+      }
+      return;
+    }
+    if (kind === 'ask') {
+      if (AUCTION.phase === 'active' && AUCTION.isStarter && p.auctionId === AUCTION.id) auctionBroadcast('sync', auctionSyncPayload());
+      return;
+    }
+    if (kind === 'bid') {
+      if (AUCTION.phase !== 'active' || p.auctionId !== AUCTION.id) return;
+      if (Date.now() > AUCTION.endsAt + 1500) return;
+      const amt = Math.round(Number(p.amount) || 0);
+      if (amt > AUCTION.topBid) {
+        AUCTION.topBid = amt; AUCTION.topBidderId = String(p.bidderId || ''); AUCTION.topBidderName = String(p.bidderName || '어부').slice(0, 16);
+        AUCTION.bidCount++; AUCTION.lastBidAt = Date.now();
+        if (AUCTION.topBidderId !== MY_UID) showToast('🔨 ' + AUCTION.topBidderName + ' 님이 ' + fmt(amt) + '🪙로 최고가를 올렸어요!', 'info');
+        updateAuctionUI();
+      }
+      return;
+    }
+    if (kind === 'end') {
+      if (p.auctionId !== AUCTION.id) return;
+      if (AUCTION.phase === 'done') return;
+      const res = { auctionId: p.auctionId, winnerId: p.winnerId || '', winnerName: p.winnerName || '', amount: Math.round(Number(p.amount) || 0), cancelled: !!p.cancelled, fishId: AUCTION.fishId, fishName: AUCTION.fishName, kg: AUCTION.kg, cm: AUCTION.cm, rawPrice: AUCTION.rawPrice, rarity: AUCTION.rarity };
+      finishAuctionLocal(res);
+      return;
+    }
+    if (kind === 'abort') {
+      if (p.auctionId !== AUCTION.id || AUCTION.phase !== 'active') return;
+      finishAuctionLocal({ auctionId: AUCTION.id, winnerId: '', winnerName: '', amount: 0, cancelled: true, fishId: AUCTION.fishId, fishName: AUCTION.fishName });
+      return;
+    }
+  } catch (e) { console.warn('[AUCTION] broadcast', kind, e); }
+}
+function applyGlobalAuctionStart(p, opts) {
+  opts = opts || {};
+  if (!p || !p.auction) return;
+  const spec = cleanAuctionSpec(p);
+  if (!spec || spec.endsAt <= Date.now()) return;
+  if (AUCTION.phase === 'active' && AUCTION.id === spec.auctionId) return;
+  if (AUCTION.phase === 'active' && AUCTION.id !== spec.auctionId) { AUCTION.resolved = true; AUCTION.phase = 'done'; AUCTION.active = false; stopAuctionSync(); }
+  startAuctionLocal(spec, { starter: false, quiet: !!opts.backfill });
+}
+function setAdminAuctionStatus() {
+  const el = $('admAucMsg'); if (!el) return;
+  if (AUCTION.phase === 'active' && AUCTION.active) {
+    const rem = Math.max(0, Math.ceil((AUCTION.endsAt - Date.now()) / 1000));
+    const top = AUCTION.topBidderId ? fmt(AUCTION.topBid) + '🪙 · 🏅 ' + AUCTION.topBidderName : '아직 입찰 없음 (시작가 ' + fmt(AUCTION.startPrice) + '🪙)';
+    el.textContent = '지금 전섭 경매: 🔨 [' + rarityMeta(AUCTION.rarity).label + '] ' + AUCTION.fishName + ' · ' + fmtKg(AUCTION.kg) + 'kg · 최고가 ' + top + ' · ' + rem + '초 남음';
+  } else if (AUCTION.phase === 'done' && AUCTION.result) {
+    const r = AUCTION.result;
+    el.textContent = '마지막 전섭 경매: ' + (r.cancelled ? '⏹ 중단됨' : r.winnerId ? '🏆 ' + (r.winnerName || '어부') + ' 님이 ' + fmt(r.amount) + '🪙에 낙찰 (' + AUCTION.fishName + ')' : '😢 유찰 — 입찰자 없음 (' + AUCTION.fishName + ')');
+  } else {
+    el.textContent = '지금 전섭 경매: 진행 중 아님 · 물고기·시작가·시간을 정하고 시작하면 모든 접속자 화면에 경매 카드가 떠요!';
+  }
+}
+let _admFishFilled = false;
+function applyAdminAuctionFishDefaults() {
+  const sel = $('admAucFish'); const sp = sel ? FISH_MAP[sel.value] : null; if (!sp) return;
+  const kgInp = $('admAucKg'); if (kgInp) kgInp.value = String(Math.round(((sp.kg[0] + sp.kg[1]) / 2) * 10) / 10);
+  const st = $('admAucStart'); if (st) st.value = String(Math.max(100, Math.round(sp.price * 1.2 / 100) * 100));
+}
+function renderAdminAuctionForm() {
+  const sel = $('admAucFish'); if (!sel) return;
+  if (!_admFishFilled) {
+    const order = { divine: 0, mythic: 1, legendary: 2, epic: 3, rare: 4, common: 5, boss: 6 };
+    const list = FISH.filter((f) => !f.chest).slice().sort((a, b) => (order[a.rarity] == null ? 9 : order[a.rarity]) - (order[b.rarity] == null ? 9 : order[b.rarity]) || b.price - a.price);
+    sel.innerHTML = list.map((f) => '<option value="' + esc(f.id) + '">' + esc(rarityMeta(f.rarity).short) + ' · ' + esc(f.name) + ' (' + fmt(f.price) + '🪙)</option>').join('');
+    _admFishFilled = true;
+    sel.value = FISH_MAP['starlightwhale'] ? 'starlightwhale' : (list[0] ? list[0].id : '');
+    applyAdminAuctionFishDefaults();
+  }
+  document.querySelectorAll('#admAucDuration button').forEach((b) => b.classList.toggle('on', Number(b.dataset.sec) === Number(AUCTION.durationSel)));
+  setAdminAuctionStatus();
+}
+function adminStartAuction() {
+  if (AUCTION.phase === 'active' && AUCTION.active) { showToast('이미 전섭 경매가 진행 중이에요! (' + AUCTION.fishName + ')', 'warn'); return; }
+  const sel = $('admAucFish'); const fishId = sel ? sel.value : '';
+  const sp = FISH_MAP[fishId];
+  if (!sp) { showToast('경매에 올릴 물고기를 골라 주세요.', 'warn'); return; }
+  const kgInp = $('admAucKg'); const startInp = $('admAucStart');
+  let kg = Number(kgInp && kgInp.value);
+  if (!isFinite(kg) || kg <= 0) kg = (sp.kg[0] + sp.kg[1]) / 2;
+  kg = Math.round(clamp(kg, Math.max(0.05, sp.kg[0] * 0.5), sp.kg[1] * 1.5) * 100) / 100;
+  let startPrice = Math.floor(Number(startInp && startInp.value));
+  if (!isFinite(startPrice) || startPrice < 1) startPrice = Math.max(100, Math.round(sp.price * 1.2));
+  startPrice = clamp(startPrice, 1, 999999999);
+  const sec = [30, 60, 120].includes(Number(AUCTION.durationSel)) ? Number(AUCTION.durationSel) : 60;
+  const duration = sec * 1000;
+  const now = Date.now();
+  const wr = clamp((kg - sp.kg[0]) / Math.max(0.0001, sp.kg[1] - sp.kg[0]), 0, 1);
+  const cm = Math.round(sp.cm[0] + (sp.cm[1] - sp.cm[0]) * (wr * 0.78));
+  const sf = sizeFactor(sp, kg, cm);
+  const rawPrice = Math.round(sp.price * (0.8 + 0.55 * sf));
+  const spec = { auctionId: 'auc_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 7), fishId: sp.id, fishName: sp.name, rarity: sp.rarity, kg, cm, rawPrice, startPrice, duration, startedAt: now, endsAt: now + duration, from: String(state.name || '어드민').slice(0, 16) };
+  try { Sound.adminHit(); } catch (e) {}
+  startAuctionLocal(spec, { starter: true, quiet: false });
+  auctionBroadcast('start', spec);
+  if (typeof globalPublish === 'function') globalPublish('notice', Object.assign({ auction: true }, spec));
+  setAdminAuctionStatus();
+  showToast('🔨 전섭 경매 시작! [' + rarityMeta(sp.rarity).label + '] ' + sp.name + ' · 시작가 ' + fmt(startPrice) + '🪙 · ' + sec + '초 — 패널은 그대로 열려 있어요.', 'good');
+}
+function adminAbortAuction() {
+  if (AUCTION.phase !== 'active' || !AUCTION.active) { showToast('진행 중인 전섭 경매가 없어요.', 'info'); return; }
+  try { Sound.adminHit(); } catch (e) {}
+  const id = AUCTION.id;
+  auctionBroadcast('abort', { auctionId: id, by: String(state.name || '어드민').slice(0, 16) });
+  finishAuctionLocal({ auctionId: id, winnerId: '', winnerName: '', amount: 0, cancelled: true, fishId: AUCTION.fishId, fishName: AUCTION.fishName });
+  showToast('⏹ 전섭 경매 중단 — ' + AUCTION.fishName + ' 경매를 멈췄어요.', 'info');
+}
+function initAuctionSystem() {
+  if (![30, 60, 120].includes(Number(AUCTION.durationSel))) AUCTION.durationSel = 60;
+  window.addEventListener('storage', (ev) => {
+    if (ev.key === AUCTION_BUS_LS && ev.newValue) {
+      try { const o = JSON.parse(ev.newValue); if (o && o.kind) onAuctionBroadcast(o.kind, o.payload || {}); } catch (e) {}
+    }
+    if (ev.key === MARKET_BUS_LS && ev.newValue) {
+      try { const o = JSON.parse(ev.newValue); if (o && o.kind) MARKET.onBroadcast(o.kind, o.payload || {}); } catch (e) {}
+    }
+  });
+  renderAdminAuctionForm();
+  updateAuctionUI();
+}
 function resizeAll() { try { resizeSea(); } catch (e) {} }
 function startFromUrl() {
   let code = '';
@@ -7557,6 +8650,7 @@ function initApp() {
   bindCoreEvents(); bindKeyboard();
   try { BGM.init(); GLOBAL.init(); } catch (e) { console.warn('bgm/global init', e); }
   try { initRaidSystem(); } catch (e) { console.warn('raid init', e); }
+  try { MARKET.init(); initAuctionSystem(); } catch (e) { console.warn('market/auction init', e); }
   window.addEventListener('resize', () => { clearTimeout(window._rszT); window._rszT = setTimeout(resizeAll, 120); });
   window.addEventListener('orientationchange', () => setTimeout(resizeAll, 250));
   if (typeof document !== 'undefined' && window.visualViewport) { try { window.visualViewport.addEventListener('resize', () => { clearTimeout(window._rszT); window._rszT = setTimeout(resizeAll, 150); }); } catch (e) {} }
