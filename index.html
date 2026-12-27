@@ -698,6 +698,96 @@ body.admin-open .toast-stack{z-index:120}
   .bgm-meta small{font-size:9.5px;max-width:170px}
 }
 @media (prefers-reduced-motion:reduce){.bgm-player.is-blocked,.bgm-player.is-playing .bgm-note{animation:none}}
+
+/* ── 🌐 전섭 거대 보스 레이드 (심연의 거대 크라켄 · 전설의 메갈로돈) ── */
+.raid-banner{--rc:#c47bff;--rc2:#ff4f86;position:absolute;left:50%;top:calc(100px + var(--safe-top) + var(--ticker-h) + var(--buff-h));transform:translateX(-50%);z-index:38;width:min(640px,calc(100vw - 16px));padding:9px 13px 9px;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,rgba(40,8,54,.96),rgba(12,6,26,.96) 55%,rgba(3,12,22,.96));border:1.5px solid var(--rc);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 34px -6px var(--rc),0 18px 40px rgba(0,0,0,.55);animation:bannerIn .35s ease-out}
+.raid-banner.r-megalodon{--rc:#3ee6d0;--rc2:#ffd166;background:linear-gradient(160deg,rgba(4,42,48,.96),rgba(6,20,30,.96) 55%,rgba(3,10,18,.96))}
+.raid-fx{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,.055) 0 14px,transparent 14px 30px);animation:raidFxMove 2.6s linear infinite;opacity:.7}
+@keyframes raidFxMove{from{background-position:0 0}to{background-position:90px 0}}
+.raid-head{position:relative;display:flex;align-items:center;gap:7px;z-index:1}
+.raid-tag{flex:none;font-family:var(--font-display);font-size:10.5px;letter-spacing:.03em;padding:3px 8px;border-radius:99px;background:linear-gradient(135deg,#ff7ad9,#b06bff);color:#1b0430;box-shadow:0 0 12px rgba(190,107,255,.55)}
+.raid-banner.r-megalodon .raid-tag{background:linear-gradient(135deg,#8dffe8,#ffd166);color:#062a2a;box-shadow:0 0 12px rgba(62,230,208,.55)}
+.raid-head b{flex:1;min-width:0;font-family:var(--font-display);font-weight:400;font-size:clamp(16px,2.2vw,20px);color:#fff;text-shadow:0 0 16px var(--rc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.raid-timer{flex:none;font-family:var(--font-display);font-size:14px;color:#ffe08a;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:1px 9px;font-variant-numeric:tabular-nums}
+.raid-hpbar{position:relative;height:15px;border-radius:99px;margin-top:7px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);overflow:hidden;z-index:1}
+.raid-hpfill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#ff3d6e,#ff8a3d 45%,#ffd166);box-shadow:0 0 16px rgba(255,110,90,.75);transition:width .16s linear}
+.raid-banner.r-megalodon .raid-hpfill{background:linear-gradient(90deg,#12c9c0,#3ee6d0 45%,#ffe08a);box-shadow:0 0 16px rgba(62,230,208,.75)}
+.raid-hpbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.18) 0 6px,transparent 6px 16px);animation:raidFxMove 1.6s linear infinite;pointer-events:none}
+.raid-meta{position:relative;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:11px;color:#e8d9ff;z-index:1;font-variant-numeric:tabular-nums}
+.raid-banner.r-megalodon .raid-meta{color:#d5fff8}
+.raid-meta #raidHpText{font-family:var(--font-display);font-size:12.5px;color:#fff}
+.raid-meta #raidPct{font-family:var(--font-display);color:#ffe08a}
+.raid-meta #raidMyDmg{margin-left:auto;color:#ffd166;font-family:var(--font-display)}
+.raid-sub{position:relative;z-index:1;margin-top:3px;font-size:11px;color:#c9b6ee;font-family:var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.raid-banner.r-megalodon .raid-sub{color:#a9efe6}
+body.has-raid .boss-banner,body.has-raid .spawn-banner{top:calc(100px + 112px + var(--safe-top) + var(--ticker-h) + var(--buff-h))}
+.raid-alert{position:absolute;left:0;right:0;top:29%;z-index:106;pointer-events:none;text-align:center;padding:13px clamp(12px,4vw,40px) 14px;background:linear-gradient(90deg,rgba(30,4,46,0),rgba(52,6,76,.95) 16%,rgba(96,10,58,.97) 50%,rgba(52,6,76,.95) 84%,rgba(30,4,46,0));border-top:2px solid #d07bff;border-bottom:2px solid #ffb43a;box-shadow:0 0 70px rgba(190,80,255,.55),0 18px 60px rgba(0,0,0,.6);overflow:hidden;animation:raidAlertIn .45s cubic-bezier(.2,.9,.25,1.25)}
+.raid-alert[data-type="megalodon"]{background:linear-gradient(90deg,rgba(2,34,40,0),rgba(4,54,58,.95) 16%,rgba(8,74,68,.97) 50%,rgba(4,54,58,.95) 84%,rgba(2,34,40,0));border-top-color:#3ee6d0;border-bottom-color:#ffd166;box-shadow:0 0 70px rgba(62,230,208,.5),0 18px 60px rgba(0,0,0,.6)}
+.raid-alert-stripe{position:absolute;inset:0;background:repeating-linear-gradient(120deg,rgba(255,215,102,.12) 0 16px,transparent 16px 34px);animation:stripeMove 2.4s linear infinite}
+.raid-alert-inner{position:relative;z-index:1}
+.raid-alert-kicker{font-family:var(--font-display);font-size:12px;letter-spacing:.18em;color:#ffd166;margin-bottom:3px}
+.raid-alert-text{font-family:var(--font-display);font-size:clamp(20px,3.6vw,34px);line-height:1.25;color:#fff6df;text-shadow:0 0 18px rgba(255,120,220,.6),0 2px 0 rgba(0,0,0,.4);word-break:keep-all}
+.raid-alert-sub{margin-top:5px;font-size:12px;color:#ffe1f4}
+@keyframes raidAlertIn{from{opacity:0;transform:scaleY(.5)}to{opacity:1;transform:scaleY(1)}}
+/* 전섭 레이드 결과 카드 (모달 오버레이 아님 — 관리자 패널 위에도 떠요) */
+.raid-result{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:134;width:min(430px,calc(100vw - 20px));pointer-events:none}
+.raid-result[hidden]{display:none}
+.raid-result .raid-result-sheet{pointer-events:auto;position:relative;text-align:center;padding:20px 18px 18px;border-radius:24px;background:linear-gradient(165deg,#2c1a06,#130c07 55%,#070b12);border:1.5px solid #ffd166;box-shadow:0 0 60px -10px rgba(255,170,50,.65),0 26px 70px rgba(0,0,0,.8);animation:sheetIn .26s ease-out}
+.raid-result.fail .raid-result-sheet{border-color:rgba(145,170,190,.5);background:linear-gradient(165deg,#101923,#080d13);box-shadow:0 0 40px -14px rgba(120,160,200,.35),0 26px 70px rgba(0,0,0,.78)}
+.raid-result-icon{font-size:44px;line-height:1.05;filter:drop-shadow(0 0 16px rgba(255,190,80,.6))}
+.raid-result-kicker{font-family:var(--font-display);font-size:11.5px;letter-spacing:.08em;color:#ffd166;margin-top:2px}
+.raid-result h2{font-family:var(--font-display);font-weight:400;font-size:25px;margin:4px 0 2px;color:#ffe8b0}
+.raid-result.fail h2{color:#d7e3ed}
+.raid-result-desc{margin:0;font-size:12px;color:#d4c4a8;line-height:1.5}
+.raid-result.fail .raid-result-desc{color:#93a9ba}
+.raid-result-reward{font-family:var(--font-display);font-size:30px;color:#ffe08a;margin:9px 0 4px;text-shadow:0 0 20px rgba(255,200,80,.55)}
+.raid-result.fail .raid-result-reward{font-size:17px;color:#9eb4c4;text-shadow:none}
+.raid-result-meta{font-size:12px;color:#e6d6b8;line-height:1.65}
+.raid-result-meta b{font-family:var(--font-display);font-weight:400;color:#fff}
+.raid-result-top{display:flex;flex-direction:column;gap:4px;margin:9px 0 12px;text-align:left}
+.raid-result-top .rr-row{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#d9e6ee}
+.raid-result-top .rr-row.me{color:#fff3c4}
+.raid-result-top .rr-rank{width:18px;text-align:center;font-family:var(--font-display)}
+.raid-result-top .rr-name{width:64px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-display)}
+.raid-result-top .rr-bar{flex:1;height:7px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.raid-result-top .rr-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9bd2,#ffd166)}
+.raid-result-top .rr-dmg{width:56px;text-align:right;font-variant-numeric:tabular-nums;font-family:var(--font-display)}
+.raid-result-note{margin-top:8px;font-size:11px;color:#ffcf9a;min-height:0}
+/* 관리자 패널 전섭 레이드 버튼 */
+.admin-raid-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:640px){.admin-raid-grid{grid-template-columns:1fr}}
+.admin-raid-btn{min-height:58px!important;flex-direction:column;gap:2px;font-size:14px!important;white-space:normal;line-height:1.25}
+.admin-raid-btn small{font-family:var(--font-body);font-size:10.5px;opacity:.8;font-weight:400}
+.admin-raid-btn.kraken{background:linear-gradient(150deg,#4a1470,#2a0a3d 60%,#190617)!important;color:#ffe1ff!important;border:1px solid #c47bff!important;box-shadow:0 3px 0 #12031c,0 0 22px -6px #c47bff!important}
+.admin-raid-btn.megalodon{background:linear-gradient(150deg,#0b5560,#063540 60%,#041c24)!important;color:#d9fff9!important;border:1px solid #3ee6d0!important;box-shadow:0 3px 0 #02161a,0 0 22px -6px #3ee6d0!important}
+.admin-raid-btn:disabled{opacity:.45}
+.admin-raid-note{color:#e0c9a6}
+/* 보물상자 · 버프 배지 */
+.buff-chip b{font-weight:400;color:#fff;font-variant-numeric:tabular-nums}
+.buff-chip.chest-luck{border-color:#7dffb2;color:#d8ffe5;box-shadow:0 0 14px rgba(125,255,178,.3)}
+.buff-chip.chest-gold{border-color:#ffe08a;color:#fff4c4;box-shadow:0 0 14px rgba(255,224,138,.32)}
+.buff-chip.chest-raid{border-color:#ff9bd2;color:#ffe0f2;box-shadow:0 0 14px rgba(255,155,210,.32)}
+.chest-overlay{z-index:97}
+.chest-sheet{position:relative;width:min(400px,100%);text-align:center;padding:22px 20px 20px;border-radius:26px;background:linear-gradient(165deg,#33230a,#181008 55%,#0a0d14);border:1.5px solid #ffd166;box-shadow:0 0 60px -10px rgba(255,180,60,.7),0 26px 70px rgba(0,0,0,.8);overflow:hidden}
+.chest-sheet .chest-glow{position:absolute;left:50%;top:-30%;width:130%;aspect-ratio:1;transform:translateX(-50%);background:radial-gradient(circle,rgba(255,215,110,.3),transparent 62%);pointer-events:none;animation:chestGlow 2.2s ease-in-out infinite alternate}
+@keyframes chestGlow{from{opacity:.55}to{opacity:1}}
+.chest-art{position:relative;font-size:54px;line-height:1.1;filter:drop-shadow(0 0 18px rgba(255,200,80,.75));animation:chestPop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes chestPop{0%{transform:scale(.4) rotate(-12deg)}60%{transform:scale(1.18) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+.chest-kicker{position:relative;font-family:var(--font-display);font-size:12px;letter-spacing:.08em;color:#ffd166;margin-top:2px}
+.chest-sheet h2{position:relative;font-family:var(--font-display);font-weight:400;font-size:25px;margin:5px 0 2px;color:#fff3d0}
+.chest-reward{position:relative;font-family:var(--font-display);font-size:29px;color:#ffe08a;margin:8px 0 4px;text-shadow:0 0 20px rgba(255,200,80,.6)}
+.chest-desc{position:relative;margin:0 0 12px;font-size:12px;color:#dcc9a4;line-height:1.55}
+@media (max-width:640px){
+  .raid-banner{padding:7px 10px 8px;border-radius:17px}
+  .raid-head b{font-size:15.5px}
+  .raid-timer{font-size:12.5px}
+  .raid-hpbar{height:12px;margin-top:5px}
+  .raid-meta{font-size:10px;gap:5px;margin-top:4px}
+  .raid-meta #raidHpText{font-size:11.5px}
+  .raid-sub{font-size:10px}
+  body.has-raid .boss-banner,body.has-raid .spawn-banner{top:calc(90px + 98px + var(--safe-top) + var(--ticker-h) + var(--buff-h))}
+}
+@media (prefers-reduced-motion:reduce){.raid-fx,.raid-hpbar::after,.raid-alert-stripe,.chest-sheet .chest-glow,.chest-art{animation:none!important}}
 </style>
 </head>
 <body data-phase="idle" data-fever="" data-spawn="none" data-online="offline">
@@ -746,6 +836,33 @@ body.admin-open .toast-stack{z-index:120}
     </div>
     <div class="boss-hpbar"><div id="bossHpFill" class="boss-hpfill"></div></div>
     <div class="boss-meta"><span id="bossHpText">HP 0 / 0</span><span id="bossHint">함께 줄을 걸어 쓰러뜨려요!</span></div>
+  </div>
+
+  <!-- ============ 🌐 전섭 거대 보스 레이드 배너 (공동 HP 바) ============ -->
+  <div id="raidBanner" class="raid-banner r-kraken" hidden role="status" aria-live="polite">
+    <div class="raid-fx" aria-hidden="true"></div>
+    <div class="raid-head">
+      <span class="raid-tag">🌐 전섭 레이드</span>
+      <b id="raidName">🐙 심연의 거대 크라켄</b>
+      <span class="raid-timer" id="raidTimer">120초</span>
+    </div>
+    <div class="raid-hpbar" role="progressbar" aria-label="전섭 보스 공동 HP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="raidHpFill" class="raid-hpfill"></div></div>
+    <div class="raid-meta">
+      <span id="raidHpText">HP 0 / 0</span>
+      <span id="raidPct">100%</span>
+      <span id="raidPlayers">참전 0명</span>
+      <span id="raidMyDmg">내 딜 0</span>
+    </div>
+    <div class="raid-sub" id="raidTopLine">💥 바다를 탭하거나 공격 버튼으로 함께 공격!</div>
+  </div>
+
+  <div id="raidAlert" class="raid-alert" hidden role="alert" aria-live="assertive" data-type="kraken">
+    <div class="raid-alert-stripe" aria-hidden="true"></div>
+    <div class="raid-alert-inner">
+      <div class="raid-alert-kicker" id="raidAlertKicker">🚨 전섭 경보 🚨</div>
+      <div class="raid-alert-text" id="raidAlertText">심연의 거대 크라켄이 강림했다!</div>
+      <div class="raid-alert-sub" id="raidAlertSub">모두 바다를 탭해서 함께 공격하세요!</div>
+    </div>
   </div>
 
   <div id="spawnBanner" class="spawn-banner" hidden role="status" aria-live="polite">
@@ -1048,6 +1165,16 @@ body.admin-open .toast-stack{z-index:120}
           <button class="btn gold" id="admBossSummon" type="button">🐙 보스 즉시 소환</button>
         </div>
 
+        <div class="admin-section-title">🌐 전섭 거대 보스 레이드 <small>접속자 전원의 바다에 동시 강림 · 실시간 공동 HP!</small></div>
+        <div class="admin-raid-grid">
+          <button class="btn admin-raid-btn kraken" id="admRaidKraken" type="button">🐙 심연의 거대 크라켄 레이드 시작<small>HP 52,000 · 120초 · 전섭 동시 등장</small></button>
+          <button class="btn admin-raid-btn megalodon" id="admRaidMegalodon" type="button">🦈 전설의 메갈로돈 레이드 시작<small>HP 44,000 · 90초 · 전섭 동시 등장</small></button>
+        </div>
+        <div class="admin-inline wrap">
+          <button class="btn danger" id="admRaidAbort" type="button">⏹ 전섭 레이드 중단</button>
+          <span class="fine-note admin-raid-note" id="admRaidMsg" role="status" aria-live="polite">지금 전섭 레이드: 진행 중 아님</span>
+        </div>
+
         <div class="admin-section-title">🌟 즉시 스폰 <small>계훔처럼 바다에 빵빵 터지는 출현어!</small></div>
         <div class="admin-spawn-grid">
           <button class="btn spawn-btn r-legendary" id="admSpawnLegend" type="button">✨ 전설 랜덤 스폰</button>
@@ -1055,6 +1182,7 @@ body.admin-open .toast-stack{z-index:120}
           <button class="btn spawn-btn r-divine" id="admSpawnDivine" type="button">🌈 디바인/보스 즉시 스폰</button>
           <button class="btn spawn-btn r-boss" id="admSpawnBoss" type="button">👑 보스/시크릿 출현</button>
           <button class="btn spawn-btn r-golden" id="admSpawnGolden" type="button">🪙 황금 물고기 떼 동시 출현</button>
+          <button class="btn spawn-btn r-legendary" id="admSpawnChest" type="button">🎁 황금 보물상자 즉시 소환</button>
         </div>
         <div class="admin-inline wrap">
           <button class="btn danger" id="admClearSpawns" type="button">🗑 소환 물고기 전체 삭제</button>
@@ -1156,6 +1284,34 @@ body.admin-open .toast-stack{z-index:120}
       <div class="boss-result-reward" id="bossResultReward">+0 🪙</div>
       <div class="boss-result-meta" id="bossResultMeta"></div>
       <button class="btn gold full big" id="bossResultClose" type="button">확인</button>
+    </div>
+  </div>
+
+  <!-- ============ 🌐 전섭 레이드 결과 카드 ============ -->
+  <div class="raid-result" id="raidResultCard" hidden role="dialog" aria-modal="false" aria-labelledby="raidResultTitle">
+    <div class="raid-result-sheet" id="raidResultSheet">
+      <div class="raid-result-icon" id="raidResultIcon" aria-hidden="true">💥</div>
+      <div class="raid-result-kicker" id="raidResultKicker">🌐 전섭 레이드</div>
+      <h2 id="raidResultTitle">전섭 레이드 격파!!</h2>
+      <p class="raid-result-desc" id="raidResultDesc"></p>
+      <div class="raid-result-reward" id="raidResultReward">+0 🪙</div>
+      <div class="raid-result-meta" id="raidResultMeta"></div>
+      <div class="raid-result-top" id="raidResultTop"></div>
+      <button class="btn gold full big" id="raidResultClose" type="button">확인</button>
+      <div class="raid-result-note" id="raidResultNote"></div>
+    </div>
+  </div>
+
+  <!-- ============ 🎁 보물상자 개봉 ============ -->
+  <div class="overlay overlay-top chest-overlay" id="chestModal" role="dialog" aria-modal="true" aria-labelledby="chestTitle">
+    <div class="sheet chest-sheet" id="chestSheet">
+      <div class="chest-glow" aria-hidden="true"></div>
+      <div class="chest-art" id="chestArt" aria-hidden="true">🎁✨</div>
+      <div class="chest-kicker">✨ 황금 보물상자 개봉!! ✨</div>
+      <h2 id="chestTitle">대박 코인!</h2>
+      <div class="chest-reward" id="chestReward">+0 🪙</div>
+      <p class="chest-desc" id="chestDesc">황금빛 동전이 쏟아져 나왔어요!</p>
+      <button class="btn gold full big" id="chestClose" type="button">확인</button>
     </div>
   </div>
 </div>
@@ -1379,6 +1535,8 @@ const CAST_FISH = FISH.filter((f) => f.castable !== false);
 
 const BOSS_TYPES = ['kraken', 'megalodon', 'leviathan', 'goldenwhale'];
 const BOSS_DEPTH = 1020;
+/* 🎁 황금 보물상자 — 출현어(SPAWNS) 체계를 그대로 타는 특수 출현어의 가짜 어종 스펙 */
+const CHEST_SP = { id: 'treasurechest', name: '황금 보물상자', shape: 'chest', rarity: 'legendary', zone: 1, depth: [110, 420], cm: [60, 90], kg: [20, 60], price: 0, strength: 1.42, speed: 1.22, c1: '#ffcf3d', c2: '#fff4b8', glow: true, castable: false, chest: true, desc: '반짝이는 황금빛 보물상자. 대박 코인이나 강력한 버프 아이템이 들어 있다.' };
 
 /* ---------------- 세이브 / 관리자 기본값 ---------------- */
 function defaultSave() {
@@ -1468,7 +1626,9 @@ function rarityPriceRatio(r) {
 }
 function catchPrice(c) {
   const base = Number(c.rawPrice) || 0;
-  return Math.max(1, Math.round(base * rarityPriceRatio(c.rarity) * boatSellMul() * ABUSE.sellMult));
+  /* ⚡ 황금 손 버프(60초): 판매가 2배 */
+  const buffMul = (typeof buffActive === 'function' && buffActive('gold')) ? 2 : 1;
+  return Math.max(1, Math.round(base * rarityPriceRatio(c.rarity) * boatSellMul() * ABUSE.sellMult * buffMul));
 }
 function holdTotalValue() { return state.hold.reduce((a, c) => a + catchPrice(c), 0); }
 function getAbuseSnapshot() {
@@ -2153,6 +2313,18 @@ function drawCreature(ctx, shape, size, sp, opts) {
     if (rainbow || sp.id === 'starturtle') { [[-0.12, -0.14], [0.07, -0.2], [0.16, -0.02], [-0.02, 0.09]].forEach((p, i) => { ctx.fillStyle = ['#ffe58a', '#9fffe0', '#d8b6ff'][i % 3]; ctx.beginPath(); ctx.arc(p[0], p[1], 0.026, 0, 7); ctx.fill(); }); }
   }
 
+  /* ---------- 황금 보물상자 (전투 중 끌려오는 상자) ---------- */
+  else if (shape === 'chest') {
+    const w = 0.86, h = 0.58;
+    ctx.fillStyle = 'rgba(255,215,110,.3)'; ctx.beginPath(); ctx.arc(0, 0, 0.64, 0, 7); ctx.fill();
+    ctx.fillStyle = '#8a4a10'; ctx.beginPath(); ctx.roundRect(-w / 2, -h * 0.16, w, h * 0.78, 0.09); ctx.fill();
+    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 0.045; ctx.stroke();
+    ctx.fillStyle = '#a85f16'; ctx.beginPath(); ctx.moveTo(-w / 2, -h * 0.16); ctx.quadraticCurveTo(-w / 2, -h * 0.78, 0, -h * 0.78); ctx.quadraticCurveTo(w / 2, -h * 0.78, w / 2, -h * 0.16); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#ffd166'; ctx.stroke();
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(-0.085, -h * 0.74, 0.17, h * 1.3);
+    ctx.fillStyle = '#fff0a8'; ctx.beginPath(); ctx.roundRect(-0.08, -h * 0.12, 0.16, h * 0.3, 0.03); ctx.fill();
+    ctx.fillStyle = '#5a2c06'; ctx.beginPath(); ctx.arc(0, -h * 0.02, 0.026, 0, 7); ctx.fill(); ctx.fillRect(-0.013, -h * 0.02, 0.026, 0.075);
+  }
+
   /* ---------- 예외: 기본 물고기 ---------- */
   else {
     ctx.fillStyle = mkGrad(ctx, -0.4, 0.2, 0.4, -0.3, c1, c2, rainbow); ctx.beginPath(); ctx.ellipse(0, 0, 0.4, 0.25, 0, 0, 7); ctx.fill();
@@ -2467,7 +2639,10 @@ function drawSpawnOne(c, now, SP) {
   }
   c.restore();
   /* 물고기 본체 (내가 캐스팅 중이면 찌 옆에서 헤엄쳐 오는 물고기로 그려요) */
-  if (!mineCasting) {
+  if (SP.chest) {
+    /* 🎁 황금 보물상자 — 둥둥 떠다니며 반짝여요 (내가 노려 캐스팅하면 찌 쪽으로 끌려와요) */
+    drawTreasureChest(c, sx, sy, now, { dim, tilt, scale: mineCasting ? 0.95 : (W < 640 ? 1 : 1.16), alpha: dim ? 0.45 : 1 });
+  } else if (!mineCasting) {
     const baseSize = W < 640 ? 1 : 1.22;
     if (SP.school) {
       const offs = [[0, 0, 62], [-44, -28, 38], [38, -34, 42], [-52, 26, 36], [44, 30, 40], [-16, -58, 34], [12, 56, 34]];
@@ -2482,7 +2657,9 @@ function drawSpawnOne(c, now, SP) {
   }
   /* 라벨 태그 */
   c.save();
-  const label = (SP.claimedBy && SP.claimedBy !== (MP && MP.id) ? '⏳ ' + (SP.claimedByName || '친구') + ' 도전 중' : '[' + meta.label + '] ' + SP.name + ' · ' + Math.ceil(rem / 1000) + 's');
+  const label = SP.chest
+    ? (SP.claimedBy && SP.claimedBy !== (MP && MP.id) ? '⏳ ' + (SP.claimedByName || '친구') + ' 도전 중' : '🎁 ' + SP.name + ' · ' + Math.ceil(rem / 1000) + 's')
+    : (SP.claimedBy && SP.claimedBy !== (MP && MP.id) ? '⏳ ' + (SP.claimedByName || '친구') + ' 도전 중' : '[' + meta.label + '] ' + SP.name + ' · ' + Math.ceil(rem / 1000) + 's');
   const baseSize = W < 640 ? 1 : 1.22;
   c.font = (W < 640 ? '11px' : '13px') + ' Jua, sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'center';
   const tw = c.measureText(label).width + 20;
@@ -2745,6 +2922,7 @@ function renderScene(now, dt) {
   drawAmbient(c, now, dt);
   drawSpawn(c, now);
   drawBoss(c, now);
+  drawGlobalRaid(c, now);
   /* 바다 위 배들 */
   const players = (typeof getSeaPlayers === 'function') ? getSeaPlayers() : [];
   const count = Math.max(1, players.length);
@@ -3475,6 +3653,10 @@ function pickSpeciesForDepth(depth) {
       if (!candidates.length) candidates = [FISH_MAP.godeungeo];
     }
   }
+  /* 🍀 행운 버프(60초): 희귀어(레어 이상) 확률 가중치 2배 */
+  if (!ABUSE.luckMax && typeof buffActive === 'function' && buffActive('luck')) {
+    Object.keys(weights).forEach((r) => { if (r !== 'common') weights[r] = (weights[r] || 0) * 2; });
+  }
   const rarities = Object.keys(weights).filter((r) => candidates.some((f) => f.rarity === r) && weights[r] > 0);
   if (!rarities.length) return pick(candidates);
   const total = rarities.reduce((a, r) => a + weights[r], 0);
@@ -3569,6 +3751,7 @@ function rollAutoSpawnRarity() {
 function autoSpawnTick(now) {
   if (MP.status === 'client') return;
   if (ROOM.boss) return;
+  if (typeof RAID !== 'undefined' && RAID.active) return; /* 🌐 전섭 레이드 중에는 출현어 자동 소환 잠시 정지 */
   /* 만료된 출현어는 각자 독립적으로 정리 */
   const list = ROOM.spawns || [];
   if (list.length) {
@@ -3582,7 +3765,8 @@ function autoSpawnTick(now) {
   scheduleNextAutoSpawn();
   const tier = rollAutoSpawnRarity();
   if (!tier) { scheduleNextAutoSpawn(20000); return; }
-  const spec = createSpawnSpec({ rarity: tier, source: 'auto' });
+  /* 🎁 가끔(약 16%) 황금 보물상자가 둥둥 떠다녀요 */
+  const spec = Math.random() < 0.16 ? createChestSpec({ source: 'auto' }) : createSpawnSpec({ rarity: tier, source: 'auto' });
   hostSetSpawn(spec);
 }
 /* 출현어 1마리를 바다 목록에 추가(또는 같은 id 갱신) — 기존 출현어들은 그대로 유지 */
@@ -3707,8 +3891,14 @@ function castToDepth(depth, spawn) {
   if (spawn) {
     if (spawn.endsAt <= now) { showToast('출현 시간이 끝났어요.', 'warn'); syncPhaseAfterBossOrIdle(); return; }
     if (spawn.claimedBy && spawn.claimedBy !== MP.id) { showToast('이미 다른 친구가 도전 중이에요!', 'warn'); return; }
-    const sp = spawn.school ? FISH_MAP.goldenmack : (FISH_MAP[spawn.fishId] || FISH_MAP.goldenmack);
-    spec = makeFishInstance(sp, { large: true, spawnBonus: true, isSpawn: true, spawnId: spawn.id });
+    if (spawn.chest) {
+      /* 🎁 황금 보물상자 — 낚아 올리면 팡! 개봉 연출 + 랜덤 대박 보상 */
+      spec = makeFishInstance(CHEST_SP, { large: true, isSpawn: true, spawnId: spawn.id });
+      spec.isChest = true; spec.rawPrice = 0;
+    } else {
+      const sp = spawn.school ? FISH_MAP.goldenmack : (FISH_MAP[spawn.fishId] || FISH_MAP.goldenmack);
+      spec = makeFishInstance(sp, { large: true, spawnBonus: true, isSpawn: true, spawnId: spawn.id });
+    }
     depth = spawn.depth; GAME.castSpawnId = spawn.id;
     /* 찌는 출현어가 지금 헤엄치고 있는 바로 그 x좌표로 떨어져요 */
     const sw = spawnSwimPos(spawnById(spawn.id) || spawn, now);
@@ -3893,6 +4083,7 @@ function snapFight() {
 }
 function finishCatch() {
   const fish = GAME.fish; if (!fish) { resetToIdle(); return; }
+  if (fish.isChest) { finishChestCatch(fish); return; }
   const now = Date.now();
   const wasSpawn = fish.isSpawn;
   GAME.phase = 'caught'; GAME.charging = false; GAME.fight && (GAME.fight.reel = false); GAME.boss.reeling = false;
@@ -3916,6 +4107,11 @@ function finishCatch() {
 }
 function hostHandleCatch(pid, info) {
   if (MP.status === 'client') return;
+  if (info && info.chest) {
+    /* 🎁 보물상자 포획 — 상자만 제거하고 보상은 낚은 사람 화면에서 개봉 */
+    if (info.spawnId && roomSpawnById(info.spawnId)) hostClearSpawn('catch', { pid, name: pid === MP.id ? state.name : ((ROOM.players[pid] && ROOM.players[pid].name) || '어부'), chest: true }, info.spawnId);
+    return;
+  }
   if (!info || !FISH_MAP[info.fishId]) return;
   const sp = FISH_MAP[info.fishId];
   if (sp.castable === false && !sp.golden) return;
@@ -3980,6 +4176,7 @@ function createBoss(type, opts) {
 }
 function startBossHost(type, opts) {
   if (MP.status === 'client') return;
+  if (typeof RAID !== 'undefined' && RAID.active) { showToast('🌐 전섭 레이드가 진행 중이에요! 전섭 보스를 먼저 공격해 주세요!', 'warn'); return; }
   if (ROOM.boss) { showToast('이미 보스 레이드 중이에요!', 'warn'); return; }
   if (GAME.phase === 'caught') { showToast('포획 결과를 먼저 정리해 주세요!', 'warn'); return; }
   type = BOSS_TYPES.includes(type) ? type : pick(BOSS_TYPES);
@@ -4459,6 +4656,10 @@ function requestTickerChange(t) {
 function actionDown() {
   Sound.unlock();
   if (typeof isAnyModalOpen === 'function' && isAnyModalOpen()) return;
+  if (GAME.phase === 'idle' && typeof RAID !== 'undefined' && RAID.active && RAID.phase === 'active') {
+    /* 🌐 전섭 레이드 — 버튼을 누르면 보스 공격(누르고 있으면 연속 자동 공격) */
+    RAID.holding = true; RAID.lastTapAt = 0; raidAttack(); return;
+  }
   if (GAME.phase === 'idle') {
     const aim = getAimedSpawn();
     if (aim) castToDepth(aim.depth, aim);
@@ -4474,6 +4675,7 @@ function actionDown() {
   }
 }
 function actionUp() {
+  if (typeof RAID !== 'undefined') RAID.holding = false;
   const b = $('actionBtn'); if (b) b.classList.remove('held');
   if (GAME.phase === 'charging' && GAME.charging) releaseCast();
   if (GAME.phase === 'fight' && GAME.fight) GAME.fight.reel = false;
@@ -4481,6 +4683,7 @@ function actionUp() {
 }
 function updateGame(now, dt) {
   autoSpawnTick(now);
+  try { updateGlobalRaid(now, dt); } catch (e) { if (!UI._raidErr) { UI._raidErr = true; console.warn('raid tick', e); } }
   tickAI(now, dt);
   if (GAME.phase === 'charging' && GAME.charging) {
     GAME.charge = clamp((now - GAME.chargeStart) / chargeDurationMs(), 0, 1);
@@ -4600,10 +4803,28 @@ function updateBuffStripIfNeeded() {
   else if (ABUSE.fever === 'storm') chips.push('<span class="buff-chip storm">⛈️ 폭풍 피버</span>');
   else if (ABUSE.fever === 'gold') chips.push('<span class="buff-chip gold">🌞 황금 피버</span>');
   if (ABUSE.infiniteCoins) chips.push('<span class="buff-chip gold">♾️ 무한 코인</span>');
+  /* 🎁 보물상자 버프 타이머 배지 (🍀 희귀 ×2 45s / ⚡ 판매 ×2 45s / ⚔️ 레이드 ×2 45s) */
+  if (typeof BUFF_DEFS !== 'undefined') {
+    const nowB = Date.now();
+    Object.keys(BUFF_DEFS).forEach((k) => {
+      const b = BUFF_DEFS[k];
+      const left = Math.ceil((BUFFS[k] - nowB) / 1000);
+      if (left > 0) chips.push('<span class="buff-chip chest-' + k + '" data-buff="' + k + '">' + b.icon + ' ' + b.short + ' <b>' + left + 's</b></span>');
+    });
+  }
   const strip = $('buffStrip'); if (!strip) return;
   strip.hidden = chips.length === 0;
   strip.innerHTML = chips.join('');
   document.body.classList.toggle('has-buff', chips.length > 0);
+}
+let _buffStripSec = -1;
+function updateBuffStripTick(now) {
+  if (typeof BUFF_DEFS === 'undefined') return;
+  const maxLeft = Math.max(BUFFS.luck || 0, BUFFS.gold || 0, BUFFS.raid || 0);
+  const sec = maxLeft > now ? Math.ceil((maxLeft - now) / 1000) : -1;
+  if (sec === _buffStripSec) return;
+  _buffStripSec = sec;
+  updateBuffStripIfNeeded();
 }
 function updateSoundFromState() { Sound.setMuted(!!state.muted); updateSoundUI(); }
 function getRankingPlayers() {
@@ -4715,9 +4936,9 @@ function updateSpawnUI() {
   else if (!banner.classList.contains('r-' + f.rarity)) banner.className = 'spawn-banner r-' + f.rarity;
   const icons = { rare: '✨', epic: '💫', legendary: '✨', mythic: '🚨', divine: '🌈', boss: '👑' };
   const suffix = { rare: '출현!', epic: '출현!', legendary: '출현!', mythic: '스폰!', divine: '강림!', boss: '강림!' };
-  const label = (f.school ? '🪙 [황금 떼 출현!]' : (icons[f.rarity] || '✨') + ' [' + m.label + ' ' + (suffix[f.rarity] || '출현!') + ']') + (liveCount > 1 ? ' · 총 ' + liveCount + '마리' : '');
+  const label = (f.chest ? '🎁 [황금 보물상자 출현!]' + (liveCount > 1 ? ' · 총 ' + liveCount + '개' : '') : (f.school ? '🪙 [황금 떼 출현!]' : (icons[f.rarity] || '✨') + ' [' + m.label + ' ' + (suffix[f.rarity] || '출현!') + ']') + (liveCount > 1 ? ' · 총 ' + liveCount + '마리' : ''));
   setText('spawnLabel', label);
-  setText('spawnName', f.name);
+  setText('spawnName', f.chest ? '🎁 ' + f.name : f.name);
   setText('spawnDepth', f.depth + 'm 해역 · ' + zoneName(f.depth));
   const btn = $('spawnAimBtn'), note = $('spawnClaimNote');
   const claimedOther = f.claimedBy && f.claimedBy !== MP.id;
@@ -5126,6 +5347,7 @@ function switchAdminTab(tab) {
 function renderAdminPanel() {
   if (!$('adminModal')) return;
   updateAdminSpawnCount();
+  if (typeof setAdminRaidStatus === 'function') setAdminRaidStatus();
   const online = isOnline();
   const badge = $('adminSyncBadge');
   const gCloud = !!(typeof GLOBAL !== 'undefined' && GLOBAL && GLOBAL.mode === 'cloud');
@@ -5261,6 +5483,7 @@ function hardResetGameplay() {
   GAME.boss.joined = false; GAME.boss.reeling = false; GAME.boss.tension = 0; GAME.boss.downUntil = 0; GAME.boss.pendingDmg = 0;
   ROOM.boss = null; ROOM.bossCharge = 0; AI_STATE.bossAcc = {};
   SPAWNS = []; ROOM.spawns = []; UI.spawnBannerId = null; UI.bossBannerId = null;
+  if (typeof resetRaidLocal === 'function') resetRaidLocal();
   AI_STATE.players = [];
   document.body.classList.remove('is-danger');
   document.body.dataset.phase = 'idle'; document.body.dataset.spawn = 'none';
@@ -5341,6 +5564,7 @@ function setAdminSpawnStatus(text) {
 }
 function adminSummonFromPanel() {
   const sel = $('admBossType'); const type = sel ? sel.value : 'kraken';
+  if (typeof RAID !== 'undefined' && RAID.active) { showToast('🌐 전섭 레이드가 진행 중이에요! 전섭 보스를 먼저 공격해 주세요!', 'warn'); return; }
   if (ROOM.boss) { showToast('이미 보스 레이드가 진행 중이에요!', 'warn'); return; }
   if (GAME.phase === 'caught' || $('catchModal').classList.contains('show')) { showToast('먼저 포획 결과를 정리해 주세요!', 'warn'); return; }
   Sound.adminHit();
@@ -5353,6 +5577,7 @@ function adminSummonFromPanel() {
 }
 function adminSpawnFromPanel(kind) {
   if (ROOM.boss) { showToast('보스 레이드 중에는 출현어를 소환할 수 없어요! 보스를 먼저 잡아요!', 'warn'); return; }
+  if (typeof RAID !== 'undefined' && RAID.active) { showToast('🌐 전섭 레이드 중에는 출현어가 잠시 숨어요!', 'warn'); return; }
   if (GAME.phase === 'caught' || $('catchModal').classList.contains('show')) { showToast('먼저 포획 결과를 정리해 주세요!', 'warn'); return; }
   let spec;
   if (kind === 'golden') spec = createSpawnSpec({ school: true, source: 'admin' });
@@ -5470,6 +5695,8 @@ function bindCoreEvents() {
   /* 캔버스에서 출현어 직접 탭 → 그 마리를 조준 (여러 마리 중 탭한 한 마리) */
   $('sea').addEventListener('click', (e) => {
     if (isAnyModalOpen()) return;
+    /* 🌐 전섭 레이드 진행 중에는 바다를 탭할 때마다 거대 보스를 공격! */
+    if (typeof RAID !== 'undefined' && RAID.active && RAID.phase === 'active' && GAME.phase === 'idle') { raidAttack(); return; }
     const nowTap = Date.now();
     const list = liveSpawns(nowTap);
     if (!list.length) return;
@@ -5612,6 +5839,12 @@ function bindCoreEvents() {
   });
   $('admFever').addEventListener('click', adminFeverCycle);
   $('admBossSummon').addEventListener('click', adminSummonFromPanel);
+  $('admRaidKraken').addEventListener('click', () => adminStartGlobalRaid('kraken'));
+  $('admRaidMegalodon').addEventListener('click', () => adminStartGlobalRaid('megalodon'));
+  $('admRaidAbort').addEventListener('click', adminAbortGlobalRaid);
+  $('admSpawnChest').addEventListener('click', adminSpawnChestFromPanel);
+  $('raidResultClose').addEventListener('click', () => { Sound.ui(); closeRaidResultCard(); });
+  $('chestClose').addEventListener('click', () => { Sound.ui(); closeModal('chestModal'); });
   $('admSpawnLegend').addEventListener('click', () => adminSpawnFromPanel('legendary'));
   $('admSpawnMythic').addEventListener('click', () => adminSpawnFromPanel('mythic'));
   $('admSpawnDivine').addEventListener('click', () => adminSpawnFromPanel('divine'));
@@ -5758,12 +5991,22 @@ function refreshLiveUI(now) {
 
   if (GAME.phase === 'idle') {
     const aim = getAimedSpawn();
-    if (aim) {
+    if (typeof RAID !== 'undefined' && RAID.active && RAID.phase === 'active' && RAID.def) {
+      curDepth = 0;
+      dState = 'GLOBAL RAID'; dTitle = RAID.def.emoji + ' ' + RAID.name + ' 레이드!';
+      dSub = '바다를 탭하거나 버튼을 눌러 함께 공격! (콤보 ×' + Math.max(1, RAID.combo) + ')';
+      dZone = '전섭 공동 HP ' + Math.ceil(RAID.hp / Math.max(1, RAID.maxHp) * 100) + '%';
+      btnIcon = '⚔️'; btnLabel = '공격!'; btnSub = '연타 · 꾹 누르기'; btnAria = '전섭 보스 공격';
+    } else if (typeof RAID !== 'undefined' && RAID.active && (RAID.phase === 'exploding' || RAID.phase === 'escaping')) {
+      dState = 'GLOBAL RAID'; dTitle = RAID.phase === 'exploding' ? '💥 ' + RAID.name + ' 격파!!' : '🌊 ' + RAID.name + ' 도주…';
+      dSub = RAID.phase === 'exploding' ? '보상 정산 중…' : '다음 레이드를 기다려요!';
+      dZone = '전섭 레이드 종료'; btnIcon = RAID.phase === 'exploding' ? '💥' : '🌊'; btnLabel = RAID.phase === 'exploding' ? '격파!!' : '도주'; btnSub = '레이드 종료'; btnDisabled = true; btnAria = '전섭 레이드 종료 중';
+    } else if (aim) {
       curDepth = aim.depth;
       const m = rarityMeta(aim.rarity);
-      dState = 'TARGET LOCKED'; dTitle = '🎯 ' + aim.name + ' 조준 중!';
-      dSub = '버튼을 누르면 ' + aim.depth + 'm로 바로 집중 캐스팅!'; dZone = '[' + m.label + '] ' + aim.depth + 'm';
-      btnIcon = '🎯'; btnLabel = '노려 캐스팅'; btnSub = '한 번 누르기'; btnAria = aim.name + ' 노려서 캐스팅';
+      dState = 'TARGET LOCKED'; dTitle = (aim.chest ? '🎁 ' : '🎯 ') + aim.name + ' 조준 중!';
+      dSub = '버튼을 누르면 ' + aim.depth + 'm로 바로 집중 캐스팅!'; dZone = (aim.chest ? '[보물상자] ' : '[' + m.label + '] ') + aim.depth + 'm';
+      btnIcon = aim.chest ? '🎁' : '🎯'; btnLabel = '노려 캐스팅'; btnSub = '한 번 누르기'; btnAria = aim.name + ' 노려서 캐스팅';
     }
   } else if (GAME.phase === 'charging') {
     curDepth = currentChargeDepth();
@@ -5858,6 +6101,11 @@ function refreshLiveUI(now) {
 
   updateSpawnTick(now);
   updateBossTick(now);
+  if (typeof RAID !== 'undefined' && RAID.active) {
+    updateRaidTimer(now);
+    if (now - (RAID.lastUiAt || 0) >= 400) { RAID.lastUiAt = now; updateRaidUI(); }
+  }
+  if (typeof updateBuffStripTick === 'function') updateBuffStripTick(now);
 }
 
 /* ============================================================
@@ -6143,6 +6391,857 @@ const BGM = {
   }
 };
 
+/* ============================================================
+   🎁 황금 보물상자 · 랜덤 버프 아이템
+   ============================================================ */
+const BUFF_KEY = 'dsf_buffs_v1';
+const BUFF_DEFS = {
+  luck: { key: 'luck', icon: '🍀', name: '행운 버프', short: '희귀 ×2', color: '#7dffb2', dur: 60000, desc: '60초 동안 희귀어(레어 이상) 출현 확률 2배!' },
+  gold: { key: 'gold', icon: '⚡', name: '황금 손 버프', short: '판매 ×2', color: '#ffe08a', dur: 60000, desc: '60초 동안 모든 물고기 판매가 2배!' },
+  raid: { key: 'raid', icon: '⚔️', name: '레이드 파워 버프', short: '레이드 ×2', color: '#ff9bd2', dur: 60000, desc: '60초 동안 크라켄·메갈로돈 타격 데미지 2배!' }
+};
+const BUFFS = { luck: 0, gold: 0, raid: 0 };
+function loadBuffs() {
+  try {
+    const o = JSON.parse(localStorage.getItem(BUFF_KEY) || '{}');
+    Object.keys(BUFF_DEFS).forEach((k) => { BUFFS[k] = Math.max(0, Number(o[k]) || 0); });
+  } catch (e) {}
+}
+function saveBuffs() { try { localStorage.setItem(BUFF_KEY, JSON.stringify({ luck: BUFFS.luck, gold: BUFFS.gold, raid: BUFFS.raid })); } catch (e) {} }
+function buffActive(k, now) { return (BUFFS[k] || 0) > (now || Date.now()); }
+function grantBuff(k, ms) {
+  const def = BUFF_DEFS[k]; if (!def) return 0;
+  const now = Date.now();
+  const base = BUFFS[k] > now ? BUFFS[k] : now;
+  BUFFS[k] = base + (ms || def.dur);
+  saveBuffs(); updateBuffStripIfNeeded();
+  return Math.ceil((BUFFS[k] - now) / 1000);
+}
+
+/* ---------- 🎁 보물상자 (출현어 SPAWNS 체계 호환 · chest:true) ---------- */
+function drawSpark4(c, x, y, s) {
+  c.beginPath();
+  c.moveTo(x, y - s); c.lineTo(x + s * 0.34, y - s * 0.34); c.lineTo(x + s, y); c.lineTo(x + s * 0.34, y + s * 0.34);
+  c.lineTo(x, y + s); c.lineTo(x - s * 0.34, y + s * 0.34); c.lineTo(x - s, y); c.lineTo(x - s * 0.34, y - s * 0.34);
+  c.closePath(); c.fill();
+}
+function drawTreasureChest(c, x, y, now, opts) {
+  opts = opts || {};
+  const t = now / 1000;
+  const W = VIEW.W || 390;
+  const s = (W < 640 ? 60 : 72) * (opts.scale || 1);
+  const dim = !!opts.dim;
+  c.save();
+  c.translate(x, y + Math.sin(t * 2.1) * 3);
+  c.rotate(Math.sin(t * 1.5) * 0.06 + (opts.tilt || 0));
+  if (opts.alpha != null) c.globalAlpha *= opts.alpha;
+  /* 황금 오라 */
+  const g = c.createRadialGradient(0, 0, 2, 0, 0, s * 1.2);
+  g.addColorStop(0, 'rgba(255,225,120,.55)'); g.addColorStop(.55, 'rgba(255,180,60,.18)'); g.addColorStop(1, 'rgba(255,180,60,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, s * 1.2, 0, 7); c.fill();
+  /* 몸통 */
+  const w = s, h = s * 0.62;
+  const body = c.createLinearGradient(0, -h * 0.4, 0, h * 0.62);
+  body.addColorStop(0, '#b8741f'); body.addColorStop(.5, '#8a4a10'); body.addColorStop(1, '#5a2c06');
+  c.fillStyle = body; c.beginPath(); c.roundRect(-w / 2, -h * 0.16, w, h * 0.78, 7); c.fill();
+  c.strokeStyle = '#ffd166'; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke();
+  /* 뚜껑 */
+  c.fillStyle = '#a85f16'; c.beginPath(); c.moveTo(-w / 2, -h * 0.16); c.quadraticCurveTo(-w / 2, -h * 0.74, 0, -h * 0.74); c.quadraticCurveTo(w / 2, -h * 0.74, w / 2, -h * 0.16); c.closePath(); c.fill();
+  c.strokeStyle = '#ffd166'; c.lineWidth = 3; c.stroke();
+  /* 금띠 */
+  c.fillStyle = '#ffd166'; c.fillRect(-w * 0.1, -h * 0.72, w * 0.2, h * 1.3);
+  c.strokeStyle = 'rgba(90,44,6,.55)'; c.lineWidth = 1.2; c.strokeRect(-w * 0.1, -h * 0.72, w * 0.2, h * 1.3);
+  /* 잠금장치 */
+  c.fillStyle = '#fff0a8'; c.beginPath(); c.roundRect(-w * 0.09, -h * 0.14, w * 0.18, h * 0.3, 3); c.fill();
+  c.fillStyle = '#5a2c06'; c.beginPath(); c.arc(0, -h * 0.02, 2.6, 0, 7); c.fill(); c.fillRect(-1.4, -h * 0.02, 2.8, 7);
+  /* 반짝이 */
+  if (!dim) {
+    for (let i = 0; i < 5; i++) {
+      const a = t * 1.5 + i * 1.257, px = Math.cos(a) * w * (0.55 + 0.1 * Math.sin(t + i)), py = Math.sin(a * 1.2) * h * 0.6 - h * 0.1;
+      const ss = 2.2 + (i % 3) * 1.5 + Math.sin(t * 5 + i) * 0.8;
+      c.fillStyle = i % 2 ? '#fff4c4' : '#ffe08a'; c.globalAlpha = (opts.alpha != null ? opts.alpha : 1) * (0.55 + 0.45 * Math.sin(t * 4 + i));
+      drawSpark4(c, px, py, ss);
+    }
+    c.globalAlpha = 1;
+  }
+  c.restore();
+}
+function createChestSpec(opts) {
+  opts = opts || {};
+  const now = Date.now();
+  const depth = Math.round(opts.depth != null ? opts.depth : rnd(110, 420));
+  const duration = Math.round(opts.duration || 34000);
+  return {
+    id: 'chest_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+    chest: true, fishId: 'treasurechest', name: '황금 보물상자', rarity: 'legendary', school: false,
+    depth, endsAt: now + duration, duration, startedAt: now, source: opts.source || 'auto',
+    claimedBy: null, claimedByName: null
+  };
+}
+function rollChestReward() {
+  const r = Math.random();
+  if (r < 0.55) {
+    const tier = Math.random();
+    let amt;
+    if (tier < 0.55) amt = rint(2000, 6000);
+    else if (tier < 0.80) amt = rint(8000, 15000);
+    else if (tier < 0.95) amt = rint(20000, 35000);
+    else amt = 50000;
+    return { kind: 'coin', icon: '💰', title: amt >= 20000 ? '초대박 코인!!' : amt >= 8000 ? '대박 코인!' : '보물 코인!', desc: '상자 속에서 황금 동전 ' + fmt(amt) + '개가 쏟아져 나왔어요!' };
+  } else if (r < 0.70) return { kind: 'luck', buff: 'luck', icon: '🍀', title: '행운 버프 획득!', desc: BUFF_DEFS.luck.desc };
+  else if (r < 0.85) return { kind: 'gold', buff: 'gold', icon: '⚡', title: '황금 손 버프 획득!', desc: BUFF_DEFS.gold.desc };
+  return { kind: 'raid', buff: 'raid', icon: '⚔️', title: '레이드 파워 버프 획득!', desc: BUFF_DEFS.raid.desc };
+}
+function openTreasureChest() {
+  const rw = rollChestReward();
+  try { Sound.gift(); if (rw.kind === 'coin') Sound.coin(); else Sound.perfect(); } catch (e) {}
+  startFlash('gold'); triggerShake(12); vibrate([25, 35, 25, 35, 100]);
+  addFloatText(VIEW.W / 2, VIEW.H * 0.33, '💥 팡!! 보물상자 개봉!', '#ffe08a', 30);
+  addBurst(VIEW.W / 2, VIEW.H * 0.4, 64, ['#ffe08a', '#ffbf47', '#fff4c4', '#ff9bd2', '#7deaff'], { minSpeed: 80, maxSpeed: 340, up: 80, gravity: 200, minLife: .8, maxLife: 1.8, type: 'star' });
+  addBurst(VIEW.W / 2, VIEW.H * 0.4, 26, ['#ffe08a', '#ffffff', '#ffd166'], { minSpeed: 60, maxSpeed: 260, up: 40, gravity: 260, minLife: .7, maxLife: 1.4, type: 'confetti' });
+  let rewardText = '';
+  if (rw.kind === 'coin') {
+    state.stats.totalIncome = (state.stats.totalIncome || 0) + rw.amount;
+    addCoins(rw.amount, 'chest');
+    rewardText = '+' + fmt(rw.amount) + ' 🪙';
+    addFloatText(VIEW.W / 2, VIEW.H * 0.42, '💰 +' + fmt(rw.amount) + '🪙', '#ffe08a', 34);
+  } else {
+    const left = grantBuff(rw.buff, BUFF_DEFS[rw.buff].dur);
+    rewardText = BUFF_DEFS[rw.buff].icon + ' ' + BUFF_DEFS[rw.buff].name + ' ' + left + '초!';
+    addFloatText(VIEW.W / 2, VIEW.H * 0.42, BUFF_DEFS[rw.buff].icon + ' ' + BUFF_DEFS[rw.buff].short + ' ' + left + '초!', BUFF_DEFS[rw.buff].color, 30);
+  }
+  const modal = $('chestModal');
+  if (modal) {
+    setText('chestTitle', rw.icon + ' ' + rw.title);
+    setText('chestReward', rewardText);
+    setText('chestDesc', rw.desc + (rw.kind !== 'coin' ? ' 상단 배지에 남은 시간이 표시돼요!' : ''));
+    modal.dataset.kind = rw.kind;
+    modal.classList.add('show');
+  }
+  addFeed('🎁 <b>황금 보물상자 개봉!</b> ' + rw.icon + ' ' + esc(rw.title) + ' — ' + esc(rewardText));
+  showToast('🎁 보물상자 개봉! ' + rw.icon + ' ' + rw.title, 'good');
+  state.stats.chests = (state.stats.chests || 0) + 1;
+  saveGame();
+  updateAllUI();
+  updateBuffStripIfNeeded();
+  return rw;
+}
+function finishChestCatch(fish) {
+  const spawnId = fish.spawnId || GAME.castSpawnId;
+  GAME.fight && (GAME.fight.reel = false);
+  document.body.classList.remove('is-danger');
+  if (spawnId) {
+    if (MP.status === 'host') hostClearSpawn('catch', { pid: MP.id, name: state.name, chest: true }, spawnId);
+    else if (MP.status === 'client') sendToHost({ t: 'catch', info: { fishId: 'treasurechest', spawnId, chest: true, rarity: 'legendary' } });
+    else handleEvent({ type: 'spawnClear', spawnId, reason: 'catch', winner: { pid: MP.id, name: state.name, chest: true } });
+  }
+  GAME.charging = false; GAME.charge = 0; GAME.pendingFish = null; GAME.fish = null; GAME.fight = null;
+  GAME.lureDepth = 0; GAME.approach = 0; GAME.castSpawnId = null; GAME.bite.start = 0; GAME.bite.at = 0;
+  GAME.lureFx = null; GAME.lureX = 0; GAME.fishSide = -1; GAME.approachFrom = null; GAME.approachStart = 0; GAME.approachDur = 400;
+  GAME.phase = (ROOM.boss && !GAME.boss.joined) ? 'bossIdle' : 'idle';
+  openTreasureChest();
+  updateAllUI();
+}
+
+/* ============================================================
+   🌐 전섭 거대 보스 레이드 — 심연의 거대 크라켄 · 전설의 메갈로돈
+   - 시작: 관리자 패널 → globalPublish('bossRequest', { raid:true, ... })
+     (fishing_global_events.kind CHECK 허용값 그대로 + payload.raid 로 구분)
+   - 실시간 공동 HP/딜: Supabase Realtime Broadcast(채널 fishing_global_v1 · DB 쓰기 없음)
+     + 로컬/오프라인은 localStorage 버스(같은 브라우저 다른 탭) + AI 친구 2명 보조
+   - 처치 보상: raidId당 이 기기에서 1회만 지급(localStorage 중복 방지)
+   ============================================================ */
+const RAID_DEFS = {
+  kraken: {
+    type: 'kraken', base: 'kraken', emoji: '🐙', name: '심연의 거대 크라켄', short: '거대 크라켄',
+    maxHp: 52000, duration: 120000, rewardPool: 30000, tapFrac: 0.0062, crit: 0.12, presentReward: 800,
+    c1: '#3a1458', c2: '#ff3f6f', glow: '#c04bff', accent: '#ff7ab8', accent2: '#b06bff',
+    alert: '심연의 거대 크라켄이 강림했다!', hint: '촉수에 휩쓸리기 전에 모두 힘을 합쳐 공격!'
+  },
+  megalodon: {
+    type: 'megalodon', base: 'megalodon', emoji: '🦈', name: '전설의 메갈로돈', short: '메갈로돈',
+    maxHp: 44000, duration: 90000, rewardPool: 26000, tapFrac: 0.0074, crit: 0.14, presentReward: 700,
+    c1: '#0f4d5c', c2: '#ffd166', glow: '#39f0d4', accent: '#3ee6d0', accent2: '#ffd166',
+    alert: '전설의 메갈로돈이 바다를 갈랐다!', hint: '번개가 치는 바다 — 지느러미와 입을 노려 공격!'
+  }
+};
+const RAID_CLAIM_KEY = 'dsf_raid_claimed_v1';
+const RAID_PID_KEY = 'dsf_raid_pid_v1';
+const RAID_BUS_LS = 'dsf_raid_bus_v1';
+const RAID_TAP_CD_MS = 110;
+const RAID_HOLD_MS = 160;
+const RAID_SYNC_MS = 2000;
+const RAID_END_ANIM_MS = 1350;
+
+const RAID = {
+  active: false, id: null, type: null, def: null, name: '',
+  maxHp: 0, hp: 0, startedAt: 0, endsAt: 0, duration: 0, rewardPool: 0,
+  phase: '', phaseAt: 0, isHost: false, from: '',
+  ledger: {}, myPid: '', myDmg: 0,
+  seenHits: new Set(), seenFinish: new Set(), claimed: new Set(),
+  combo: 0, lastHitAt: 0, hitFxUntil: 0,
+  lastTapAt: 0, holding: false,
+  lastSyncAt: 0, lastUiAt: 0, result: null, lastId: null
+};
+
+function myRaidPid() {
+  try {
+    let id = localStorage.getItem(RAID_PID_KEY);
+    if (!id) { id = 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem(RAID_PID_KEY, id); }
+    return id;
+  } catch (e) { return 'p_local'; }
+}
+function loadRaidClaimed() {
+  try { const raw = localStorage.getItem(RAID_CLAIM_KEY); if (raw) JSON.parse(raw).forEach((x) => RAID.claimed.add(String(x))); } catch (e) {}
+}
+function saveRaidClaimed() {
+  try { localStorage.setItem(RAID_CLAIM_KEY, JSON.stringify(Array.from(RAID.claimed).slice(-80))); } catch (e) {}
+}
+function raidDef(type) { return RAID_DEFS[type] || RAID_DEFS.kraken; }
+function cleanRaidName(n) { return String(n == null ? '' : n).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12) || '어부'; }
+function makeRaidSpec(type) {
+  const def = raidDef(type);
+  const now = Date.now();
+  return {
+    raidId: 'raid_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 7),
+    type: def.type, base: def.base, emoji: def.emoji, bossName: def.name,
+    maxHp: def.maxHp, duration: def.duration, startedAt: now, endsAt: now + def.duration, rewardPool: def.rewardPool
+  };
+}
+function raidSpecFromPayload(p) {
+  if (!p || !p.raidId) return null;
+  const def = raidDef(p.type || p.bossType);
+  const now = Date.now();
+  const startedAt = Number(p.startedAt) || now;
+  const duration = clamp(Number(p.duration) || def.duration, 20000, 300000);
+  const endsAt = Number(p.endsAt) || (startedAt + duration);
+  const maxHp = clamp(Math.round(Number(p.maxHp) || def.maxHp), 1000, 5000000);
+  return {
+    raidId: String(p.raidId), type: def.type, base: def.base, emoji: p.emoji || def.emoji, bossName: p.bossName || def.name,
+    maxHp, duration, startedAt, endsAt, rewardPool: Math.max(1000, Number(p.rewardPool) || def.rewardPool), from: String(p.from || '전섭 어드민')
+  };
+}
+function raidTotalDmg() {
+  const L = RAID.ledger || {}; let t = 0;
+  Object.keys(L).forEach((k) => { t += (L[k] && L[k].dmg) || 0; });
+  return t;
+}
+function raidTopEntry() {
+  const L = RAID.ledger || {}; let best = null;
+  Object.keys(L).forEach((k) => { const e = L[k]; if (e && (!best || (e.dmg || 0) > (best.dmg || 0))) best = { pid: k, name: e.name || '어부', dmg: e.dmg || 0 }; });
+  return best;
+}
+function cloneRaidLedger() {
+  const out = {}, L = RAID.ledger || {};
+  Object.keys(L).forEach((k) => { out[k] = { name: L[k].name || '어부', dmg: Math.round(L[k].dmg || 0) }; });
+  return out;
+}
+function mergeRaidLedger(other) {
+  if (!other || typeof other !== 'object') return;
+  Object.keys(other).forEach((pid) => {
+    const inc = other[pid]; if (!inc) return;
+    const dmg = Math.max(0, Math.round(Number(inc.dmg) || 0));
+    const ent = RAID.ledger[pid] || (RAID.ledger[pid] = { name: cleanRaidName(inc.name), dmg: 0 });
+    if (inc.name) ent.name = cleanRaidName(inc.name);
+    if (dmg > ent.dmg) ent.dmg = dmg;
+  });
+  RAID.myDmg = Math.round((RAID.ledger[RAID.myPid] && RAID.ledger[RAID.myPid].dmg) || 0);
+}
+
+/* ---------- 전섭 레이드 버스 (Broadcast + localStorage) ---------- */
+function raidBusSend(kind, payload) {
+  const p = payload || {};
+  try { localStorage.setItem(RAID_BUS_LS, JSON.stringify({ kind, payload: p, at: Date.now() })); } catch (e) {}
+  try {
+    if (typeof GLOBAL !== 'undefined' && GLOBAL.mode === 'cloud' && GLOBAL.channel && typeof GLOBAL.channel.send === 'function') {
+      const ret = GLOBAL.channel.send({ type: 'broadcast', event: 'raid_' + kind, payload: p });
+      if (ret && typeof ret.catch === 'function') ret.catch(() => {});
+    }
+  } catch (e) {}
+}
+function raidSyncPayload() {
+  return {
+    raidId: RAID.id, hp: RAID.hp, maxHp: RAID.maxHp, ledger: cloneRaidLedger(), at: Date.now(),
+    spec: { raidId: RAID.id, type: RAID.type, base: RAID.def ? RAID.def.base : RAID.type, emoji: RAID.def ? RAID.def.emoji : '', bossName: RAID.name, maxHp: RAID.maxHp, duration: RAID.duration, startedAt: RAID.startedAt, endsAt: RAID.endsAt, rewardPool: RAID.rewardPool, from: RAID.from }
+  };
+}
+function onRaidBroadcast(ev, p) {
+  if (!p) return;
+  try {
+    if (ev === 'hit') { if (RAID.active && p.raidId === RAID.id) applyRaidHit(p, {}); return; }
+    if (ev === 'sync') {
+      if (!RAID.active && p.spec && p.spec.raidId && p.spec.raidId === p.raidId) {
+        /* 시작 이벤트를 놓쳤어도 동기화 스냅샷으로 복구 */
+        const spec = raidSpecFromPayload(Object.assign({}, p.spec, { raid: true }));
+        if (spec && spec.endsAt > Date.now()) startGlobalRaid(spec, { host: false, quiet: true });
+      }
+      if (RAID.active && p.raidId === RAID.id) applyRaidSync(p);
+      return;
+    }
+    if (ev === 'finish') { if (RAID.active && p.raidId === RAID.id) applyRaidFinish(p); return; }
+    if (ev === 'abort') { if (RAID.active && p.raidId === RAID.id) abortGlobalRaidLocal('remote'); return; }
+  } catch (e) { console.warn('[RAID] broadcast', ev, e); }
+}
+
+/* ---------- 전섭 레이드 시작/종료 ---------- */
+function startGlobalRaid(spec, opts) {
+  opts = opts || {};
+  const now = Date.now();
+  if (!spec || !spec.raidId) return false;
+  if (RAID.active) return false;
+  if (spec.endsAt <= now) return false;
+  const def = raidDef(spec.type);
+  if (ROOM.boss) resetLocalBossAfterDisconnect();
+  if (MP.status !== 'client') { try { hostClearSpawn('raid'); } catch (e) {} }
+  RAID.active = true; RAID.id = spec.raidId; RAID.lastId = spec.raidId; RAID.type = def.type; RAID.def = def;
+  RAID.name = spec.bossName || def.name; RAID.maxHp = spec.maxHp; RAID.hp = spec.maxHp;
+  RAID.startedAt = spec.startedAt || now; RAID.endsAt = spec.endsAt; RAID.duration = spec.duration;
+  RAID.rewardPool = spec.rewardPool || def.rewardPool;
+  RAID.phase = 'active'; RAID.phaseAt = now; RAID.isHost = !!opts.host; RAID.from = spec.from || '전섭 어드민';
+  RAID.ledger = {}; RAID.myDmg = 0; RAID.seenHits = new Set(); RAID.combo = 0; RAID.lastHitAt = 0;
+  RAID.lastTapAt = 0; RAID.holding = false; RAID.hitFxUntil = 0;
+  RAID.lastSyncAt = 0; RAID.lastUiAt = 0; RAID.result = null;
+  RAID.myPid = myRaidPid();
+  GAME.aimedSpawnId = null;
+  document.body.classList.add('has-raid');
+  updateRaidUI();
+  if (!opts.quiet) {
+    showRaidAlert(def, opts.host ? (state.name || '') : (spec.from || ''));
+    try { Sound.noticeSiren(); Sound.thunder(); } catch (e) {}
+    startFlash(def.type === 'kraken' ? 'prism' : 'gold'); triggerShake(14); vibrate([40, 50, 40, 50, 140]);
+  }
+  addFloatText(VIEW.W / 2, VIEW.H * 0.30, def.emoji + ' ' + def.name + ' 강림!!', def.accent || '#ffd166', 28);
+  const bp = raidBossPos(now);
+  addBurst(bp.x, bp.y, 70, [def.accent, def.accent2, '#ffffff'], { minSpeed: 70, maxSpeed: 320, gravity: 20, minLife: .8, maxLife: 1.9, type: 'star' });
+  addFeed('🌐 <b>전섭 레이드</b> ' + def.emoji + ' <b>' + esc(def.name) + '</b> 강림! 모두 바다를 탭해서 함께 공격하세요!');
+  showToast('🌐 전섭 레이드 시작! ' + def.emoji + ' ' + def.name + ' — 함께 공격해 쓰러뜨려요!', 'good');
+  updateAllUI();
+  return true;
+}
+function applyGlobalRaidStart(p, opts) {
+  opts = opts || {};
+  const spec = raidSpecFromPayload(p);
+  if (!spec) return;
+  if (spec.endsAt <= Date.now()) return; /* 이미 끝난 레이드(backfill) */
+  if (RAID.active) return; /* 이미 레이드 진행 중 */
+  startGlobalRaid(spec, { host: false, quiet: !!opts.backfill });
+  if (!opts.backfill) showToast(spec.emoji + ' 전섭 경보! ' + spec.bossName + '이(가) 강림했어요!', 'good');
+}
+function showRaidAlert(def, from) {
+  const el = $('raidAlert'); if (!el) return;
+  setText('raidAlertKicker', '🚨 전섭 경보 · ' + (from ? from + ' 님' : '전섭') + ' 🚨');
+  setText('raidAlertText', def.emoji + ' ' + def.alert);
+  setText('raidAlertSub', def.hint + ' · 바다를 탭하거나 ⚔️ 공격 버튼!');
+  el.dataset.type = def.type;
+  el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  clearTimeout(UI.raidAlertTimer);
+  UI.raidAlertTimer = setTimeout(() => { el.hidden = true; }, 5200);
+}
+function resetRaidLocal() {
+  RAID.active = false; RAID.phase = ''; RAID.holding = false; RAID.result = null;
+  document.body.classList.remove('has-raid');
+  const b = $('raidBanner'); if (b) b.hidden = true;
+  const a = $('raidAlert'); if (a) a.hidden = true;
+  closeRaidResultCard();
+  setAdminRaidStatus();
+}
+function abortGlobalRaidLocal(reason) {
+  if (!RAID.active) return;
+  const name = RAID.name || '보스';
+  resetRaidLocal();
+  showToast(reason === 'remote' ? '⏹ 어드민이 전섭 레이드를 중단했어요 (' + name + ')' : '⏹ 전섭 레이드를 중단했어요 (' + name + ')', 'info');
+  addFeed('⏹ <b>' + esc(name) + '</b> 전섭 레이드가 중단됐어요.');
+  updateAllUI();
+}
+
+/* ---------- 플레이어 공격 · 데미지 ---------- */
+function raidAttack() {
+  if (!RAID.active || RAID.phase !== 'active') return false;
+  const now = Date.now();
+  if (now - RAID.lastTapAt < RAID_TAP_CD_MS) return false;
+  RAID.lastTapAt = now;
+  const def = RAID.def;
+  const comboOk = (now - RAID.lastHitAt) <= 1800;
+  RAID.combo = comboOk ? Math.min(RAID.combo + 1, 40) : 1;
+  const comboMul = 1 + Math.min(Math.max(0, RAID.combo - 1), 20) * 0.025; /* 최대 ×1.5 */
+  const crit = Math.random() < (def.crit || 0.12);
+  let dmg = RAID.maxHp * (def.tapFrac || 0.0062) * rnd(0.82, 1.22) * comboMul * (crit ? 2.4 : 1);
+  /* 장비 보너스 + ⚔️ 레이드 파워 버프(×2) */
+  dmg *= 1 + ((state.up.rod || 0) + (state.up.reel || 0)) * 0.02;
+  if (buffActive('raid', now)) dmg *= 2;
+  dmg = Math.max(1, Math.round(dmg));
+  RAID.lastHitAt = now;
+  const eid = 'h_' + RAID.myPid + '_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  const payload = { raidId: RAID.id, pid: RAID.myPid, name: state.name || '어부', dmg, crit, eid, at: now };
+  /* 내 화면 즉시 반영(네트워크 지연 없음) + 전섭 Broadcast */
+  applyRaidHit(payload, { mine: true });
+  if (RAID.phase === 'active') raidBusSend('hit', payload);
+  return true;
+}
+function applyRaidHit(p, opts) {
+  opts = opts || {};
+  if (!RAID.active || !p || p.raidId !== RAID.id) return;
+  if (RAID.phase !== 'active') return;
+  const eid = String(p.eid || '');
+  if (!eid || RAID.seenHits.has(eid)) return;
+  RAID.seenHits.add(eid);
+  const dmg = clamp(Math.round(Number(p.dmg) || 0), 0, Math.max(1, RAID.maxHp));
+  if (dmg <= 0) return;
+  const pid = String(p.pid || 'unknown');
+  const name = cleanRaidName(p.name);
+  const ent = RAID.ledger[pid] || (RAID.ledger[pid] = { name, dmg: 0 });
+  ent.name = name; ent.dmg += dmg;
+  if (pid === RAID.myPid) RAID.myDmg += dmg;
+  RAID.hp = Math.max(0, RAID.hp - dmg);
+  const now = Date.now();
+  const pt = raidBossPos(now);
+  const rr = pt.r;
+  if (opts.mine) {
+    RAID.hitFxUntil = now + 140;
+    const col = p.crit ? '#ffe36e' : (RAID.def.accent || '#ff9ab0');
+    addFloatText(pt.x + rnd(-rr * 0.5, rr * 0.5), pt.y - rr * 0.42 + rnd(-14, 10), (p.crit ? '💥 ' : '') + '-' + fmt(dmg) + (p.crit ? ' CRIT!' : ''), col, p.crit ? 30 : 22);
+    if (p.crit) addBurst(pt.x, pt.y - rr * 0.2, 16, ['#ffe36e', '#ffffff', RAID.def.accent2], { minSpeed: 70, maxSpeed: 260, gravity: 120, minLife: .35, maxLife: .8, type: 'star' });
+    else addBurst(pt.x + rnd(-rr * 0.4, rr * 0.4), pt.y + rnd(-rr * 0.3, rr * 0.3), 5, [col, '#ffffff'], { minSpeed: 40, maxSpeed: 150, gravity: 100, minLife: .25, maxLife: .6, type: 'circle' });
+    triggerShake(p.crit ? 7 : 3.2);
+    if (p.crit) startFlash('gold');
+    try { Sound.bossHit(); if (p.crit) Sound.coin(); } catch (e) {}
+    vibrate(p.crit ? 18 : 8);
+    if (RAID.combo >= 5 && RAID.combo % 5 === 0) addFloatText(pt.x, pt.y - rr * 0.82, '🔥 콤보 ×' + RAID.combo + '!', '#ffd166', 20);
+  } else if (Math.random() < 0.45) {
+    addFloatText(pt.x + rnd(-rr * 0.62, rr * 0.62), pt.y - rr * 0.28 + rnd(-12, 12), '-' + fmt(dmg) + ' ' + name, 'rgba(255,255,255,.78)', 14);
+  }
+  if (RAID.hp <= 0) { finishGlobalRaid(true, { byPid: pid, byName: name }); return; }
+  updateRaidUI();
+}
+function applyRaidSync(p) {
+  if (!RAID.active || !p) return;
+  const hp = clamp(Math.round(Number(p.hp) || 0), 0, RAID.maxHp);
+  if (hp < RAID.hp) RAID.hp = hp; /* min 합류 — 놓친 딜 이벤트를 스냅샷으로 따라잡기 */
+  mergeRaidLedger(p.ledger);
+  if (RAID.phase === 'active' && RAID.hp <= 0) { finishGlobalRaid(true, { fromRemote: true }); return; }
+  updateRaidUI();
+}
+function raidTickLocalHelpers(now) {
+  /* 전섭 라이브(cloud)에서는 진짜 접속자끼리 협동 — 오프라인/로컬에서만 AI 친구 2명이 함께 공격 */
+  if (typeof GLOBAL !== 'undefined' && GLOBAL.mode === 'cloud') return;
+  const helpers = [{ pid: 'ai_raid_luna', name: '루나' }, { pid: 'ai_raid_pado', name: '대장 문어' }];
+  if (!RAID.aiAcc) RAID.aiAcc = {};
+  const dt = Math.min(0.5, Math.max(0, (now - (RAID.aiAt || now)) / 1000));
+  RAID.aiAt = now;
+  if (dt <= 0) return;
+  helpers.forEach((h, i) => {
+    const dps = RAID.maxHp * (0.0042 + i * 0.0012);
+    RAID.aiAcc[h.pid] = (RAID.aiAcc[h.pid] || 0) + dps * dt;
+    if (RAID.aiAcc[h.pid] >= RAID.maxHp * 0.012) {
+      const dmg = Math.round(RAID.aiAcc[h.pid]); RAID.aiAcc[h.pid] = 0;
+      applyRaidHit({ raidId: RAID.id, pid: h.pid, name: h.name, dmg, eid: 'ai_' + h.pid + '_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 5), at: now }, {});
+    }
+  });
+}
+
+/* ---------- 처치 · 도주 · 보상 ---------- */
+function finishGlobalRaid(success, opts) {
+  opts = opts || {};
+  if (!RAID.active || RAID.phase !== 'active') return;
+  const now = Date.now();
+  RAID.phase = success ? 'exploding' : 'escaping';
+  RAID.phaseAt = now;
+  RAID.holding = false;
+  const def = RAID.def;
+  const pt = raidBossPos(now);
+  if (success) {
+    try { Sound.catchFanfare('boss'); Sound.thunder(); } catch (e) {}
+    startFlash('gold'); triggerShake(22); vibrate([30, 40, 30, 40, 120]);
+    addFloatText(VIEW.W / 2, VIEW.H * 0.30, '💥 ' + def.name + ' 격파!!', '#ffe36e', 32);
+    addBurst(pt.x, pt.y, 90, [def.accent2, '#ffe08a', '#ffffff', def.accent], { minSpeed: 90, maxSpeed: 420, gravity: 60, minLife: .8, maxLife: 2.0, type: 'star' });
+    addBurst(pt.x, pt.y, 40, ['#ffe08a', '#ffbf47', '#ffffff'], { minSpeed: 70, maxSpeed: 320, gravity: 220, minLife: .7, maxLife: 1.6, type: 'confetti' });
+    addFeed('🏆 <b>' + esc(def.name) + '</b> 격파!! 전섭 참전자 모두에게 보상이 지급됐어요!');
+    if (!opts.fromRemote) {
+      const top = raidTopEntry();
+      const total = raidTotalDmg();
+      raidBusSend('finish', { raidId: RAID.id, success: true, ledger: cloneRaidLedger(), totalDmg: total, mvpPid: top ? top.pid : null, mvpName: top ? top.name : '', mvpDmg: top ? top.dmg : 0, byName: opts.byName || '', at: now });
+    }
+  } else {
+    try { Sound.fail(); } catch (e) {}
+    addFloatText(VIEW.W / 2, VIEW.H * 0.34, '🌊 ' + def.short + ' 도주…', '#9fd8ff', 26);
+    addFeed('🌊 <b>' + esc(def.name) + '</b> 레이드 시간 종료 — 보스가 심연으로 도망쳤어요.');
+    showToast('⏰ 시간이 다 돼서 ' + def.name + '이(가) 도주했어요…', 'warn');
+    if (!opts.fromRemote) raidBusSend('finish', { raidId: RAID.id, success: false, ledger: cloneRaidLedger(), totalDmg: raidTotalDmg(), at: now });
+  }
+  updateRaidUI();
+}
+function applyRaidFinish(p) {
+  if (!RAID.active || RAID.phase !== 'active') return;
+  if (p.ledger) mergeRaidLedger(p.ledger);
+  if (p.success) { RAID.hp = 0; finishGlobalRaid(true, { fromRemote: true }); }
+  else finishGlobalRaid(false, { fromRemote: true });
+}
+function raidRewardFor(pid, led, totalDmg, mvpPid) {
+  const me = led[pid]; if (!me) return 0;
+  const pool = RAID.rewardPool || (RAID.def && RAID.def.rewardPool) || 20000;
+  const P = Object.keys(led).length || 1;
+  const base = pool * 0.45 / P;
+  const share = pool * 0.40 * ((me.dmg || 0) / Math.max(1, totalDmg));
+  const mvpBonus = pid === mvpPid ? pool * 0.15 : 0;
+  return Math.max(200, Math.round(base + share + mvpBonus));
+}
+function finalizeGlobalRaid() {
+  const success = RAID.phase === 'exploding';
+  const now = Date.now();
+  const led = RAID.ledger || {};
+  const pids = Object.keys(led);
+  const totalDmg = raidTotalDmg();
+  const sorted = pids.map((pid) => ({ pid, name: (led[pid] && led[pid].name) || '어부', dmg: (led[pid] && led[pid].dmg) || 0 })).sort((a, b) => b.dmg - a.dmg);
+  const mvp = sorted.length ? sorted[0] : null;
+  const myIdx = sorted.findIndex((x) => x.pid === RAID.myPid);
+  const myDmg = (led[RAID.myPid] && led[RAID.myPid].dmg) || 0;
+  const def = RAID.def || RAID_DEFS.kraken;
+  let reward = 0, already = false, presentOnly = false;
+  if (success) {
+    if (myDmg > 0) reward = raidRewardFor(RAID.myPid, led, totalDmg, mvp ? mvp.pid : null);
+    else { reward = def.presentReward || 800; presentOnly = true; }
+    if (RAID.claimed.has(RAID.id)) { already = true; reward = 0; }
+    else { RAID.claimed.add(RAID.id); saveRaidClaimed(); }
+  }
+  if (reward > 0) {
+    state.stats.totalIncome = (state.stats.totalIncome || 0) + reward;
+    addCoins(reward, 'raid');
+    try { Sound.gift(); Sound.coin(); } catch (e) {}
+    addFloatText(VIEW.W / 2, VIEW.H * 0.40, '🏆 +' + fmt(reward) + '🪙', '#ffe08a', 34);
+    addBurst(VIEW.W / 2, VIEW.H * 0.38, 60, ['#ffe08a', '#ffbf47', '#fff4c4', '#ff9bd2'], { minSpeed: 80, maxSpeed: 320, up: 90, gravity: 200, minLife: .8, maxLife: 1.7, type: 'star' });
+  }
+  const res = {
+    success, raidId: RAID.id, type: RAID.type, name: RAID.name, emoji: def.emoji,
+    reward, already, presentOnly, myDmg, totalDmg,
+    myRank: myIdx >= 0 ? myIdx + 1 : 0, participants: pids.length,
+    mvpName: mvp ? mvp.name : '', mvpDmg: mvp ? mvp.dmg : 0, mvpPid: mvp ? mvp.pid : null,
+    top: sorted.slice(0, 5).map((x) => ({ name: x.name, dmg: x.dmg, pct: totalDmg ? x.dmg / totalDmg : 0, me: x.pid === RAID.myPid })),
+    elapsed: Math.max(0, Math.min(RAID.duration, now - RAID.startedAt)), remaining: Math.max(0, RAID.endsAt - now)
+  };
+  RAID.result = res;
+  showRaidResultCard(res);
+  /* 상태 정리 (결과 카드는 남김) */
+  RAID.active = false; RAID.phase = ''; RAID.holding = false;
+  document.body.classList.remove('has-raid');
+  const b = $('raidBanner'); if (b) b.hidden = true;
+  setAdminRaidStatus();
+  updateAllUI();
+  return res;
+}
+function showRaidResultCard(res) {
+  const card = $('raidResultCard'); if (!card) return;
+  card.hidden = false;
+  card.classList.toggle('fail', !res.success);
+  setText('raidResultIcon', res.success ? '💥' : '🌊');
+  setText('raidResultKicker', '🌐 전섭 레이드 · ' + res.emoji + ' ' + res.name);
+  setText('raidResultTitle', res.success ? res.name + ' 격파!!' : res.name + ' 도주…');
+  setText('raidResultDesc', res.success ? '전섭의 어부들이 힘을 합쳐 심연의 괴수를 쓰러뜨렸어요!' : '아쉽게도 제한 시간이 다 돼 보스가 심연 속으로 사라졌어요.');
+  setText('raidResultReward', res.success ? (res.already ? '이미 보상을 받았어요' : '+' + fmt(res.reward) + ' 🪙') : '보상 없음');
+  const totalPct = res.totalDmg ? Math.round(res.myDmg / res.totalDmg * 100) : 0;
+  const meta = $('raidResultMeta');
+  if (meta) {
+    if (res.success) {
+      const mvpPct = res.totalDmg ? Math.round(res.mvpDmg / res.totalDmg * 100) : 0;
+      meta.innerHTML = '🥇 MVP <b>' + esc(res.mvpName || '-') + '</b> · ' + fmt(res.mvpDmg) + ' 딜 (' + mvpPct + '%)<br>' +
+        '내 기여도 <b>' + fmt(res.myDmg) + '</b> 딜 (' + totalPct + '%)' + (res.myRank ? ' · ' + res.myRank + '위' : '') + ' / 참전 ' + res.participants + '명' +
+        (res.presentOnly ? '<br>🎁 참전 보상 +' + fmt(res.reward) + '🪙' : '') +
+        '<br>총 누적 딜 ' + fmt(res.totalDmg);
+    } else {
+      meta.innerHTML = '내 딜 <b>' + fmt(res.myDmg) + '</b> · 참전 ' + res.participants + '명 · 총 누적 딜 ' + fmt(res.totalDmg);
+    }
+  }
+  const top = $('raidResultTop');
+  if (top) {
+    top.innerHTML = res.top.map((t, i) => '<div class="rr-row' + (t.me ? ' me' : '') + '"><span class="rr-rank">' + (i + 1) + '</span><span class="rr-name">' + esc(t.name) + (t.me ? ' (나)' : '') + '</span><div class="rr-bar"><i style="width:' + clamp(t.pct * 100, 3, 100).toFixed(1) + '%"></i></div><span class="rr-dmg">' + fmt(t.dmg) + '</span></div>').join('');
+  }
+  setText('raidResultNote', res.already ? '🔒 중복 수령 방지 — 이미 보상을 받은 레이드예요.' : (res.success && res.reward > 0 ? '🪙 코인이 바로 지급됐어요!' : ''));
+}
+function closeRaidResultCard() {
+  const card = $('raidResultCard'); if (card) card.hidden = true;
+}
+
+/* ---------- 레이드 메인 틱 · UI ---------- */
+function updateGlobalRaid(now, dt) {
+  if (!RAID.active || !RAID.def) return;
+  if (RAID.phase === 'active') {
+    if (now >= RAID.endsAt) { finishGlobalRaid(false, { timeout: true }); return; }
+    if (RAID.holding && GAME.phase === 'idle' && now - RAID.lastTapAt >= RAID_HOLD_MS) raidAttack();
+    raidTickLocalHelpers(now);
+    if (now - RAID.lastSyncAt >= RAID_SYNC_MS) { RAID.lastSyncAt = now; raidBusSend('sync', raidSyncPayload()); }
+    if (now - RAID.lastUiAt >= 400) { RAID.lastUiAt = now; updateRaidUI(); }
+  } else if (RAID.phase === 'exploding' || RAID.phase === 'escaping') {
+    if (now - RAID.phaseAt >= RAID_END_ANIM_MS) finalizeGlobalRaid();
+  }
+}
+function updateRaidTimer(now) {
+  if (!RAID.active) return;
+  const rem = Math.max(0, Math.ceil((RAID.endsAt - now) / 1000));
+  setText('raidTimer', rem + '초');
+}
+function updateRaidUI() {
+  const banner = $('raidBanner'); if (!banner) return;
+  const on = !!(RAID.active && RAID.def);
+  document.body.classList.toggle('has-raid', on);
+  banner.hidden = !on;
+  if (on) {
+    banner.classList.toggle('r-kraken', RAID.type === 'kraken');
+    banner.classList.toggle('r-megalodon', RAID.type === 'megalodon');
+    setText('raidName', RAID.def.emoji + ' ' + RAID.def.name);
+    const pct = clamp(RAID.hp / Math.max(1, RAID.maxHp) * 100, 0, 100);
+    const fill = $('raidHpFill'); if (fill) fill.style.width = pct + '%';
+    const bar = banner.querySelector('.raid-hpbar'); if (bar) bar.setAttribute('aria-valuenow', Math.round(pct));
+    setText('raidHpText', 'HP ' + fmt(Math.max(0, RAID.hp)) + ' / ' + fmt(RAID.maxHp));
+    setText('raidPct', pct.toFixed(pct < 10 ? 1 : 0) + '%');
+    setText('raidPlayers', '참전 ' + Object.keys(RAID.ledger || {}).length + '명');
+    setText('raidMyDmg', '내 딜 ' + fmt(RAID.myDmg));
+    const top = raidTopEntry();
+    setText('raidTopLine', RAID.phase === 'exploding' ? '💥 격파!! 보상 정산 중…' : RAID.phase === 'escaping' ? '🌊 보스가 심연으로 도주 중…' : (top ? ('👑 1위 ' + top.name + ' · ' + fmt(top.dmg) + ' 딜 — 바다를 탭해서 함께 공격!') : RAID.def.hint));
+    updateRaidTimer(Date.now());
+  }
+  setAdminRaidStatus();
+}
+function setAdminRaidStatus() {
+  const el = $('admRaidMsg'); if (!el) return;
+  if (RAID.active && RAID.def) {
+    const rem = Math.max(0, Math.ceil((RAID.endsAt - Date.now()) / 1000));
+    const players = Object.keys(RAID.ledger || {}).length;
+    const phaseTxt = RAID.phase === 'exploding' ? '격파 연출 중' : RAID.phase === 'escaping' ? '도주 연출 중' : '진행 중';
+    el.textContent = '지금 전섭 레이드: ' + RAID.def.emoji + ' ' + RAID.def.name + ' ' + phaseTxt + ' · 공동 HP ' + fmt(RAID.hp) + ' / ' + fmt(RAID.maxHp) + ' · ' + rem + '초 남음 · 참전 ' + players + '명';
+  } else {
+    el.textContent = '지금 전섭 레이드: 진행 중 아님 · 시작하면 접속한 모든 사람의 바다에 동시에 등장해요!';
+  }
+}
+function initRaidSystem() {
+  try { loadRaidClaimed(); } catch (e) {}
+  RAID.myPid = myRaidPid();
+  try { loadBuffs(); } catch (e) {}
+  window.addEventListener('storage', (ev) => {
+    if (ev.key === RAID_BUS_LS && ev.newValue) {
+      try { const o = JSON.parse(ev.newValue); if (o && o.kind) onRaidBroadcast(o.kind, o.payload || {}); } catch (e) {}
+    }
+    if (ev.key === BUFF_KEY && ev.newValue) { try { loadBuffs(); updateBuffStripIfNeeded(); } catch (e) {} }
+  });
+  updateBuffStripIfNeeded();
+  updateRaidUI();
+}
+
+/* ---------- 관리자 액션 ---------- */
+function adminStartGlobalRaid(type) {
+  const def = raidDef(type);
+  if (RAID.active) { showToast('이미 전섭 레이드가 진행 중이에요! (' + RAID.name + ')', 'warn'); return; }
+  if (GAME.phase === 'caught' || ($('catchModal') && $('catchModal').classList.contains('show'))) { showToast('먼저 포획 결과를 정리해 주세요!', 'warn'); return; }
+  if (GAME.phase === 'fight' || GAME.phase === 'charging' || GAME.phase === 'sinking' || GAME.phase === 'waiting' || GAME.phase === 'bite') { showToast('지금 낚시를 마치면 레이드에 바로 참전할 수 있어요!', 'info'); }
+  Sound.adminHit();
+  const spec = makeRaidSpec(type);
+  const from = state.name || '어드민';
+  const payload = { raid: true, raidId: spec.raidId, type: spec.type, bossType: spec.base, bossName: spec.bossName, emoji: spec.emoji, maxHp: spec.maxHp, duration: spec.duration, startedAt: spec.startedAt, endsAt: spec.endsAt, rewardPool: spec.rewardPool, from };
+  /* 내 화면(레이드 시작자) 즉시 시작 */
+  startGlobalRaid(Object.assign({}, spec, { from }), { host: true });
+  /* 전섭 발행 — DB CHECK 허용 kind 'bossRequest' + payload.raid=true */
+  globalPublish('bossRequest', payload);
+  showToast(def.emoji + ' 전섭 레이드 시작! ' + def.name + '이(가) 모든 바다에 강림했어요!', 'good');
+  setAdminSpawnStatus(def.emoji + ' 전섭 레이드 [' + def.name + '] 시작 (' + adminActionClock() + ') — 패널을 닫고 바다를 탭해 함께 공격!');
+  setAdminRaidStatus();
+  updateAllUI();
+}
+function adminAbortGlobalRaid() {
+  if (!RAID.active) { showToast('진행 중인 전섭 레이드가 없어요.', 'info'); return; }
+  Sound.adminHit();
+  const id = RAID.id, name = RAID.name || '보스';
+  resetRaidLocal();
+  raidBusSend('abort', { raidId: id, by: state.name || '어드민' });
+  showToast('⏹ 전섭 레이드 중단 — ' + name + '이(가) 물러났어요.', 'info');
+  setAdminSpawnStatus('⏹ 전섭 레이드 중단 (' + adminActionClock() + ')');
+  updateAllUI();
+}
+function adminSpawnChestFromPanel() {
+  if (ROOM.boss) { showToast('보스 레이드 중에는 보물상자를 소환할 수 없어요!', 'warn'); return; }
+  if (RAID.active) { showToast('전섭 레이드 중에는 보물상자가 잠시 숨을 고르고 있어요!', 'warn'); return; }
+  if (GAME.phase === 'caught' || ($('catchModal') && $('catchModal').classList.contains('show'))) { showToast('먼저 포획 결과를 정리해 주세요!', 'warn'); return; }
+  Sound.adminHit();
+  const spec = createChestSpec({ source: 'admin' });
+  if (MP.status === 'client') sendToHost({ t: 'adminRelay', payload: { kind: 'spawn', spawn: spec } });
+  else { const ok = hostSetSpawn(spec); if (!ok) { updateAllUI(); renderAdminPanel(); return; } }
+  globalPublish('spawn', { spawn: spec });
+  const total = Math.max(1, liveSpawns().length);
+  const secs = Math.round((spec.duration || 34000) / 1000);
+  showToast('🎁 황금 보물상자 소환! ' + spec.depth + 'm · ' + secs + '초' + (total > 1 ? ' · 바다에 총 ' + total + '개' : ''), 'good');
+  setAdminSpawnStatus('🎁 황금 보물상자 · ' + spec.depth + 'm · ' + secs + '초 (' + adminActionClock() + ') · 바다에 총 ' + total + '개');
+  updateAllUI(); renderAdminPanel();
+}
+
+/* ---------- 캔버스 렌더링: 거대 보스 ---------- */
+function raidBossPos(now) {
+  const W = VIEW.W || 390, H = VIEW.H || 760, t = (now || Date.now()) / 1000;
+  const def = RAID.def || RAID_DEFS.kraken;
+  const bottomMargin = VIEW.BOTTOM || 140;
+  const cy = clamp(VIEW.SURF + (H - VIEW.SURF - bottomMargin) * 0.54, VIEW.SURF + 70, H - bottomMargin - 70);
+  const R = clamp(Math.min(W, H) * 0.24, 86, 190);
+  if (def.type === 'megalodon') {
+    const x = W * 0.5 + Math.sin(t * 0.72) * W * 0.15;
+    const y = cy + Math.sin(t * 1.15) * 9 - 10;
+    const vx = Math.cos(t * 0.72);
+    return { x, y, r: R, flip: vx < 0 };
+  }
+  const x = W * 0.5 + Math.sin(t * 0.55) * W * 0.035;
+  const y = cy + Math.sin(t * 0.95) * 9;
+  return { x, y, r: R, flip: true };
+}
+function drawGlobalRaid(c, now) {
+  if (!RAID.active || !RAID.def) return;
+  const def = RAID.def, W = VIEW.W, H = VIEW.H, t = now / 1000;
+  const pos = raidBossPos(now);
+  const shaking = now < RAID.hitFxUntil;
+  const x = pos.x + (shaking ? Math.sin(now * 0.12) * 7 : 0), y = pos.y + (shaking ? Math.cos(now * 0.15) * 4 : 0);
+  const R = pos.r;
+  const killing = RAID.phase === 'exploding', escaping = RAID.phase === 'escaping';
+  const killP = killing ? clamp((now - RAID.phaseAt) / RAID_END_ANIM_MS, 0, 1) : 0;
+  const escP = escaping ? clamp((now - RAID.phaseAt) / RAID_END_ANIM_MS, 0, 1) : 0;
+  const hpRatio = clamp(RAID.hp / Math.max(1, RAID.maxHp), 0, 1);
+  const isK = def.type === 'kraken';
+  const drawY = escaping ? y + escP * escP * H * 0.3 : y;
+
+  c.save();
+  /* ── 심해 조명 (크라켄=붉은/보라, 메갈로돈=청록/황금) ── */
+  c.globalCompositeOperation = 'lighter';
+  const auraR = R * (2.6 + 0.12 * Math.sin(t * 2.2));
+  const aura = c.createRadialGradient(x, drawY, R * 0.1, x, drawY, auraR);
+  if (isK) { aura.addColorStop(0, 'rgba(255,64,120,.4)'); aura.addColorStop(.42, 'rgba(150,60,255,.22)'); aura.addColorStop(1, 'rgba(0,0,0,0)'); }
+  else { aura.addColorStop(0, 'rgba(60,240,220,.36)'); aura.addColorStop(.42, 'rgba(255,205,90,.18)'); aura.addColorStop(1, 'rgba(0,0,0,0)'); }
+  c.fillStyle = aura; c.fillRect(0, 0, W, H);
+  /* 위쪽에서 내려찍는 빛기둥 */
+  for (let i = 0; i < 3; i++) {
+    const bx = x + Math.sin(t * 0.6 + i * 2.1) * R * 0.5;
+    const lg = c.createLinearGradient(0, VIEW.SURF, 0, drawY + R);
+    lg.addColorStop(0, isK ? 'rgba(200,120,255,.22)' : 'rgba(90,255,230,.2)');
+    lg.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = lg; c.beginPath(); c.moveTo(bx - 10, VIEW.SURF); c.lineTo(bx + 10, VIEW.SURF); c.lineTo(x + (i - 1) * R * 0.5 + 30, drawY + R * 0.4); c.lineTo(x + (i - 1) * R * 0.5 - 30, drawY + R * 0.4); c.closePath(); c.fill();
+  }
+  /* 소용돌이 링 */
+  for (let k = 0; k < 3; k++) {
+    const p = ((t * 0.32 + k / 3) % 1);
+    c.strokeStyle = isK ? 'rgba(200,110,255,' + ((1 - p) * 0.5) + ')' : 'rgba(80,245,225,' + ((1 - p) * 0.45) + ')';
+    c.lineWidth = 3; c.beginPath(); c.ellipse(x, drawY + R * 0.55, R * (0.7 + p * 1.3), R * (0.26 + p * 0.5), 0, 0, 7); c.stroke();
+  }
+  c.restore();
+
+  /* ── 보스 본체 ── */
+  const sizeScale = killing ? (1 + killP * 0.3) : (escaping ? (1 - escP * 0.25) : 1);
+  const bodyAlpha = killing ? Math.max(0, 1 - killP * 1.25) : (escaping ? Math.max(0, 1 - escP) : 1);
+  if (bodyAlpha > 0.01) {
+    if (isK) {
+      /* 크라켄: 거대 촉수 8개가 춤추는 연출 */
+      const n = 8, cx = x, cy = drawY + R * 0.25;
+      c.save();
+      for (let i = 0; i < n; i++) {
+        const a = Math.PI * (0.08 + 0.84 * (i / (n - 1)));
+        const len = R * (1.25 + 0.2 * Math.sin(t * 1.3 + i * 1.7));
+        const sw = Math.sin(t * 1.6 + i * 0.9) * R * 0.34;
+        const ex = cx + Math.cos(a) * len + sw, ey = cy + Math.sin(a) * len * 0.95 + R * 0.1;
+        const mx = cx + Math.cos(a) * len * 0.55 + sw * 0.4, my = cy + Math.sin(a) * len * 0.5;
+        c.strokeStyle = i % 2 ? '#5a1e7e' : '#3a1458'; c.lineWidth = R * 0.13; c.lineCap = 'round';
+        c.shadowColor = '#c04bff'; c.shadowBlur = 16;
+        c.globalAlpha = bodyAlpha;
+        c.beginPath(); c.moveTo(cx, cy); c.quadraticCurveTo(mx, my, ex, ey); c.stroke();
+        c.shadowBlur = 0;
+        for (let j = 1; j <= 3; j++) {
+          const u = j / 4, qx = (1 - u) * (1 - u) * cx + 2 * (1 - u) * u * mx + u * u * ex, qy = (1 - u) * (1 - u) * cy + 2 * (1 - u) * u * my + u * u * ey;
+          c.fillStyle = 'rgba(255,120,170,' + ((0.55 + 0.35 * Math.sin(t * 4 + i + j)) * bodyAlpha) + ')';
+          c.beginPath(); c.arc(qx, qy, R * 0.025, 0, 7); c.fill();
+        }
+      }
+      c.restore();
+    } else {
+      /* 메갈로돈: 청록/황금 번개 */
+      c.save(); c.globalCompositeOperation = 'lighter';
+      const lf = Math.floor(t * 11);
+      for (let k = 0; k < 3; k++) {
+        const seed = Math.sin((lf + k * 17) * 12.9898) * 43758.5453; const r1 = seed - Math.floor(seed);
+        const sx = x + (r1 - 0.5) * R * 2.4, sy = VIEW.SURF + 6;
+        c.strokeStyle = k % 2 ? 'rgba(255,225,120,.85)' : 'rgba(90,255,235,.85)';
+        c.lineWidth = 2.4 + k; c.shadowColor = k % 2 ? '#ffd166' : '#3ee6d0'; c.shadowBlur = 14;
+        c.beginPath(); c.moveTo(sx, sy);
+        for (let s = 1; s <= 5; s++) { const ny = sy + (drawY - sy) * (s / 5) * 0.9; const nx = sx + (x - sx) * (s / 5) + Math.sin((lf + k * 7 + s * 3) * 1.7) * R * 0.22; c.lineTo(nx, ny); }
+        c.stroke(); c.shadowBlur = 0;
+      }
+      c.restore();
+    }
+    /* 본체 (기존 아트 재사용 + 거대 확대) */
+    const baseSize = isK ? Math.min(W * 0.72, 360) : Math.min(W * 0.86, 420);
+    const size = baseSize * sizeScale * (isK ? 1 : 0.92);
+    const defSp = { id: def.base, shape: def.base, c1: def.c1, c2: def.c2 };
+    const wig = Math.sin(t * (isK ? 2.2 : 3.1)) * (isK ? 0.05 : 0.085);
+    const rot = isK ? Math.sin(t * 0.8) * 0.04 : Math.sin(t * 1.2) * 0.03;
+    c.save();
+    if (killing) c.globalCompositeOperation = 'lighter';
+    drawCreature(c, def.base, size, defSp, { x, y: drawY + Math.sin(t * 1.2) * 6, flip: isK ? false : pos.flip, rot, wig, glow: true, glowPx: killing ? 44 : 26, glowColor: killing ? '#ffffff' : def.glow, alpha: bodyAlpha });
+    c.restore();
+    /* 메갈로돈 입 벌리기 발광 */
+    if (!isK && !killing && !escaping) {
+      const dir = pos.flip ? -1 : 1, mouthOpen = 0.5 + 0.5 * Math.sin(t * 3.2);
+      const mx2 = x + dir * size * 0.36, my2 = drawY + size * 0.07;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      const mg = c.createRadialGradient(mx2, my2, 2, mx2, my2, size * 0.2);
+      mg.addColorStop(0, 'rgba(255,90,110,' + (0.35 + mouthOpen * 0.35) + ')'); mg.addColorStop(1, 'rgba(255,90,110,0)');
+      c.fillStyle = mg; c.beginPath(); c.ellipse(mx2, my2, size * 0.2, size * (0.08 + mouthOpen * 0.1), 0, 0, 7); c.fill();
+      c.restore();
+    }
+  }
+
+  /* ── 피격 플래시 ── */
+  if (shaking) {
+    c.save(); c.globalCompositeOperation = 'lighter';
+    const fg = c.createRadialGradient(x, drawY, 4, x, drawY, R * 1.4);
+    fg.addColorStop(0, 'rgba(255,255,255,.35)'); fg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = fg; c.beginPath(); c.arc(x, drawY, R * 1.4, 0, 7); c.fill();
+    c.restore();
+  }
+
+  /* ── 격파 대폭발 / 도주 연출 ── */
+  if (killing) {
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const p = clamp(killP * 1.5 - i * 0.22, 0, 1); if (p <= 0 || p >= 1) continue;
+      c.strokeStyle = i === 0 ? 'rgba(255,255,255,' + ((1 - p) * 0.95) + ')' : (isK ? 'rgba(255,120,220,' + ((1 - p) * 0.8) + ')' : 'rgba(120,255,235,' + ((1 - p) * 0.8) + ')');
+      c.lineWidth = 10 * (1 - p) + 2; c.beginPath(); c.arc(x, drawY, R * (0.5 + p * 3.2), 0, 7); c.stroke();
+    }
+    const core = c.createRadialGradient(x, drawY, 2, x, drawY, R * (1 + killP * 2.2));
+    core.addColorStop(0, 'rgba(255,255,255,' + Math.max(0, 0.95 - killP) + ')');
+    core.addColorStop(.5, 'rgba(255,210,110,' + Math.max(0, 0.55 - killP * 0.6) + ')');
+    core.addColorStop(1, 'rgba(255,120,60,0)');
+    c.fillStyle = core; c.beginPath(); c.arc(x, drawY, R * (1 + killP * 2.2), 0, 7); c.fill();
+    c.restore();
+  }
+  if (escaping) {
+    c.save();
+    c.font = '400 ' + (W < 640 ? 18 : 24) + 'px Jua, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = 'rgba(200,235,255,' + (1 - escP * 0.6) + ')'; c.shadowColor = '#58c8ff'; c.shadowBlur = 16;
+    c.fillText('🌊 ' + def.short + ' 도주 중…', x, Math.max(VIEW.SURF + 40, y - R * 0.9 - escP * 30));
+    c.restore();
+  }
+
+  /* ── 보스 머리 위 거대 HP 바 ── */
+  if (!killing && !escaping) {
+    const bw = Math.min(W * 0.66, 440), bh = W < 640 ? 13 : 17;
+    const bx = clamp(x, bw / 2 + 10, W - bw / 2 - 10), by = Math.max(VIEW.SURF + 24, drawY - R * 0.98 - (W < 640 ? 30 : 40));
+    c.save();
+    c.beginPath(); c.roundRect(bx - bw / 2, by, bw, bh, bh / 2); c.fillStyle = 'rgba(4,8,18,.82)'; c.fill();
+    c.strokeStyle = isK ? 'rgba(220,140,255,.85)' : 'rgba(90,240,220,.85)'; c.lineWidth = 1.4; c.stroke();
+    const fw = Math.max(0, (bw - 4) * hpRatio);
+    if (fw > 1) {
+      const g = c.createLinearGradient(bx - bw / 2, 0, bx + bw / 2, 0);
+      if (isK) { g.addColorStop(0, '#ff3d6e'); g.addColorStop(.55, '#ff8a3d'); g.addColorStop(1, '#ffd166'); }
+      else { g.addColorStop(0, '#12c9c0'); g.addColorStop(.55, '#3ee6d0'); g.addColorStop(1, '#ffe08a'); }
+      c.beginPath(); c.roundRect(bx - bw / 2 + 2, by + 2, fw, bh - 4, (bh - 4) / 2); c.fillStyle = g; c.fill();
+    }
+    c.font = (W < 640 ? 11.5 : 13) + 'px Jua, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#fff'; c.shadowColor = '#000'; c.shadowBlur = 6;
+    const rem = Math.max(0, Math.ceil((RAID.endsAt - now) / 1000));
+    c.fillText(def.emoji + ' ' + def.name + ' · HP ' + fmt(Math.max(0, RAID.hp)) + ' / ' + fmt(RAID.maxHp) + ' · ' + rem + 's', bx, by - (W < 640 ? 10 : 12));
+    c.restore();
+  }
+}
+
 /* ---------------- 전섭(글로벌) 실시간 동기화 ---------------- */
 const GLOBAL = {
   db: null, mode: 'init', sqlNeeded: false, verified: false, pin: '',
@@ -6193,12 +7292,18 @@ const GLOBAL = {
   scheduleRetry() { clearTimeout(this.retryTimer); this.retryTimer = setTimeout(() => { if (this.mode !== 'cloud') this.connect(); }, 45000); },
   subscribe() {
     if (this.channel || !this.db) return;
-    this.channel = this.db.channel('fishing_global_v1')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'fishing_global_events' }, (payload) => { if (payload && payload.new) this.onEventRow(payload.new); })
-      .subscribe((status) => {
-        /* 채널 join이 끝나기 전에 발행된 이벤트를 놓치지 않게 join 직후 한 번 더 따라잡아요 */
-        if (status === 'SUBSCRIBED') this.backfillEvents();
+    const ch = this.db.channel('fishing_global_v1');
+    ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'fishing_global_events' }, (payload) => { if (payload && payload.new) this.onEventRow(payload.new); });
+    /* 🌐 전섭 레이드 실시간 Broadcast 수신 (공동 HP·딜·마무리·중단) — DB 쓰기 없이 anon 채널로 전파 */
+    try {
+      ['hit', 'sync', 'finish', 'abort'].forEach((ev) => {
+        ch.on('broadcast', { event: 'raid_' + ev }, (msg) => { try { onRaidBroadcast(ev, msg && msg.payload ? msg.payload : msg); } catch (e) {} });
       });
+    } catch (e) {}
+    this.channel = ch.subscribe((status) => {
+      /* 채널 join이 끝나기 전에 발행된 이벤트를 놓치지 않게 join 직후 한 번 더 따라잡아요 */
+      if (status === 'SUBSCRIBED') this.backfillEvents();
+    });
   },
   async backfillEvents() {
     try {
@@ -6285,7 +7390,10 @@ const GLOBAL = {
         if (MP.status === 'host') { if (opts.backfill) applySpawnLocal(p.spawn, { sync: true }); else hostSetSpawn(p.spawn); }
         else applySpawnLocal(p.spawn, { sync: !!opts.backfill });
       } else if (kind === 'bossRequest') {
+        /* 🌐 전섭 거대 보스 레이드 — 기존 CHECK 허용 kind 'bossRequest' + payload.raid=true */
+        if (p.raid) { applyGlobalRaidStart(p, opts); return; }
         if (MP.status === 'client' || ROOM.boss) return;
+        if (RAID.active) return;
         if (opts.backfill && ageMs > 60000) return;
         const type = BOSS_TYPES.includes(p.bossType) ? p.bossType : pick(BOSS_TYPES);
         startBossHost(type, { forced: true });
@@ -6448,6 +7556,7 @@ function initApp() {
   updateHUD(); updateSpawnUI(); updateBossUI(); updateBuffStripIfNeeded();
   bindCoreEvents(); bindKeyboard();
   try { BGM.init(); GLOBAL.init(); } catch (e) { console.warn('bgm/global init', e); }
+  try { initRaidSystem(); } catch (e) { console.warn('raid init', e); }
   window.addEventListener('resize', () => { clearTimeout(window._rszT); window._rszT = setTimeout(resizeAll, 120); });
   window.addEventListener('orientationchange', () => setTimeout(resizeAll, 250));
   if (typeof document !== 'undefined' && window.visualViewport) { try { window.visualViewport.addEventListener('resize', () => { clearTimeout(window._rszT); window._rszT = setTimeout(resizeAll, 150); }); } catch (e) {} }
