@@ -675,30 +675,29 @@ body.admin-open .toast-stack{z-index:120}
   .rbadge.r-divine,.catch-card.rarity-divine,.spawn-banner.r-divine{animation:none !important}
 }
 
-/* ── 🎵 미니 BGM 플레이어 ── */
-.bgm-player{position:absolute;left:12px;bottom:calc(118px + var(--safe-bottom));z-index:36;display:flex;align-items:center;gap:7px;max-width:min(310px,calc(100vw - 24px));padding:6px 10px 6px 6px;border-radius:99px;background:linear-gradient(180deg,rgba(8,36,58,.92),rgba(3,18,32,.95));border:1px solid rgba(125,225,255,.3);box-shadow:0 10px 26px rgba(0,0,0,.45);backdrop-filter:blur(14px);cursor:pointer;user-select:none}
+/* ── 🎵 미니 BGM 배지 (재생 표시 전용 · 사용자 끄기/음소거/볼륨 조절 없음) ── */
+.bgm-player{position:absolute;left:12px;bottom:calc(118px + var(--safe-bottom));z-index:36;display:flex;align-items:center;gap:7px;max-width:min(310px,calc(100vw - 24px));padding:5px 12px 5px 5px;border-radius:99px;background:linear-gradient(180deg,rgba(8,36,58,.92),rgba(3,18,32,.95));border:1px solid rgba(125,225,255,.3);box-shadow:0 10px 26px rgba(0,0,0,.45);backdrop-filter:blur(14px);user-select:none;pointer-events:none}
 .bgm-player[hidden]{display:none}
 .bgm-player.is-blocked{border-color:rgba(255,215,110,.6);animation:bgmPulse 1.6s ease-in-out infinite}
 .bgm-player.is-playing{border-color:rgba(105,255,190,.5)}
 @keyframes bgmPulse{0%,100%{box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 0 rgba(255,210,100,.25)}50%{box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 6px rgba(255,210,100,0)}}
-.bgm-btn{flex:none;width:32px;height:32px;border-radius:50%;border:0;display:grid;place-items:center;font-size:14px;cursor:pointer;background:linear-gradient(160deg,#a5f5ff,#2fcaef 60%,#0b8bc5);color:#032033;box-shadow:0 3px 0 #075b84;touch-action:manipulation}
-.bgm-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #075b84}
-.bgm-btn.sm{width:28px;height:28px;background:rgba(255,255,255,.08);color:#dff5ff;box-shadow:none;border:1px solid rgba(125,225,255,.25);font-size:13px}
+.bgm-note{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:linear-gradient(160deg,#a5f5ff,#2fcaef 60%,#0b8bc5);color:#032033;box-shadow:0 3px 0 #075b84}
+.bgm-player.is-playing .bgm-note{animation:bgmBeat 1.5s ease-in-out infinite}
+@keyframes bgmBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .bgm-meta{min-width:0;display:flex;flex-direction:column;line-height:1.15;gap:1px}
-.bgm-meta b{font-family:var(--font-display);font-weight:400;font-size:12px;color:#eafaff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-.bgm-meta small{font-size:10px;color:#9fd3e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.bgm-meta b{font-family:var(--font-display);font-weight:400;font-size:12px;color:#eafaff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.bgm-meta small{font-size:10px;color:#9fd3e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
 .bgm-player.is-blocked .bgm-meta small{color:#ffd166}
-.bgm-vol{flex:none;width:52px;height:18px;accent-color:#5de4ff;cursor:pointer}
 .bgm-yt-host{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;left:-9999px}
 .admin-bgm-note{font-size:12px;color:#a9cad9;line-height:1.45;margin:2px 0 8px}
 .admin-inline input[type="range"]{flex:1;min-width:110px;accent-color:#5de4ff}
 @media (max-width:760px){
-  .bgm-player{left:8px;bottom:calc(118px + var(--safe-bottom));max-width:calc(100vw - 16px);padding:5px 8px 5px 5px;gap:6px}
-  .bgm-meta b{font-size:11px;max-width:128px}
-  .bgm-meta small{font-size:9.5px;max-width:128px}
-  .bgm-vol{width:44px}
+  .bgm-player{left:8px;bottom:calc(118px + var(--safe-bottom));max-width:calc(100vw - 16px);padding:4px 10px 4px 4px;gap:6px}
+  .bgm-note{width:26px;height:26px;font-size:13px}
+  .bgm-meta b{font-size:11px;max-width:170px}
+  .bgm-meta small{font-size:9.5px;max-width:170px}
 }
-@media (prefers-reduced-motion:reduce){.bgm-player.is-blocked{animation:none}}
+@media (prefers-reduced-motion:reduce){.bgm-player.is-blocked,.bgm-player.is-playing .bgm-note{animation:none}}
 </style>
 </head>
 <body data-phase="idle" data-fever="" data-spawn="none" data-online="offline">
@@ -779,12 +778,10 @@ body.admin-open .toast-stack{z-index:120}
 
   <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 
-  <!-- ============ 🎵 미니 BGM 플레이어 ============ -->
-  <div id="bgmPlayer" class="bgm-player" hidden role="region" aria-label="배경 음악">
-    <button class="bgm-btn" id="bgmToggle" type="button" aria-label="BGM 재생">▶</button>
-    <div class="bgm-meta"><b id="bgmTitle">🎵 배경 음악</b><small id="bgmSub">탭해서 듣기</small></div>
-    <button class="bgm-btn sm" id="bgmMute" type="button" aria-label="BGM 음소거">🔊</button>
-    <input id="bgmVol" class="bgm-vol" type="range" min="0" max="100" value="55" aria-label="BGM 볼륨">
+  <!-- ============ 🎵 미니 BGM 표시 배지 (끄기·음소거·볼륨 조절 없음 — ON/OFF는 관리자 패널에서만) ============ -->
+  <div id="bgmPlayer" class="bgm-player" hidden role="status" aria-live="polite" aria-label="배경 음악">
+    <span class="bgm-note" aria-hidden="true">🎵</span>
+    <div class="bgm-meta"><b id="bgmTitle">🎵 배경 음악</b><small id="bgmSub">자동 재생 준비 중…</small></div>
     <div id="bgmYtHost" class="bgm-yt-host" aria-hidden="true"></div>
   </div>
 
@@ -1059,6 +1056,10 @@ body.admin-open .toast-stack{z-index:120}
           <button class="btn spawn-btn r-boss" id="admSpawnBoss" type="button">👑 보스/시크릿 출현</button>
           <button class="btn spawn-btn r-golden" id="admSpawnGolden" type="button">🪙 황금 물고기 떼 동시 출현</button>
         </div>
+        <div class="admin-inline wrap">
+          <button class="btn danger" id="admClearSpawns" type="button">🗑 소환 물고기 전체 삭제</button>
+          <span class="fine-note" id="admSpawnCount" role="status" aria-live="polite">🐟 지금 바다에 출현어 없음</span>
+        </div>
         <p class="fine-note admin-spawn-note" id="admSpawnMsg" role="status" aria-live="polite">마지막 소환: 아직 이 패널에서 소환한 출현어·보스가 없어요.</p>
 
         <div class="admin-section-title">🎁 선물 &amp; 공지 <small>방 안 전원에게!</small></div>
@@ -1117,7 +1118,7 @@ body.admin-open .toast-stack{z-index:120}
 
       <section class="admin-pane" id="atab-bgm">
         <div class="admin-section-title">🎵 전섭 BGM (노래) <small>적용하면 접속한 모든 사람 화면에 같은 노래가 흘러요</small></div>
-        <p class="admin-bgm-note">직접 오디오 URL(MP3·OGG·WAV 등 <b>https://…</b>)을 넣거나 YouTube 링크/영상 ID를 넣으세요. 파일 용량 제한 없이 URL로 바로 재생해요.</p>
+        <p class="admin-bgm-note">직접 오디오 URL(MP3·OGG·WAV 등 <b>https://…</b>)을 넣거나 YouTube 링크/영상 ID를 넣으세요. 파일 용량 제한 없이 URL로 바로 재생해요. <b>플레이어 화면에는 곡 제목 배지만 보이고 끄기·음소거·볼륨 조절은 없어요</b> — ON/OFF와 기본 볼륨은 이 탭에서만 바꿀 수 있고, 게임 화면은 첫 터치·키 입력에서 자동으로 재생을 시작해요.</p>
         <div class="admin-inline wrap">
           <button class="admin-toggle" id="admBgmOn" type="button"><i class="switch"></i> BGM 켜기</button>
           <button class="admin-toggle on" id="admgLoop" type="button"><i class="switch"></i> 한 곡 반복</button>
@@ -2417,42 +2418,42 @@ function drawAmbient(c, now, dt) {
   });
 }
 
-function drawSpawn(c, now) {
-  if (typeof SPAWN === 'undefined' || !SPAWN) return;
-  const rem = SPAWN.endsAt - now;
+function drawSpawnOne(c, now, SP) {
+  if (!SP) return;
+  const rem = SP.endsAt - now;
   if (rem <= 0) return;
-  const sp = FISH_MAP[SPAWN.fishId] || FISH_MAP.goldenmack;
-  const meta = rarityMeta(SPAWN.rarity || sp.rarity);
+  const sp = FISH_MAP[SP.fishId] || FISH_MAP.goldenmack;
+  const meta = rarityMeta(SP.rarity || sp.rarity);
   const W = VIEW.W, H = VIEW.H, SURF = VIEW.SURF;
   /* 렌더링·조준·캐스팅이 전부 같은 좌표계(유영 위치)를 사용해요 */
-  const pos = spawnSwimPos(SPAWN, now);
-  const dim = !!SPAWN.claimedBy && SPAWN.claimedBy !== (typeof MP !== 'undefined' ? MP.id : 'me');
-  const mineCasting = !!(typeof GAME !== 'undefined' && GAME.castSpawnId === SPAWN.id && ['sinking', 'waiting', 'bite', 'fight'].includes(GAME.phase));
+  const pos = spawnSwimPos(SP, now);
+  const dim = !!SP.claimedBy && SP.claimedBy !== (typeof MP !== 'undefined' ? MP.id : 'me');
+  const mineCasting = !!(typeof GAME !== 'undefined' && GAME.castSpawnId === SP.id && ['sinking', 'waiting', 'bite', 'fight'].includes(GAME.phase));
   let sx = pos.x, sy = pos.y, flip = pos.flip, wig = pos.wig, tilt = clamp(pos.vy * 0.0013, -0.13, 0.13);
   if (mineCasting) {
     /* 내가 캐스팅해 다가오는 중이면 빛기둥도 실제 물고기 위치를 따라가요 */
-    if (GAME.phase === 'sinking') { const p2 = spawnSwimPos(SPAWN, now); sx = p2.x; sy = p2.y; flip = p2.flip; wig = p2.wig; tilt = clamp(p2.vy * 0.0013, -0.13, 0.13); }
+    if (GAME.phase === 'sinking') { const p2 = spawnSwimPos(SP, now); sx = p2.x; sy = p2.y; flip = p2.flip; wig = p2.wig; tilt = clamp(p2.vy * 0.0013, -0.13, 0.13); }
     else if (GAME.phase === 'waiting' || GAME.phase === 'bite') { const a = approachPoint(now); sx = a.x; sy = a.y; flip = a.flip; wig = a.wig; tilt = a.rot; }
-    else if (GAME.phase === 'fight') { sx = (GAME.lureFx != null ? GAME.lureFx * W : W * 0.5) + (GAME.fishSide || -1) * 26; sy = depthToY(GAME.lureDepth || SPAWN.depth); flip = (GAME.fishSide || -1) > 0; wig = Math.sin(now / 1000 * 6) * 0.09; tilt = Math.sin(now / 1000 * 3) * 0.04; }
+    else if (GAME.phase === 'fight') { sx = (GAME.lureFx != null ? GAME.lureFx * W : W * 0.5) + (GAME.fishSide || -1) * 26; sy = depthToY(GAME.lureDepth || SP.depth); flip = (GAME.fishSide || -1) > 0; wig = Math.sin(now / 1000 * 6) * 0.09; tilt = Math.sin(now / 1000 * 3) * 0.04; }
   }
   const t = now / 1000;
-  const cols = rarityColors(SPAWN.rarity || sp.rarity);
+  const cols = rarityColors(SP.rarity || sp.rarity);
   /* 빔 */
   c.save(); c.globalCompositeOperation = 'lighter';
-  const beamTop = dim ? 0.14 : (SPAWN.rarity === 'divine' || SPAWN.rarity === 'boss' ? 0.5 : 0.32);
+  const beamTop = dim ? 0.14 : (SP.rarity === 'divine' || SP.rarity === 'boss' ? 0.5 : 0.32);
   const bg = c.createLinearGradient(0, SURF, 0, sy + 30);
-  if (SPAWN.rarity === 'divine') { bg.addColorStop(0, 'rgba(255,220,255,' + beamTop + ')'); bg.addColorStop(.5, 'rgba(110,231,255,' + beamTop * 0.72 + ')'); bg.addColorStop(1, 'rgba(255,122,217,0)'); }
+  if (SP.rarity === 'divine') { bg.addColorStop(0, 'rgba(255,220,255,' + beamTop + ')'); bg.addColorStop(.5, 'rgba(110,231,255,' + beamTop * 0.72 + ')'); bg.addColorStop(1, 'rgba(255,122,217,0)'); }
   else { bg.addColorStop(0, meta.color + '00'); bg.addColorStop(.25, meta.color + Math.round(beamTop * 160).toString(16).padStart(2, '0')); bg.addColorStop(1, meta.color2 + '00'); }
-  const bw = (SPAWN.rarity === 'divine' || SPAWN.rarity === 'boss' ? 44 : 28) * (0.9 + 0.1 * Math.sin(t * 2.4));
+  const bw = (SP.rarity === 'divine' || SP.rarity === 'boss' ? 44 : 28) * (0.9 + 0.1 * Math.sin(t * 2.4));
   c.fillStyle = bg; c.beginPath(); c.moveTo(sx - bw * 0.25, SURF); c.lineTo(sx + bw * 0.25, SURF); c.lineTo(sx + bw, sy + 16); c.lineTo(sx - bw, sy + 16); c.closePath(); c.fill();
   /* 위에서 내려오는 빛줄기 라인 */
-  c.strokeStyle = SPAWN.rarity === 'divine' ? 'rgba(255,235,255,' + (dim ? 0.18 : 0.5) + ')' : meta.color + (dim ? '33' : '77'); c.lineWidth = 1.2;
+  c.strokeStyle = SP.rarity === 'divine' ? 'rgba(255,235,255,' + (dim ? 0.18 : 0.5) + ')' : meta.color + (dim ? '33' : '77'); c.lineWidth = 1.2;
   for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(sx + i * 9, SURF); c.lineTo(sx + i * 28, sy); c.stroke(); }
   /* 오라 링 */
   const rr = W < 640 ? 46 : 62;
   for (let k = 0; k < 3; k++) {
     const pulse = ((t * 0.55 + k / 3) % 1);
-    c.strokeStyle = SPAWN.rarity === 'divine' ? 'rgba(255,220,255,' + ((1 - pulse) * (dim ? 0.18 : 0.5)) + ')' : meta.color + Math.round((1 - pulse) * (dim ? 35 : 120)).toString(16).padStart(2, '0');
+    c.strokeStyle = SP.rarity === 'divine' ? 'rgba(255,220,255,' + ((1 - pulse) * (dim ? 0.18 : 0.5)) + ')' : meta.color + Math.round((1 - pulse) * (dim ? 35 : 120)).toString(16).padStart(2, '0');
     c.lineWidth = 2.2; c.beginPath(); c.ellipse(sx, sy, rr * (0.7 + pulse * 0.7), rr * (0.5 + pulse * 0.5), 0, 0, 7); c.stroke();
   }
   /* 별가루 */
@@ -2468,30 +2469,36 @@ function drawSpawn(c, now) {
   /* 물고기 본체 (내가 캐스팅 중이면 찌 옆에서 헤엄쳐 오는 물고기로 그려요) */
   if (!mineCasting) {
     const baseSize = W < 640 ? 1 : 1.22;
-    if (SPAWN.school) {
+    if (SP.school) {
       const offs = [[0, 0, 62], [-44, -28, 38], [38, -34, 42], [-52, 26, 36], [44, 30, 40], [-16, -58, 34], [12, 56, 34]];
       offs.forEach((o, i) => {
         const wob = Math.sin(t * 2.2 + i * 1.3) * 6;
         drawCreature(c, 'fish', o[2] * baseSize, FISH_MAP.goldenmack, { x: sx + o[0] * baseSize + wob, y: sy + o[1] * baseSize + Math.sin(t * 1.7 + i) * 5, flip: (i % 2 ? !flip : flip), rot: Math.sin(t * 1.5 + i) * 0.08, wig: Math.sin(t * 4.2 + i) * 0.09, glow: true, glowPx: 14, alpha: dim ? 0.5 : 1 });
       });
     } else {
-      const sz = (SPAWN.rarity === 'divine' || SPAWN.rarity === 'boss' ? 116 : SPAWN.rarity === 'mythic' ? 98 : SPAWN.rarity === 'legendary' ? 86 : SPAWN.rarity === 'epic' ? 72 : 58) * baseSize;
+      const sz = (SP.rarity === 'divine' || SP.rarity === 'boss' ? 116 : SP.rarity === 'mythic' ? 98 : SP.rarity === 'legendary' ? 86 : SP.rarity === 'epic' ? 72 : 58) * baseSize;
       drawCreature(c, sp.shape, sz, sp, { x: sx + Math.sin(t * 1.7) * 3, y: sy + Math.sin(t * 2.1) * 2.5, flip, rot: tilt + Math.sin(t * 1.4) * 0.025, wig, glow: true, glowPx: 22, alpha: dim ? 0.45 : 1 });
     }
   }
   /* 라벨 태그 */
   c.save();
-  const label = (SPAWN.claimedBy && SPAWN.claimedBy !== (MP && MP.id) ? '⏳ ' + (SPAWN.claimedByName || '친구') + ' 도전 중' : '[' + meta.label + '] ' + SPAWN.name + ' · ' + Math.ceil(rem / 1000) + 's');
+  const label = (SP.claimedBy && SP.claimedBy !== (MP && MP.id) ? '⏳ ' + (SP.claimedByName || '친구') + ' 도전 중' : '[' + meta.label + '] ' + SP.name + ' · ' + Math.ceil(rem / 1000) + 's');
   const baseSize = W < 640 ? 1 : 1.22;
   c.font = (W < 640 ? '11px' : '13px') + ' Jua, sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'center';
   const tw = c.measureText(label).width + 20;
   const lx = clamp(sx, tw / 2 + 8, W - tw / 2 - 24);
-  let ly = sy + (SPAWN.school ? 80 : SPAWN.rarity === 'divine' ? 76 : 62) * baseSize;
-  if (ly > H - VIEW.BOTTOM - 14) ly = Math.max(SURF + 28, sy - (SPAWN.school ? 74 : SPAWN.rarity === 'divine' || SPAWN.rarity === 'boss' ? 68 : 58) * baseSize);
+  let ly = sy + (SP.school ? 80 : SP.rarity === 'divine' ? 76 : 62) * baseSize;
+  if (ly > H - VIEW.BOTTOM - 14) ly = Math.max(SURF + 28, sy - (SP.school ? 74 : SP.rarity === 'divine' || SP.rarity === 'boss' ? 68 : 58) * baseSize);
   const r = 10; c.beginPath(); c.roundRect(lx - tw / 2, ly - 12, tw, 24, r);
-  c.fillStyle = 'rgba(3,16,28,.82)'; c.fill(); c.strokeStyle = SPAWN.rarity === 'divine' ? 'rgba(255,220,255,.85)' : meta.color + 'aa'; c.lineWidth = 1.2; c.stroke();
-  c.fillStyle = SPAWN.rarity === 'divine' ? '#fff0ff' : SPAWN.rarity === 'boss' ? '#ffe6ad' : meta.color; c.fillText(label, lx, ly + 0.5);
+  c.fillStyle = 'rgba(3,16,28,.82)'; c.fill(); c.strokeStyle = SP.rarity === 'divine' ? 'rgba(255,220,255,.85)' : meta.color + 'aa'; c.lineWidth = 1.2; c.stroke();
+  c.fillStyle = SP.rarity === 'divine' ? '#fff0ff' : SP.rarity === 'boss' ? '#ffe6ad' : meta.color; c.fillText(label, lx, ly + 0.5);
   c.restore();
+}
+
+/* 바다에 떠 있는 모든 출현어를 각자 독립된 유영 경로로 그려요 (멀티 스폰) */
+function drawSpawn(c, now) {
+  if (typeof SPAWNS === 'undefined' || !SPAWNS || !SPAWNS.length) return;
+  for (const SP of liveSpawns(now)) drawSpawnOne(c, now, SP);
 }
 
 function drawBoss(c, now) {
@@ -2774,7 +2781,7 @@ const MP = {
   id: 'me_' + Math.random().toString(36).slice(2, 8), connecting: false, closing: false,
   attempt: 0, lastStateSent: 0, lastSnapSent: 0, lastSnapAt: 0, lastLocalAdminAt: 0, joinedAt: 0
 };
-const ROOM = { players: {}, bossCharge: 0, boss: null, spawn: null, ticker: { enabled: false, text: '' }, abuse: null, rarity: null };
+const ROOM = { players: {}, bossCharge: 0, boss: null, spawns: [], ticker: { enabled: false, text: '' }, abuse: null, rarity: null };
 
 function isOnline() { return MP.status === 'host' || MP.status === 'client'; }
 function isHost() { return MP.status === 'host'; }
@@ -2846,9 +2853,11 @@ function normalizeRoomPlayer(id, src) {
   };
 }
 function roomSnapshot() {
+  const spList = clone(ROOM.spawns) || [];
   return {
     players: clone(ROOM.players) || {}, bossCharge: ROOM.bossCharge || 0, boss: clone(ROOM.boss),
-    spawn: clone(ROOM.spawn), ticker: clone(ROOM.ticker) || { enabled: false, text: '' }, abuse: clone(ROOM.abuse), rarity: clone(ROOM.rarity)
+    spawns: spList, spawn: spList.length ? clone(spList[spList.length - 1]) : null,
+    ticker: clone(ROOM.ticker) || { enabled: false, text: '' }, abuse: clone(ROOM.abuse), rarity: clone(ROOM.rarity)
   };
 }
 
@@ -2882,7 +2891,7 @@ function destroyPeerQuietly() {
   MP.conns = new Map(); MP.hostConn = null; MP.peer = null;
 }
 function clearRoomState() {
-  ROOM.players = {}; ROOM.bossCharge = 0; ROOM.boss = null; ROOM.spawn = null;
+  ROOM.players = {}; ROOM.bossCharge = 0; ROOM.boss = null; ROOM.spawns = [];
   ROOM.ticker = { enabled: false, text: '' }; ROOM.abuse = null; ROOM.rarity = null;
 }
 function initHostRoom() {
@@ -3068,8 +3077,8 @@ function hostOnData(conn, msg) {
       break;
     }
     case 'catch': hostHandleCatch(pid, msg.info); break;
-    case 'spawnClaim': hostHandleSpawnClaim(pid); break;
-    case 'spawnRelease': hostHandleSpawnRelease(pid); break;
+    case 'spawnClaim': hostHandleSpawnClaim(pid, msg.spawnId); break;
+    case 'spawnRelease': hostHandleSpawnRelease(pid, msg.spawnId); break;
     case 'bossJoin': {
       ensureBossParticipant(pid, ROOM.players[pid] ? ROOM.players[pid].name : '어부');
       hostBroadcast('snapshot', { room: roomSnapshot() });
@@ -3105,6 +3114,7 @@ function hostHandleAdminRelay(payload, fromPid) {
     }
     case 'coinGift': broadcastEvent({ type: 'coinGift', amount: clamp(Math.round(Number(payload.amount) || 0), 1, 10000000), from: fromName }); break;
     case 'spawn': if (payload.spawn && !ROOM.boss) hostSetSpawn(payload.spawn); break;
+    case 'spawnClear': hostClearSpawn('adminClear'); break;
     case 'bossRequest': {
       if (ROOM.boss) break;
       const forced = !!payload.forced;
@@ -3119,6 +3129,7 @@ function hostHandleAdminRelay(payload, fromPid) {
     case 'allClear': {
       const def = normalizeAbuse({});
       hostSetRoomAbuse(def);
+      hostClearSpawn('allClear');
       broadcastEvent({ type: 'allClear', abuse: def });
       break;
     }
@@ -3202,12 +3213,19 @@ function applyRoomSnapshot(room, isWelcome) {
       ROOM.boss.participants = room.boss.participants || {}; ROOM.boss.startedAt = room.boss.startedAt;
     }
   }
-  /* spawn: 방장 스냅샷 기준으로 놓친 이벤트 보정 */
-  if (room.spawn) {
-    if (!SPAWN || SPAWN.id !== room.spawn.id) handleEvent({ type: 'spawn', spawn: clone(room.spawn), sync: true });
-    else { SPAWN.endsAt = room.spawn.endsAt; SPAWN.claimedBy = room.spawn.claimedBy || null; SPAWN.claimedByName = room.spawn.claimedByName || null; }
-  } else if (SPAWN && !isWelcome) {
-    const spid = SPAWN.id; handleEvent({ type: 'spawnClear', spawnId: spid, sync: true });
+  /* spawn: 방장 스냅샷 기준으로 놓친 이벤트 보정 — 여러 마리 전부 동기화 */
+  if (MP.status === 'client') {
+    const roomSpawns = Array.isArray(room.spawns) ? room.spawns : (room.spawn ? [room.spawn] : []);
+    const roomIds = new Set(roomSpawns.map((s) => s.id));
+    SPAWNS.slice().forEach((sp) => { if (!roomIds.has(sp.id)) handleEvent({ type: 'spawnClear', spawnId: sp.id, sync: true, reason: 'sync' }); });
+    roomSpawns.forEach((r) => {
+      const mine = spawnById(r.id);
+      if (!mine) handleEvent({ type: 'spawn', spawn: clone(r), sync: true });
+      else { mine.endsAt = r.endsAt; mine.claimedBy = r.claimedBy || null; mine.claimedByName = r.claimedByName || null; }
+    });
+    if (typeof updateSpawnUI === 'function') updateSpawnUI();
+  } else if (room.spawns && Array.isArray(room.spawns)) {
+    /* 오프라인/호스트: 스냅샷은 참고만 — 로컬 권위(ROOM.spawns) 유지 */
   }
   if (typeof updateMultiUI === 'function') updateMultiUI();
 }
@@ -3270,32 +3288,55 @@ function hostAddReactionLocal(pid, emoji) {
   ROOM.players[pid].emoji = emoji; ROOM.players[pid].emojiUntil = until;
   broadcastEvent({ type: 'react', pid, name: ROOM.players[pid].name, emoji });
 }
-function hostHandleSpawnClaim(pid) {
-  if (!ROOM.spawn) return;
-  if (ROOM.spawn.endsAt <= Date.now()) return;
-  if (ROOM.spawn.claimedBy && ROOM.spawn.claimedBy !== pid) return;
+function hostHandleSpawnClaim(pid, spawnId) {
+  const list = ROOM.spawns || (ROOM.spawns = []);
+  /* spawnId가 없으면(구버전 호출) 첫 번째 출현어 대상 */
+  const sp = spawnId ? roomSpawnById(spawnId) : list.find((s) => !s.claimedBy && s.endsAt > Date.now());
+  if (!sp) return;
+  if (sp.endsAt <= Date.now()) return;
+  if (sp.claimedBy && sp.claimedBy !== pid) return;
   const name = (ROOM.players[pid] && ROOM.players[pid].name) || (pid === MP.id ? state.name : '어부');
-  ROOM.spawn.claimedBy = pid; ROOM.spawn.claimedByName = name;
-  broadcastEvent({ type: 'spawnClaim', spawnId: ROOM.spawn.id, pid, name });
+  sp.claimedBy = pid; sp.claimedByName = name;
+  broadcastEvent({ type: 'spawnClaim', spawnId: sp.id, pid, name });
 }
-function hostHandleSpawnRelease(pid) {
-  if (!ROOM.spawn || ROOM.spawn.claimedBy !== pid) return;
-  ROOM.spawn.claimedBy = null; ROOM.spawn.claimedByName = null;
-  broadcastEvent({ type: 'spawnRelease', spawnId: ROOM.spawn.id, pid });
+function hostHandleSpawnRelease(pid, spawnId) {
+  const list = ROOM.spawns || [];
+  const sp = spawnId ? roomSpawnById(spawnId) : list.find((s) => s.claimedBy === pid);
+  if (!sp || sp.claimedBy !== pid) return;
+  sp.claimedBy = null; sp.claimedByName = null;
+  broadcastEvent({ type: 'spawnRelease', spawnId: sp.id, pid });
 }
-function hostClearSpawn(reason, winner) {
-  const sp = ROOM.spawn; if (!sp) return;
-  ROOM.spawn = null;
-  if (MP.status === 'host') broadcastEvent({ type: 'spawnClear', spawnId: sp.id, reason: reason || 'expire', winner: winner || null });
-  else if (MP.status === 'offline') handleEvent({ type: 'spawnClear', spawnId: sp.id, reason: reason || 'expire', winner: winner || null });
+/* spawnId가 있으면 그 한 마리만, 없으면 바다에 떠 있는 모든 출현어를 정리 */
+function hostClearSpawn(reason, winner, spawnId) {
+  const list = ROOM.spawns || [];
+  if (!spawnId) {
+    if (!list.length) return;
+    ROOM.spawns = [];
+    const ev = { type: 'spawnClear', spawnId: null, reason: reason || 'expire', winner: winner || null };
+    if (MP.status === 'host') broadcastEvent(ev);
+    else if (MP.status === 'offline') handleEvent(ev);
+    return;
+  }
+  if (!roomSpawnById(spawnId)) return;
+  ROOM.spawns = list.filter((s) => s.id !== spawnId);
+  const ev = { type: 'spawnClear', spawnId, reason: reason || 'expire', winner: winner || null };
+  if (MP.status === 'host') broadcastEvent(ev);
+  else if (MP.status === 'offline') handleEvent(ev);
 }
+/* 새 출현어를 바다에 ADD (기존 출현어는 그대로 유지) */
 function hostSetSpawn(spawn) {
-  if (!spawn) return false;
+  if (!spawn || !spawn.id) return false;
   if (ROOM.boss) { if (typeof showToast === 'function') showToast('보스 레이드 중에는 출현어가 잠시 숨어요!', 'warn'); return false; }
-  if (ROOM.spawn) hostClearSpawn('replace');
-  ROOM.spawn = clone(spawn);
-  if (MP.status === 'host') broadcastEvent({ type: 'spawn', spawn: clone(ROOM.spawn) });
-  else if (MP.status === 'offline') handleEvent({ type: 'spawn', spawn: clone(ROOM.spawn) });
+  const list = ROOM.spawns || (ROOM.spawns = []);
+  const idx = list.findIndex((s) => s.id === spawn.id);
+  if (idx >= 0) { list[idx] = clone(spawn); return true; }
+  if (list.length >= MAX_SPAWNS) {
+    if (typeof showToast === 'function') showToast('🌊 출현어가 너무 많아요! 바다에는 최대 ' + MAX_SPAWNS + '마리까지 떠 있을 수 있어요.', 'warn');
+    return false;
+  }
+  list.push(clone(spawn));
+  if (MP.status === 'host') broadcastEvent({ type: 'spawn', spawn: clone(spawn) });
+  else if (MP.status === 'offline') handleEvent({ type: 'spawn', spawn: clone(spawn) });
   return true;
 }
 function hostAddBossCharge(n) {
@@ -3349,7 +3390,16 @@ const GAME = {
   myEmoji: '', myEmojiUntil: 0, reactCd: 0,
   lastBubbleAt: 0, lastWarnAt: 0, lastNibbleAt: 0
 };
-let SPAWN = null;
+/* ---------- 출현어 목록(멀티 스폰) 상태 ----------
+   SPAWNS 배열이 원본 — 여러 마리를 연속 소환해도 각자 독립 id·유영 경로·claim·만료를 가져요.
+   예전 코드/테스트 호환용으로 SPAWN 은 '조준 중인 출현어 || 가장 최근 출현어'를 돌려주는 읽기 전용 getter예요. */
+let SPAWNS = [];
+const MAX_SPAWNS = 16;
+function spawnById(id) { return id ? (SPAWNS.find((s) => s.id === id) || null) : null; }
+function roomSpawnById(id) { return id ? ((ROOM.spawns || []).find((s) => s.id === id) || null) : null; }
+function liveSpawns(now) { const t = now || Date.now(); return SPAWNS.filter((s) => s.endsAt > t); }
+function spawnFocus() { const aimed = getAimedSpawn(); if (aimed) return aimed; const list = liveSpawns(); return list.length ? list[list.length - 1] : null; }
+try { Object.defineProperty(window, 'SPAWN', { configurable: true, get() { return spawnFocus(); } }); } catch (e) {}
 let nextSpawnAt = 0;
 const AI_STATE = { enabled: !!state.aiFriends, players: [], bossAcc: {} };
 
@@ -3519,9 +3569,13 @@ function rollAutoSpawnRarity() {
 function autoSpawnTick(now) {
   if (MP.status === 'client') return;
   if (ROOM.boss) return;
-  if (SPAWN) {
-    if (now >= SPAWN.endsAt && (MP.status === 'host' || MP.status === 'offline')) hostClearSpawn('expire');
-    return;
+  /* 만료된 출현어는 각자 독립적으로 정리 */
+  const list = ROOM.spawns || [];
+  if (list.length) {
+    if (MP.status === 'host' || MP.status === 'offline') {
+      list.filter((sp) => now >= sp.endsAt).forEach((sp) => hostClearSpawn('expire', null, sp.id));
+    }
+    return; /* 자동 소환은 바다에 출현어가 하나도 없을 때만 */
   }
   if (!nextSpawnAt) scheduleNextAutoSpawn(14000);
   if (now < nextSpawnAt) return;
@@ -3531,53 +3585,76 @@ function autoSpawnTick(now) {
   const spec = createSpawnSpec({ rarity: tier, source: 'auto' });
   hostSetSpawn(spec);
 }
+/* 출현어 1마리를 바다 목록에 추가(또는 같은 id 갱신) — 기존 출현어들은 그대로 유지 */
 function applySpawnLocal(spawn, ev) {
   ev = ev || {};
-  if (!spawn) return;
-  if (SPAWN && SPAWN.id === spawn.id) {
-    SPAWN.endsAt = spawn.endsAt; SPAWN.claimedBy = spawn.claimedBy || null; SPAWN.claimedByName = spawn.claimedByName || null;
+  if (!spawn || !spawn.id) return;
+  const existing = spawnById(spawn.id);
+  if (existing) {
+    existing.endsAt = spawn.endsAt; existing.claimedBy = spawn.claimedBy || null; existing.claimedByName = spawn.claimedByName || null;
+    const rsp = roomSpawnById(spawn.id); if (rsp) { rsp.endsAt = existing.endsAt; rsp.claimedBy = existing.claimedBy; rsp.claimedByName = existing.claimedByName; }
     if (typeof updateSpawnUI === 'function') updateSpawnUI();
     return;
   }
-  SPAWN = clone(spawn);
-  GAME.aimedSpawnId = null;
-  if (MP.status !== 'client') ROOM.spawn = clone(spawn);
-  if (MP.status === 'host' || MP.status === 'offline') scheduleNextAutoSpawn((SPAWN.duration || 30000) + rnd(17000, 28000));
+  if (SPAWNS.length >= MAX_SPAWNS) SPAWNS.shift(); /* 클라이언트도 안전 상한 유지 */
+  const sp = clone(spawn);
+  SPAWNS.push(sp);
+  if (MP.status !== 'client') {
+    if (!ROOM.spawns) ROOM.spawns = [];
+    if (!roomSpawnById(sp.id)) ROOM.spawns.push(clone(sp));
+  }
+  if (MP.status === 'host' || MP.status === 'offline') scheduleNextAutoSpawn(Math.max(12000, (sp.duration || 30000) + rnd(17000, 28000)));
   if (typeof updateSpawnUI === 'function') updateSpawnUI();
   if (!ev.sync) {
-    const m = rarityMeta(SPAWN.rarity);
-    const label = SPAWN_LABELS[SPAWN.rarity] || '출현';
-    Sound.spawnAlert(SPAWN.rarity);
-    startFlash(SPAWN.rarity === 'divine' ? 'prism' : SPAWN.rarity === 'mythic' ? 'red' : SPAWN.rarity === 'legendary' ? 'gold' : '');
-    triggerShake(SPAWN.rarity === 'divine' ? 12 : SPAWN.rarity === 'mythic' ? 8 : 4);
-    vibrate(SPAWN.rarity === 'divine' ? [30, 40, 30, 40, 80] : SPAWN.rarity === 'mythic' ? [25, 30, 60] : [20, 30]);
-    const spPos = spawnSwimPos(SPAWN, Date.now());
+    const m = rarityMeta(sp.rarity);
+    Sound.spawnAlert(sp.rarity);
+    startFlash(sp.rarity === 'divine' ? 'prism' : sp.rarity === 'mythic' ? 'red' : sp.rarity === 'legendary' ? 'gold' : '');
+    triggerShake(sp.rarity === 'divine' ? 12 : sp.rarity === 'mythic' ? 8 : 4);
+    vibrate(sp.rarity === 'divine' ? [30, 40, 30, 40, 80] : sp.rarity === 'mythic' ? [25, 30, 60] : [20, 30]);
+    const spPos = spawnSwimPos(sp, Date.now());
     const sx = spPos.x, sy = spPos.y;
-    const cols = rarityColors(SPAWN.rarity);
+    const cols = rarityColors(sp.rarity);
     addBurst(sx, sy, m.particles, cols, { minSpeed: 40, maxSpeed: 250, gravity: 40, minLife: 0.7, maxLife: 1.7, type: 'star' });
-    addBurst(VIEW.W / 2, VIEW.H * 0.28, Math.round(m.particles * 0.6), cols, { minSpeed: 90, maxSpeed: 320, gravity: 130, minLife: 0.6, maxLife: 1.3, type: SPAWN.rarity === 'divine' || SPAWN.rarity === 'mythic' ? 'star' : 'confetti' });
-    addFloatText(VIEW.W / 2, VIEW.H * 0.26, '[' + m.label + '] ' + SPAWN.name + ' 출현!', m.color, SPAWN.rarity === 'divine' ? 30 : 24);
-    addFeed('🌟 ' + rarityBadge(SPAWN.rarity, 'mini') + ' <b>' + esc(SPAWN.name) + '</b>이(가) ' + SPAWN.depth + 'm 해역에 나타났어요! (' + Math.round((SPAWN.duration || 30000) / 1000) + '초)');
+    addBurst(VIEW.W / 2, VIEW.H * 0.28, Math.round(m.particles * 0.6), cols, { minSpeed: 90, maxSpeed: 320, gravity: 130, minLife: 0.6, maxLife: 1.3, type: sp.rarity === 'divine' || sp.rarity === 'mythic' ? 'star' : 'confetti' });
+    addFloatText(VIEW.W / 2, VIEW.H * 0.26, '[' + m.label + '] ' + sp.name + ' 출현!', m.color, sp.rarity === 'divine' ? 30 : 24);
+    addFeed('🌟 ' + rarityBadge(sp.rarity, 'mini') + ' <b>' + esc(sp.name) + '</b>이(가) ' + sp.depth + 'm 해역에 나타났어요! (' + Math.round((sp.duration || 30000) / 1000) + '초)');
     const banner = $('spawnBanner');
     if (banner) { banner.classList.remove('pop'); void banner.offsetWidth; banner.classList.add('pop'); }
   }
   if (typeof updateMultiUI === 'function') updateMultiUI();
   if (typeof updateHUD === 'function') updateHUD();
 }
+/* 로컬 목록만 비움 (방/전섭 전파 없음) */
+function clearSpawnsLocalOnly() {
+  SPAWNS = [];
+  if (ROOM.spawns && ROOM.spawns.length) ROOM.spawns = [];
+  if (GAME.aimedSpawnId) GAME.aimedSpawnId = null;
+  if (typeof updateSpawnUI === 'function') updateSpawnUI();
+  if (typeof updateMultiUI === 'function') updateMultiUI();
+}
+/* 전섭/방 전체 출현어 정리 — 호스트/솔로는 방에도 전파, 클라이언트는 로컬만 */
+function applySpawnClearAll() {
+  if (MP.status === 'host' || MP.status === 'offline') hostClearSpawn('adminClear');
+  else clearSpawnsLocalOnly();
+}
+/* 소켓 끊김 등 조용한 초기화 (이벤트 없이) */
 function clearSpawnLocalSilent() {
-  SPAWN = null; GAME.aimedSpawnId = null; if (ROOM.spawn) ROOM.spawn = null;
+  SPAWNS = []; GAME.aimedSpawnId = null; ROOM.spawns = [];
   if (typeof updateSpawnUI === 'function') updateSpawnUI();
 }
 function getAimedSpawn() {
-  if (!SPAWN || GAME.aimedSpawnId !== SPAWN.id) return null;
-  if (SPAWN.endsAt <= Date.now()) return null;
-  if (SPAWN.claimedBy && SPAWN.claimedBy !== MP.id) return null;
-  return SPAWN;
+  if (!GAME.aimedSpawnId) return null;
+  const sp = spawnById(GAME.aimedSpawnId);
+  if (!sp) return null;
+  if (sp.endsAt <= Date.now()) return null;
+  if (sp.claimedBy && sp.claimedBy !== MP.id) return null;
+  return sp;
 }
 function aimSpawn(spawnId) {
-  if (!SPAWN || SPAWN.id !== spawnId) { showToast('출현어가 이미 사라졌어요.', 'warn'); return; }
-  if (SPAWN.endsAt <= Date.now()) { showToast('출현 시간이 끝났어요.', 'warn'); return; }
-  if (SPAWN.claimedBy && SPAWN.claimedBy !== MP.id) { showToast('⏳ ' + (SPAWN.claimedByName || '친구') + '님이 먼저 도전 중이에요!', 'warn'); return; }
+  const sp = spawnById(spawnId);
+  if (!sp) { showToast('출현어가 이미 사라졌어요.', 'warn'); return; }
+  if (sp.endsAt <= Date.now()) { showToast('출현 시간이 끝났어요.', 'warn'); return; }
+  if (sp.claimedBy && sp.claimedBy !== MP.id) { showToast('⏳ ' + (sp.claimedByName || '친구') + '님이 먼저 도전 중이에요!', 'warn'); return; }
   if (ROOM.boss) { showToast('보스 레이드 중에는 출현어를 노릴 수 없어요!', 'warn'); return; }
   if (!['idle', 'charging'].includes(GAME.phase)) { showToast('먼저 낚싯줄을 정리해 주세요!', 'warn'); return; }
   const target = getAimedSpawn();
@@ -3586,26 +3663,28 @@ function aimSpawn(spawnId) {
   } else {
     if (GAME.phase === 'charging') { GAME.charging = false; GAME.phase = 'idle'; }
     GAME.aimedSpawnId = spawnId;
-    const m = rarityMeta(SPAWN.rarity);
-    showToast('🎯 [' + m.label + '] ' + SPAWN.name + ' · ' + SPAWN.depth + 'm를 노려요! 캐스팅 버튼을 누르면 바로 출발!', 'good');
+    const m = rarityMeta(sp.rarity);
+    showToast('🎯 [' + m.label + '] ' + sp.name + ' · ' + sp.depth + 'm를 노려요! 캐스팅 버튼을 누르면 바로 출발!', 'good');
     Sound.ui();
   }
   updateAllUI();
 }
 function handleSpawnCatchInHost(pid, info) {
-  const wasSpawn = !!(info && info.spawnId && ROOM.spawn && ROOM.spawn.id === info.spawnId);
-  if (wasSpawn) hostClearSpawn('catch');
+  const wasSpawn = !!(info && info.spawnId && roomSpawnById(info.spawnId));
+  if (wasSpawn) hostClearSpawn('catch', null, info.spawnId);
   return wasSpawn;
 }
 function spawnClaimMine(spawnId) {
-  if (MP.status === 'host') hostHandleSpawnClaim(MP.id);
-  else if (MP.status === 'client') sendToHost({ t: 'spawnClaim' });
-  else if (ROOM.spawn && ROOM.spawn.id === spawnId) { ROOM.spawn.claimedBy = MP.id; ROOM.spawn.claimedByName = state.name; handleEvent({ type: 'spawnClaim', spawnId, pid: MP.id, name: state.name }); }
+  if (!spawnId) return;
+  if (MP.status === 'host') hostHandleSpawnClaim(MP.id, spawnId);
+  else if (MP.status === 'client') sendToHost({ t: 'spawnClaim', spawnId });
+  else if (roomSpawnById(spawnId) || spawnById(spawnId)) handleEvent({ type: 'spawnClaim', spawnId, pid: MP.id, name: state.name });
 }
 function spawnReleaseMine(spawnId) {
-  if (MP.status === 'host') hostHandleSpawnRelease(MP.id);
-  else if (MP.status === 'client') sendToHost({ t: 'spawnRelease' });
-  else if (ROOM.spawn && ROOM.spawn.id === spawnId && ROOM.spawn.claimedBy === MP.id) { ROOM.spawn.claimedBy = null; ROOM.spawn.claimedByName = null; handleEvent({ type: 'spawnRelease', spawnId, pid: MP.id }); }
+  if (!spawnId) return;
+  if (MP.status === 'host') hostHandleSpawnRelease(MP.id, spawnId);
+  else if (MP.status === 'client') sendToHost({ t: 'spawnRelease', spawnId });
+  else { const sp = roomSpawnById(spawnId) || spawnById(spawnId); if (sp && sp.claimedBy === MP.id) handleEvent({ type: 'spawnRelease', spawnId, pid: MP.id }); }
 }
 
 /* ---------------- 캐스팅 & 낚시 상태 머신 ---------------- */
@@ -3632,7 +3711,7 @@ function castToDepth(depth, spawn) {
     spec = makeFishInstance(sp, { large: true, spawnBonus: true, isSpawn: true, spawnId: spawn.id });
     depth = spawn.depth; GAME.castSpawnId = spawn.id;
     /* 찌는 출현어가 지금 헤엄치고 있는 바로 그 x좌표로 떨어져요 */
-    const sw = spawnSwimPos(SPAWN && SPAWN.id === spawn.id ? SPAWN : spawn, now);
+    const sw = spawnSwimPos(spawnById(spawn.id) || spawn, now);
     approachFrom = { x: sw.x, y: sw.y };
     GAME.lureFx = clamp(sw.x / Math.max(1, VIEW.W), 0.10, 0.90);
   } else {
@@ -3672,8 +3751,8 @@ function onLureArrived(now) {
   GAME.phase = 'waiting';
   GAME.approach = 0;
   /* 물고기의 '지금 위치'를 다시 잡아줘요 — 출현어는 찌가 내려오는 동안에도 계속 헤엄치고 있었으니까요 */
-  if (GAME.castSpawnId && SPAWN && SPAWN.id === GAME.castSpawnId) {
-    const sw = spawnSwimPos(SPAWN, now);
+  if (GAME.castSpawnId && spawnById(GAME.castSpawnId)) {
+    const sw = spawnSwimPos(spawnById(GAME.castSpawnId), now);
     GAME.approachFrom = { x: sw.x, y: sw.y };
   } else if (!GAME.approachFrom) {
     /* 일반 캐스팅: 찌에서 먼 바깥쪽에서 헤엄쳐 들어와요 */
@@ -3726,7 +3805,8 @@ function missBite(msg) {
 }
 function resetToIdle() {
   const spid = GAME.castSpawnId;
-  if (spid && SPAWN && SPAWN.id === spid && SPAWN.claimedBy === MP.id) spawnReleaseMine(spid);
+  const spNow = spid ? spawnById(spid) : null;
+  if (spNow && spNow.claimedBy === MP.id) spawnReleaseMine(spid);
   GAME.charging = false; GAME.charge = 0; GAME.pendingFish = null; GAME.fish = null; GAME.fight = null;
   GAME.lureDepth = 0; GAME.approach = 0; GAME.castSpawnId = null; GAME.bite.start = 0; GAME.bite.at = 0;
   GAME.lureFx = null; GAME.lureX = 0; GAME.fishSide = -1; GAME.approachFrom = null; GAME.approachStart = 0; GAME.approachDur = 400;
@@ -3843,10 +3923,11 @@ function hostHandleCatch(pid, info) {
   const cm = clamp(Number(info.cm) || sp.cm[0], 1, sp.cm[1] * 1.2);
   const rawPrice = clamp(Number(info.rawPrice) || sp.price, 1, sp.price * 40);
   let name = pid === MP.id ? state.name : ((ROOM.players[pid] && ROOM.players[pid].name) || '어부');
-  const wasSpawn = !!(info.spawnId && ROOM.spawn && ROOM.spawn.id === info.spawnId);
-  const event = { type: 'catch', pid, name, fishId: sp.id, fishName: wasSpawn && ROOM.spawn.school ? '황금 고등어' : sp.name, rarity: sp.rarity, kg: Math.round(kg * 100) / 100, cm, rawPrice, spawn: wasSpawn, spawnId: info.spawnId || null };
+  const spw = info && info.spawnId ? roomSpawnById(info.spawnId) : null;
+  const wasSpawn = !!spw;
+  const event = { type: 'catch', pid, name, fishId: sp.id, fishName: wasSpawn && spw.school ? '황금 고등어' : sp.name, rarity: sp.rarity, kg: Math.round(kg * 100) / 100, cm, rawPrice, spawn: wasSpawn, spawnId: info.spawnId || null };
   if (MP.status === 'host') broadcastEvent(event); else handleEvent(event);
-  if (wasSpawn) hostClearSpawn('catch', { pid, name, fishName: event.fishName, rarity: event.rarity });
+  if (wasSpawn) hostClearSpawn('catch', { pid, name, fishName: event.fishName, rarity: event.rarity }, info.spawnId);
   hostAddBossCharge(wasSpawn ? 16 : 9);
 }
 function resolveCatch(action) {
@@ -3902,7 +3983,7 @@ function startBossHost(type, opts) {
   if (ROOM.boss) { showToast('이미 보스 레이드 중이에요!', 'warn'); return; }
   if (GAME.phase === 'caught') { showToast('포획 결과를 먼저 정리해 주세요!', 'warn'); return; }
   type = BOSS_TYPES.includes(type) ? type : pick(BOSS_TYPES);
-  if (SPAWN) hostClearSpawn('boss');
+  if ((ROOM.spawns || []).length) hostClearSpawn('boss');
   const boss = createBoss(type, opts);
   ROOM.bossCharge = 0;
   ROOM.boss = boss;
@@ -4254,24 +4335,37 @@ function handleEvent(event) {
       break;
     }
     case 'spawn': applySpawnLocal(event.spawn, event); break;
-    case 'spawnClaim':
-      if (SPAWN && SPAWN.id === event.spawnId) { SPAWN.claimedBy = event.pid; SPAWN.claimedByName = event.name; if (GAME.aimedSpawnId === SPAWN.id && event.pid !== MP.id) GAME.aimedSpawnId = null; }
-      if (ROOM.spawn && ROOM.spawn.id === event.spawnId) { ROOM.spawn.claimedBy = event.pid; ROOM.spawn.claimedByName = event.name; }
+    case 'spawnClaim': {
+      const sc = spawnById(event.spawnId);
+      if (sc) { sc.claimedBy = event.pid; sc.claimedByName = event.name; if (GAME.aimedSpawnId === sc.id && event.pid !== MP.id) GAME.aimedSpawnId = null; }
+      const rc = roomSpawnById(event.spawnId);
+      if (rc) { rc.claimedBy = event.pid; rc.claimedByName = event.name; }
       if (typeof updateSpawnUI === 'function') updateSpawnUI();
-      if (event.pid !== MP.id && event.name) addFeed('🎣 <b>' + esc(event.name) + '</b>님이 [' + (SPAWN ? rarityMeta(SPAWN.rarity).short : '출현어') + '] ' + esc(SPAWN ? SPAWN.name : '출현어') + '에게 도전 중!');
+      if (event.pid !== MP.id && event.name) { const infoC = sc || rc; addFeed('🎣 <b>' + esc(event.name) + '</b>님이 [' + (infoC ? rarityMeta(infoC.rarity).short : '출현어') + '] ' + esc(infoC ? infoC.name : '출현어') + '에게 도전 중!'); }
       if (typeof updateMultiUI === 'function') updateMultiUI();
       break;
-    case 'spawnRelease':
-      if (SPAWN && SPAWN.id === event.spawnId) { SPAWN.claimedBy = null; SPAWN.claimedByName = null; }
-      if (ROOM.spawn && ROOM.spawn.id === event.spawnId) { ROOM.spawn.claimedBy = null; ROOM.spawn.claimedByName = null; }
+    }
+    case 'spawnRelease': {
+      const sr = spawnById(event.spawnId); if (sr) { sr.claimedBy = null; sr.claimedByName = null; }
+      const rr = roomSpawnById(event.spawnId); if (rr) { rr.claimedBy = null; rr.claimedByName = null; }
       if (typeof updateSpawnUI === 'function') updateSpawnUI();
       break;
+    }
     case 'spawnClear': {
-      if (SPAWN && (!event.spawnId || SPAWN.id === event.spawnId)) {
-        const sp = SPAWN; SPAWN = null; if (GAME.aimedSpawnId === sp.id) GAME.aimedSpawnId = null;
-        if (!event.sync && event.reason === 'expire') addFeed('⏳ [' + rarityMeta(sp.rarity).short + '] ' + esc(sp.name) + ' 출현 시간이 끝났어요.');
+      if (event.spawnId) {
+        const gone = spawnById(event.spawnId) || roomSpawnById(event.spawnId);
+        const before = SPAWNS.length;
+        SPAWNS = SPAWNS.filter((s) => s.id !== event.spawnId);
+        if (ROOM.spawns) ROOM.spawns = ROOM.spawns.filter((s) => s.id !== event.spawnId);
+        if (GAME.aimedSpawnId === event.spawnId) GAME.aimedSpawnId = null;
+        if (!event.sync && event.reason === 'expire' && gone) addFeed('⏳ [' + rarityMeta(gone.rarity).short + '] ' + esc(gone.name) + ' 출현 시간이 끝났어요.');
+        if (!event.sync && event.reason === 'catch' && gone && SPAWNS.length) addFeed('🐟 <b>' + esc(gone.name) + '</b> 포획! 바다에 아직 출현어 ' + SPAWNS.length + '마리가 남아 있어요.');
+      } else {
+        const n = SPAWNS.length;
+        SPAWNS = []; if (ROOM.spawns) ROOM.spawns = [];
+        GAME.aimedSpawnId = null;
+        if (!event.sync && n && (event.reason === 'adminClear' || event.reason === 'allClear')) addFeed('🌊 소환된 출현어 ' + n + '마리가 모두 정리됐어요.');
       }
-      if (ROOM.spawn && (!event.spawnId || ROOM.spawn.id === event.spawnId)) ROOM.spawn = null;
       if (typeof updateSpawnUI === 'function') updateSpawnUI();
       if (typeof updateMultiUI === 'function') updateMultiUI();
       break;
@@ -4285,6 +4379,7 @@ function handleEvent(event) {
     case 'allClear':
       applyAbuseFromRemote(event.abuse || normalizeAbuse({}), true);
       if (typeof dismissEmergencyNotice === 'function') dismissEmergencyNotice();
+      clearSpawnsLocalOnly();
       showToast('🛑 모든 어드밴즈가 해제됐어요.', 'warn');
       break;
     case 'info': showToast(event.text || '', 'warn'); break;
@@ -4599,33 +4694,41 @@ function updateAllUI() {
 }
 
 /* ---------------- 출현어 / 보스 배너 ---------------- */
+function updateAdminSpawnCount() {
+  const el = $('admSpawnCount'); if (!el) return;
+  const n = liveSpawns().length;
+  el.textContent = n ? '🐟 지금 바다에 출현어 ' + n + '마리' : '🐟 지금 바다에 출현어 없음';
+}
 function updateSpawnUI() {
   const banner = $('spawnBanner'); if (!banner) return;
-  if (!SPAWN) {
+  updateAdminSpawnCount();
+  const f = spawnFocus();
+  if (!f) {
     banner.hidden = true; banner.className = 'spawn-banner'; UI.spawnBannerId = null;
     document.body.dataset.spawn = 'none'; return;
   }
-  const m = rarityMeta(SPAWN.rarity);
-  const isNew = UI.spawnBannerId !== SPAWN.id;
+  const liveCount = liveSpawns().length;
+  const m = rarityMeta(f.rarity);
+  const isNew = UI.spawnBannerId !== f.id;
   banner.hidden = false;
-  if (isNew) { banner.className = 'spawn-banner r-' + SPAWN.rarity + ' pop'; UI.spawnBannerId = SPAWN.id; }
-  else if (!banner.classList.contains('r-' + SPAWN.rarity)) banner.className = 'spawn-banner r-' + SPAWN.rarity;
+  if (isNew) { banner.className = 'spawn-banner r-' + f.rarity + ' pop'; UI.spawnBannerId = f.id; }
+  else if (!banner.classList.contains('r-' + f.rarity)) banner.className = 'spawn-banner r-' + f.rarity;
   const icons = { rare: '✨', epic: '💫', legendary: '✨', mythic: '🚨', divine: '🌈', boss: '👑' };
   const suffix = { rare: '출현!', epic: '출현!', legendary: '출현!', mythic: '스폰!', divine: '강림!', boss: '강림!' };
-  const label = SPAWN.school ? '🪙 [황금 떼 출현!]' : (icons[SPAWN.rarity] || '✨') + ' [' + m.label + ' ' + (suffix[SPAWN.rarity] || '출현!') + ']';
+  const label = (f.school ? '🪙 [황금 떼 출현!]' : (icons[f.rarity] || '✨') + ' [' + m.label + ' ' + (suffix[f.rarity] || '출현!') + ']') + (liveCount > 1 ? ' · 총 ' + liveCount + '마리' : '');
   setText('spawnLabel', label);
-  setText('spawnName', SPAWN.name);
-  setText('spawnDepth', SPAWN.depth + 'm 해역 · ' + zoneName(SPAWN.depth));
+  setText('spawnName', f.name);
+  setText('spawnDepth', f.depth + 'm 해역 · ' + zoneName(f.depth));
   const btn = $('spawnAimBtn'), note = $('spawnClaimNote');
-  const claimedOther = SPAWN.claimedBy && SPAWN.claimedBy !== MP.id;
-  const claimedMe = SPAWN.claimedBy && SPAWN.claimedBy === MP.id;
-  const aimed = GAME.aimedSpawnId === SPAWN.id;
-  if (note) { note.hidden = !claimedOther; if (claimedOther) note.textContent = '⏳ ' + (SPAWN.claimedByName || '친구') + '님이 먼저 줄을 걸었어요!'; }
+  const claimedOther = f.claimedBy && f.claimedBy !== MP.id;
+  const claimedMe = f.claimedBy && f.claimedBy === MP.id;
+  const aimed = GAME.aimedSpawnId === f.id;
+  if (note) { note.hidden = !claimedOther; if (claimedOther) note.textContent = '⏳ ' + (f.claimedByName || '친구') + '님이 먼저 줄을 걸었어요!'; }
   if (btn) {
     btn.disabled = claimedOther || claimedMe || !!ROOM.boss;
-    btn.textContent = claimedOther ? '⏳ ' + (SPAWN.claimedByName || '친구') + ' 도전 중' : claimedMe ? '🎣 줄다리기 중…' : aimed ? '✅ 조준 해제' : '🎯 노려서 캐스팅';
+    btn.textContent = claimedOther ? '⏳ ' + (f.claimedByName || '친구') + ' 도전 중' : claimedMe ? '🎣 줄다리기 중…' : aimed ? '✅ 조준 해제' : '🎯 노려서 캐스팅';
   }
-  document.body.dataset.spawn = SPAWN.rarity;
+  document.body.dataset.spawn = f.rarity;
 }
 function updateBossUI() {
   const banner = $('bossBanner'); if (!banner) return;
@@ -4638,12 +4741,17 @@ function updateBossUI() {
   setText('bossName', ROOM.boss.name || '보스');
 }
 function updateSpawnTick(now) {
-  if (!SPAWN) return;
-  const rem = Math.max(0, SPAWN.endsAt - now);
+  const f = spawnFocus();
   const banner = $('spawnBanner');
+  if (!f) {
+    if (banner && banner.hidden === false) updateSpawnUI();
+    return;
+  }
+  if (UI.spawnBannerId !== f.id) updateSpawnUI();
+  const rem = Math.max(0, f.endsAt - now);
   if (banner && banner.hidden === false) {
     setText('spawnTime', Math.ceil(rem / 1000) + '초');
-    const bar = $('spawnTimeBar'); if (bar) bar.style.width = clamp(rem / Math.max(1, SPAWN.duration || 30000) * 100, 0, 100) + '%';
+    const bar = $('spawnTimeBar'); if (bar) bar.style.width = clamp(rem / Math.max(1, f.duration || 30000) * 100, 0, 100) + '%';
     if (rem <= 0) { banner.hidden = true; document.body.dataset.spawn = 'none'; }
   }
 }
@@ -5017,6 +5125,7 @@ function switchAdminTab(tab) {
 }
 function renderAdminPanel() {
   if (!$('adminModal')) return;
+  updateAdminSpawnCount();
   const online = isOnline();
   const badge = $('adminSyncBadge');
   const gCloud = !!(typeof GLOBAL !== 'undefined' && GLOBAL && GLOBAL.mode === 'cloud');
@@ -5151,7 +5260,7 @@ function hardResetGameplay() {
   GAME.lureFx = null; GAME.lureX = 0; GAME.fishSide = -1; GAME.approachFrom = null; GAME.approachStart = 0;
   GAME.boss.joined = false; GAME.boss.reeling = false; GAME.boss.tension = 0; GAME.boss.downUntil = 0; GAME.boss.pendingDmg = 0;
   ROOM.boss = null; ROOM.bossCharge = 0; AI_STATE.bossAcc = {};
-  SPAWN = null; if (ROOM.spawn) ROOM.spawn = null; UI.spawnBannerId = null; UI.bossBannerId = null;
+  SPAWNS = []; ROOM.spawns = []; UI.spawnBannerId = null; UI.bossBannerId = null;
   AI_STATE.players = [];
   document.body.classList.remove('is-danger');
   document.body.dataset.phase = 'idle'; document.body.dataset.spawn = 'none';
@@ -5173,6 +5282,8 @@ function adminAllClear() {
   const def = normalizeAbuse({});
   applyAbuseToAdmin(def, true); MP.lastLocalAdminAt = Date.now();
   dismissEmergencyNotice();
+  /* 전체 해제 시 바다에 떠 있는 출현어도 모두 정리 */
+  if (MP.status === 'host' || MP.status === 'offline') hostClearSpawn('allClear');
   if (MP.status === 'host') { ROOM.abuse = def; broadcastEvent({ type: 'abuse', abuse: def }); broadcastEvent({ type: 'allClear', abuse: def }); }
   else if (MP.status === 'client') { sendToHost({ t: 'adminRelay', payload: { kind: 'allClear' } }); }
   else { ROOM.abuse = def; showToast('🛑 모든 어드밴즈가 해제됐어요.', 'warn'); }
@@ -5248,12 +5359,31 @@ function adminSpawnFromPanel(kind) {
   else spec = createSpawnSpec({ rarity: kind, source: 'admin' });
   Sound.adminHit();
   if (MP.status === 'client') sendToHost({ t: 'adminRelay', payload: { kind: 'spawn', spawn: spec } });
-  else hostSetSpawn(spec);
+  else {
+    const ok = hostSetSpawn(spec);
+    if (!ok) { updateAllUI(); renderAdminPanel(); return; } /* 상한 초과 등 — hostSetSpawn이 이미 안내 토스트를 띄움 */
+  }
   globalPublish('spawn', { spawn: spec });
   const m = rarityMeta(spec.rarity);
   const secs = Math.round((spec.duration || 30000) / 1000);
-  showToast((spec.school ? '🪙 ' : '🌟 ') + '[' + m.label + '] ' + spec.name + ' 출현! ' + spec.depth + 'm · ' + secs + '초', 'good');
-  setAdminSpawnStatus('🌟 [' + m.label + '] ' + spec.name + ' · ' + spec.depth + 'm · ' + secs + '초 (' + adminActionClock() + ')');
+  const total = Math.max(1, liveSpawns().length);
+  showToast((spec.school ? '🪙 ' : '🌟 ') + '[' + m.label + '] ' + spec.name + ' 출현! ' + spec.depth + 'm · ' + secs + '초' + (total > 1 ? ' · 바다에 총 ' + total + '마리' : ''), 'good');
+  setAdminSpawnStatus('🌟 [' + m.label + '] ' + spec.name + ' · ' + spec.depth + 'm · ' + secs + '초 (' + adminActionClock() + ') · 바다에 총 ' + total + '마리');
+  updateAllUI(); renderAdminPanel();
+}
+function adminClearSpawnsFromPanel() {
+  const n = liveSpawns().length;
+  const roomN = (ROOM.spawns || []).length;
+  const count = Math.max(n, MP.status === 'client' ? 0 : roomN);
+  if (!n && !count) { showToast('지금 바다에 소환된 출현어가 없어요.', 'info'); return; }
+  Sound.adminHit();
+  if (MP.status === 'client') sendToHost({ t: 'adminRelay', payload: { kind: 'spawnClear' } });
+  else hostClearSpawn('adminClear');
+  /* 전섭 전파: DB kind CHECK 허용값인 'spawn' + payload {clear:true} */
+  globalPublish('spawn', { clear: true });
+  showToast((count ? '🗑 소환 물고기 ' + count + '마리를 모두 삭제했어요!' : '🗑 소환 물고기를 모두 삭제했어요!') + ' (어드밴즈·BGM은 그대로)', 'good');
+  setAdminSpawnStatus('🗑 출현어 ' + (count || '') + '마리 전체 삭제 (' + adminActionClock() + ') · 어드밴즈·BGM은 유지');
+  updateAllUI(); renderAdminPanel();
 }
 function adminFeverCycle() {
   const order = ['', 'neon', 'storm', 'gold'];
@@ -5313,7 +5443,7 @@ function bindCoreEvents() {
   $('openCodex').addEventListener('click', openCodex);
   $('openShop').addEventListener('click', openShop);
   $('openMulti').addEventListener('click', openMulti);
-  $('spawnAimBtn').addEventListener('click', () => { if (!SPAWN) return; Sound.ui(); aimSpawn(SPAWN.id); });
+  $('spawnAimBtn').addEventListener('click', () => { const spF = spawnFocus(); if (!spF) return; Sound.ui(); aimSpawn(spF.id); });
 
   /* brand 5-tap hidden admin */
   $('brandTap').addEventListener('click', () => {
@@ -5337,14 +5467,22 @@ function bindCoreEvents() {
   ab.addEventListener('lostpointercapture', () => actionUp());
   ab.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  /* 캔버스에서 출현어 직접 탭 → 조준 */
+  /* 캔버스에서 출현어 직접 탭 → 그 마리를 조준 (여러 마리 중 탭한 한 마리) */
   $('sea').addEventListener('click', (e) => {
-    if (!SPAWN || isAnyModalOpen()) return;
-    if (SPAWN.endsAt <= Date.now()) return;
+    if (isAnyModalOpen()) return;
+    const nowTap = Date.now();
+    const list = liveSpawns(nowTap);
+    if (!list.length) return;
     const r = $('sea').getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
-    const spPos = spawnSwimPos(SPAWN, Date.now());
-    if (Math.hypot(x - spPos.x, (y - spPos.y) * 0.85) < (VIEW.W < 640 ? 82 : 105)) { aimSpawn(SPAWN.id); }
+    const rad = VIEW.W < 640 ? 82 : 105;
+    let best = null, bestD = Infinity;
+    for (const spT of list) {
+      const spPos = spawnSwimPos(spT, nowTap);
+      const d = Math.hypot(x - spPos.x, (y - spPos.y) * 0.85);
+      if (d < rad && d < bestD) { best = spT; bestD = d; }
+    }
+    if (best) aimSpawn(best.id);
   });
 
   /* 모달 닫기 버튼·배경 클릭 */
@@ -5434,15 +5572,14 @@ function bindCoreEvents() {
   $('pinCancel').addEventListener('click', () => { Sound.ui(); closePinModal(); });
   $('pinInput').addEventListener('input', () => { $('pinError').textContent = ''; });
 
-  /* 🎵 미니 BGM 플레이어 · 🌐 전섭 토글 */
+  /* 🎵 BGM 자동재생 — 게임 화면 어디든 첫 제스처(pointerdown·touchstart·click·keydown)에서 즉시 재생 시작 */
   window.addEventListener('pointerdown', () => { try { BGM.onUserGesture(); } catch (e) {} }, { capture: true, passive: true });
+  window.addEventListener('touchstart', () => { try { BGM.onUserGesture(); } catch (e) {} }, { capture: true, passive: true });
+  window.addEventListener('click', () => { try { BGM.onUserGesture(); } catch (e) {} }, { capture: true, passive: true });
   window.addEventListener('keydown', () => { try { BGM.onUserGesture(); } catch (e) {} }, { capture: true });
-  const bgmBox = $('bgmPlayer');
-  if (bgmBox) {
-    bgmBox.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('#bgmMute, #bgmVol')) return; BGM.togglePlay(); });
-  }
-  $('bgmMute').addEventListener('click', (e) => { e.stopPropagation(); BGM.toggleMute(); });
-  $('bgmVol').addEventListener('input', (e) => { BGM.setVolume(e.target.value); });
+  window.addEventListener('focus', () => { try { BGM.onVisibleOrFocus(); } catch (e) {} });
+  window.addEventListener('pageshow', () => { try { BGM.onVisibleOrFocus(); } catch (e) {} });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { try { BGM.onVisibleOrFocus(); } catch (e) {} } });
   $('admBgmOn').addEventListener('click', () => { $('admBgmOn').classList.toggle('on'); Sound.ui(); });
   $('admgLoop').addEventListener('click', () => { $('admgLoop').classList.toggle('on'); Sound.ui(); });
   $('admBgmVolume').addEventListener('input', (e) => { setText('admBgmVolumeVal', e.target.value + '%'); });
@@ -5483,6 +5620,7 @@ function bindCoreEvents() {
   $('admCoinGift').addEventListener('click', adminCoinGiftFromPanel);
   $('admNoticeSend').addEventListener('click', adminSendNoticeFromPanel);
   $('admAllClear').addEventListener('click', () => { Sound.adminHit(); adminAllClear(); });
+  $('admClearSpawns').addEventListener('click', () => { adminClearSpawnsFromPanel(); });
 
   /* 자원 탭 */
   document.querySelectorAll('[data-coin-add]').forEach((b) => b.addEventListener('click', () => adminAddCoins(Number(b.dataset.coinAdd))));
@@ -5608,7 +5746,6 @@ function refreshLiveUI(now) {
   document.body.dataset.fever = ABUSE.fever || '';
   document.body.dataset.online = MP.status;
   document.body.dataset.spawn = SPAWN && SPAWN.endsAt > now ? SPAWN.rarity : 'none';
-
   const ab = $('actionBtn'), iconEl = $('actionIcon'), labelEl = $('actionLabel'), subEl = $('actionSub');
   const stateEl = $('dockState'), titleEl = $('dockTitle'), subLine = $('dockSub'), zoneEl = $('dockZone');
   const castG = $('castGauge'), fightW = $('fightWrap');
@@ -5621,12 +5758,12 @@ function refreshLiveUI(now) {
 
   if (GAME.phase === 'idle') {
     const aim = getAimedSpawn();
-    curDepth = aim ? SPAWN.depth : 0;
     if (aim) {
-      const m = rarityMeta(SPAWN.rarity);
-      dState = 'TARGET LOCKED'; dTitle = '🎯 ' + SPAWN.name + ' 조준 중!';
-      dSub = '버튼을 누르면 ' + SPAWN.depth + 'm로 바로 집중 캐스팅!'; dZone = '[' + m.label + '] ' + SPAWN.depth + 'm';
-      btnIcon = '🎯'; btnLabel = '노려 캐스팅'; btnSub = '한 번 누르기'; btnAria = SPAWN.name + ' 노려서 캐스팅';
+      curDepth = aim.depth;
+      const m = rarityMeta(aim.rarity);
+      dState = 'TARGET LOCKED'; dTitle = '🎯 ' + aim.name + ' 조준 중!';
+      dSub = '버튼을 누르면 ' + aim.depth + 'm로 바로 집중 캐스팅!'; dZone = '[' + m.label + '] ' + aim.depth + 'm';
+      btnIcon = '🎯'; btnLabel = '노려 캐스팅'; btnSub = '한 번 누르기'; btnAria = aim.name + ' 노려서 캐스팅';
     }
   } else if (GAME.phase === 'charging') {
     curDepth = currentChargeDepth();
@@ -5691,7 +5828,8 @@ function refreshLiveUI(now) {
   if (ab) { if (ab.disabled !== btnDisabled) ab.disabled = btnDisabled; ab.setAttribute('aria-label', btnAria); }
 
   /* 존 칩 */
-  const zoneIdx = curDepth > 0 ? zoneAtDepth(curDepth) : (GAME.phase === 'idle' && GAME.aimedSpawnId && SPAWN ? zoneAtDepth(SPAWN.depth) : 0);
+  const aimZone = (GAME.phase === 'idle' && GAME.aimedSpawnId) ? getAimedSpawn() : null;
+  const zoneIdx = curDepth > 0 ? zoneAtDepth(curDepth) : (aimZone ? zoneAtDepth(aimZone.depth) : 0);
   setText('curDepthLabel', Math.round(curDepth) + 'm');
   setText('curZoneLabel', ZONES[zoneIdx].name);
 
@@ -5775,31 +5913,31 @@ function parseYouTubeId(input) {
   return m ? m[1] : '';
 }
 
+/* 🎵 BGM — 사용자 화면에는 '지금 나오는 노래' 배지만 (끄기·음소거·볼륨 조절 없음).
+   ON/OFF·기본 볼륨은 관리자 패널(🎵 BGM)에서만 바꿀 수 있고, 플레이어는 최대한 자동으로 재생한다.
+   - 로드 즉시 자동재생 시도 → 브라우저가 막으면 게임 화면 어디든 첫 제스처(pointerdown·touchstart·click·keydown)에서 즉시 재생
+   - 탭 복귀(visibilitychange/focus/pageshow)나 외부 pause 시에도 관리자 BGM이 켜져 있으면 자동 재개
+   - 관리자 패널에서 중지/OFF한 경우에만 멈춘다 */
 const BGM = {
   cfg: normalizeBgm({}),
-  prefs: { muted: false, volume: null },
   audio: null, audioSrc: '', yt: null, ytId: '', ytReady: false,
-  playing: false, blocked: false, userPaused: false, previewing: false,
-  _state: 'off', _ytPromise: null, _ytTimer: null,
+  playing: false, blocked: false, previewing: false,
+  _state: 'off', _ytPromise: null, _ytTimer: null, _resumeTimer: null, _ytStarted: false, _gestureAt: 0,
 
   init() {
     try { const raw = localStorage.getItem(BGM_KEY); if (raw) this.cfg = normalizeBgm(JSON.parse(raw)); } catch (e) {}
-    try {
-      const raw = localStorage.getItem(BGM_PREFS_KEY);
-      if (raw) { const p = JSON.parse(raw); this.prefs.muted = !!p.muted; const v = Number(p.volume); this.prefs.volume = (p.volume != null && isFinite(v)) ? clamp(Math.round(v), 0, 100) : null; }
-    } catch (e) {}
+    try { localStorage.removeItem(BGM_PREFS_KEY); } catch (e) {} /* 예전 사용자 음소거/볼륨 설정은 더 이상 쓰지 않아요 */
     this._applyToEngine(this.cfg, {});
     this.renderUI();
   },
-  savePrefs() { try { localStorage.setItem(BGM_PREFS_KEY, JSON.stringify(this.prefs)); } catch (e) {} },
-  effVolume() { const v = (this.prefs.volume != null) ? this.prefs.volume : this.cfg.volume; return clamp(Math.round(Number(v) || 0), 0, 100); },
+  effVolume() { return clamp(Math.round(Number(this.cfg.volume) || 0), 0, 100); },
   sourceKind(cfg) {
     cfg = cfg || this.cfg;
     if (cfg.url && /^https?:\/\/\S+$/i.test(cfg.url)) return 'audio';
     if (parseYouTubeId(cfg.youtube)) return 'youtube';
     return 'none';
   },
-  /* 관리자/전섭에서 받은 설정을 적용. opts.preview:true 면 저장/전섭 상태는 건드리지 않고 미리듣기만 */
+  /* 전섭/관리자에서 받은 설정을 적용. opts.preview:true 면 저장/전섭 상태는 건드리지 않고 미리듣기만 */
   applyConfig(cfg, opts) {
     opts = opts || {};
     const c = normalizeBgm(cfg);
@@ -5811,9 +5949,9 @@ const BGM = {
   _applyToEngine(c, opts) {
     opts = opts || {};
     const kind = this.sourceKind(c);
-    if (!opts.preview) { this.userPaused = false; this.blocked = false; this._state = c.on ? 'idle' : 'off'; }
+    if (!opts.preview) { this.blocked = false; this._ytStarted = false; this._state = c.on ? 'idle' : 'off'; }
     if (!c.on || kind === 'none') {
-      this.stopEngine(true);
+      this.stopEngine();
       if (!opts.preview) { this.blocked = false; this.playing = false; this._state = c.on ? 'nosource' : 'off'; }
       return;
     }
@@ -5824,42 +5962,59 @@ const BGM = {
         const a = new Audio(); a.preload = 'auto';
         this.audio = a; this.audioSrc = c.url;
         a.addEventListener('playing', () => { if (this.audio === a) { this.playing = true; this.blocked = false; this._state = 'playing'; this.renderUI(); } });
-        a.addEventListener('pause', () => { if (this.audio === a) { this.playing = false; this.renderUI(); } });
-        a.addEventListener('ended', () => { if (this.audio === a) { this.playing = false; this.renderUI(); } });
+        a.addEventListener('pause', () => {
+          if (this.audio !== a) return;
+          this.playing = false; this.renderUI();
+          /* 외부 요인(OS/브라우저)으로 멈춘 경우: 관리자 BGM이 켜져 있으면 스스로 다시 재생 */
+          if (!a.ended && this.cfg.on && !this.previewing && this.sourceKind() === 'audio' && this.audioSrc === this.cfg.url && this._state !== 'error') this.scheduleResume();
+        });
+        a.addEventListener('ended', () => { if (this.audio === a) { this.playing = false; if (this._state === 'playing') this._state = 'idle'; this.renderUI(); } });
         a.addEventListener('error', () => { if (this.audio === a) { this._state = 'error'; this.playing = false; this.blocked = false; this.renderUI(); } });
         a.src = c.url;
       }
       if (this.audio) this.audio.loop = !!c.loop;
       this.applyAudioVolume();
-      if (!this.userPaused) this.playAudio();
+      this.playAudio();
     } else {
       if (this.audio) { try { this.audio.pause(); } catch (e) {} }
-      this.ensureYT(parseYouTubeId(c.youtube), !!c.loop, !this.userPaused);
+      this.ensureYT(parseYouTubeId(c.youtube), !!c.loop, true);
     }
   },
   playAudio() {
     const a = this.audio; if (!a) return;
+    if (!a.paused) { if (!this.playing) { this.playing = true; this.blocked = false; this._state = 'playing'; this.renderUI(); } return; }
     try {
       const p = a.play();
       if (p && p.catch) p.catch((err) => {
         if (this.audio !== a) return;
         const nm = err && err.name;
-        if (nm === 'NotAllowedError' || /not allowed|user gesture|interact/i.test(String((err && err.message) || ''))) { this.blocked = true; this.playing = false; }
-        else { this._state = 'error'; this.playing = false; }
+        if (nm === 'AbortError') return;
+        if (nm === 'NotAllowedError' || /not allowed|user gesture|interact/i.test(String((err && err.message) || ''))) { this.blocked = true; this.playing = false; this._state = 'blocked'; }
+        else { this._state = 'error'; this.playing = false; this.blocked = false; }
         this.renderUI();
       });
     } catch (e) { this.blocked = true; this.renderUI(); }
   },
   applyAudioVolume() {
-    const v = this.effVolume(), muted = !!this.prefs.muted;
-    if (this.audio) { try { this.audio.volume = muted ? 0 : clamp(v / 100, 0, 1); this.audio.muted = muted; } catch (e) {} }
-    if (this.yt && this.ytReady && this.yt.setVolume) { try { this.yt.setVolume(muted ? 0 : v); } catch (e) {} }
+    const v = this.effVolume();
+    if (this.audio) { try { this.audio.volume = clamp(v / 100, 0, 1); this.audio.muted = false; } catch (e) {} }
+    if (this.yt && this.ytReady && this.yt.setVolume) { try { this.yt.setVolume(v); if (this.yt.unMute) this.yt.unMute(); } catch (e) {} }
   },
-  stopEngine(keepPaused) {
-    if (!keepPaused) this.userPaused = true;
+  stopEngine() {
+    clearTimeout(this._resumeTimer); this._resumeTimer = null;
     if (this.audio) { try { this.audio.pause(); } catch (e) {} }
     this.teardownYT();
     this.playing = false; this.blocked = false;
+  },
+  scheduleResume() {
+    if (this._resumeTimer) return;
+    this._resumeTimer = setTimeout(() => {
+      this._resumeTimer = null;
+      if (!this.cfg.on || this.previewing || this.playing) return;
+      const kind = this.sourceKind();
+      if (kind === 'audio') this.playAudio();
+      else if (kind === 'youtube') { if (this.yt) this.ytPlay(); else this.ensureYT(parseYouTubeId(this.cfg.youtube), this.cfg.loop, true); }
+    }, 350);
   },
   teardownYT() {
     clearTimeout(this._ytTimer);
@@ -5887,7 +6042,7 @@ const BGM = {
       if (this.yt && this.ytId === id) {
         try { this.yt.setLoop && this.yt.setLoop(!!loop); } catch (e) {}
         this.applyAudioVolume();
-        if (shouldPlay && !this.userPaused) this.ytPlay();
+        if (shouldPlay) this.ytPlay();
         return;
       }
       this.teardownYT();
@@ -5902,16 +6057,20 @@ const BGM = {
             this.ytReady = true;
             try { ev.target.setLoop && ev.target.setLoop(!!loop); } catch (e) {}
             this.applyAudioVolume();
-            if (shouldPlay && !this.userPaused) this.ytPlay();
+            if (shouldPlay) this.ytPlay();
             this.renderUI();
           },
           onStateChange: (ev) => {
             const st = ev && ev.data;
-            if (st === 1) { this.playing = true; this.blocked = false; this._state = 'playing'; }
-            else if (st === 2) { this.playing = false; }
+            if (st === 1) { this.playing = true; this.blocked = false; this._state = 'playing'; this._ytStarted = true; }
+            else if (st === 2) {
+              this.playing = false;
+              /* 이미 재생된 적이 있고 관리자 BGM이 켜져 있으면 외부 일시정지로 보고 자동 재개 시도 */
+              if (this._ytStarted && this.cfg.on && !this.previewing) this.scheduleResume();
+            }
             else if (st === 0) {
               this.playing = false;
-              if (this.cfg.loop && this.yt && this.yt.seekTo && !this.userPaused) { try { this.yt.seekTo(0); this.yt.playVideo(); } catch (e) {} }
+              if (this.cfg.loop && this.yt && this.yt.seekTo && !this.previewing) { try { this.yt.seekTo(0); this.yt.playVideo(); } catch (e) {} }
             }
             this.renderUI();
           },
@@ -5926,50 +6085,35 @@ const BGM = {
     try { this.yt.playVideo(); } catch (e) {}
     clearTimeout(this._ytTimer);
     this._ytTimer = setTimeout(() => {
-      if (this.yt && !this.playing && this.sourceKind() === 'youtube' && !this.userPaused && !this.previewing) { this.blocked = true; this.renderUI(); }
+      if (this.yt && !this.playing && this.sourceKind() === 'youtube' && !this.previewing) { this.blocked = true; this._state = 'blocked'; this.renderUI(); }
     }, 1600);
   },
-  togglePlay() {
-    /* 방금 첫 터치(pointerdown) 제스처가 자동재생 차단을 풀어서 재생을 시작했으면, 이어지는 click으로 일시정지되지 않게 */
-    if (Date.now() - (this._gestureAt || 0) < 450) return;
-    const kind = this.sourceKind();
-    if (!this.cfg.on || kind === 'none') { showToast('🎵 지금은 재생할 BGM이 없어요.', 'info'); return; }
-    if (this.playing) {
-      this.userPaused = true;
-      if (kind === 'audio' && this.audio) { try { this.audio.pause(); } catch (e) {} }
-      else if (this.yt && this.yt.pauseVideo) { try { this.yt.pauseVideo(); } catch (e) {} }
-      this.playing = false; this.renderUI(); return;
-    }
-    this.userPaused = false; this.blocked = false;
-    if (kind === 'audio') {
-      if (!this.audio || this.audioSrc !== this.cfg.url) this._applyToEngine(this.cfg, {});
-      else { this.applyAudioVolume(); this.playAudio(); }
-    } else {
-      if (this.yt) this.ytPlay();
-      else this.ensureYT(parseYouTubeId(this.cfg.youtube), this.cfg.loop, true);
-    }
-    this.renderUI();
-  },
-  toggleMute() { this.prefs.muted = !this.prefs.muted; this.savePrefs(); this.applyAudioVolume(); this.renderUI(); },
-  setVolume(v) { this.prefs.volume = clamp(Math.round(Number(v) || 0), 0, 100); this.savePrefs(); this.applyAudioVolume(); this.renderUI(); },
-  /* 첫 터치/키 입력에서 자동재생 차단을 풀어요 */
+  /* 게임 화면 어디든 첫 제스처(pointerdown·touchstart·click·keydown) — 막혀 있으면 즉시 재생 시작 */
   onUserGesture() {
-    if (this.playing || this.userPaused || !this.cfg.on || this.previewing) return;
+    if (this.previewing) return;
     const kind = this.sourceKind();
-    if (kind === 'none' || !this.blocked) return;
-    this.blocked = false;
-    this._gestureAt = Date.now();
-    if (kind === 'audio') this.playAudio();
-    else if (this.yt) this.ytPlay();
-    else this.ensureYT(parseYouTubeId(this.cfg.youtube), this.cfg.loop, true);
+    if (!this.cfg.on || kind === 'none' || this.playing) return;
+    if (this._state === 'error') return;
+    this.blocked = false; this._gestureAt = Date.now();
+    if (kind === 'audio') { if (!this.audio || this.audioSrc !== this.cfg.url) this._applyToEngine(this.cfg, {}); else { this.applyAudioVolume(); this.playAudio(); } }
+    else { this.applyAudioVolume(); if (this.yt) this.ytPlay(); else this.ensureYT(parseYouTubeId(this.cfg.youtube), this.cfg.loop, true); }
     this.renderUI();
   },
-  /* 관리자 미리듣기 */
+  /* 탭 복귀/포커스 시에도 관리자 BGM이 켜져 있으면 재생 재시도 */
+  onVisibleOrFocus() {
+    if (this.previewing || !this.cfg.on || this.playing) return;
+    if (this._state === 'error') return;
+    const kind = this.sourceKind(); if (kind === 'none') return;
+    if (kind === 'audio') { if (this.audio && this.audioSrc === this.cfg.url) { this.applyAudioVolume(); this.playAudio(); } else this._applyToEngine(this.cfg, {}); }
+    else if (this.yt) { this.applyAudioVolume(); this.ytPlay(); }
+    else this.ensureYT(parseYouTubeId(this.cfg.youtube), this.cfg.loop, true);
+  },
+  /* 관리자 미리듣기 (관리자 패널 전용) */
   previewToggle(cfg) {
     if (this.previewing) { this.stopPreview(); return false; }
     const c = normalizeBgm(Object.assign({}, cfg, { on: true }));
     if (this.sourceKind(c) === 'none') { showToast('🎧 미리듣기할 오디오 URL 또는 YouTube 링크를 입력해 주세요.', 'warn'); return false; }
-    this.previewing = true; this.userPaused = false; this.blocked = false;
+    this.previewing = true; this.blocked = false;
     this._applyToEngine(c, { preview: true });
     this.renderUI();
     return true;
@@ -5977,32 +6121,25 @@ const BGM = {
   stopPreview() {
     if (!this.previewing) return;
     this.previewing = false;
-    this.stopEngine(true);
-    this.userPaused = false;
+    this.stopEngine();
     this._applyToEngine(this.cfg, {});
     this.renderUI();
   },
   renderUI() {
     const box = document.getElementById('bgmPlayer'); if (!box) return;
     const kind = this.sourceKind();
-    const show = !!this.cfg.on && kind !== 'none';
+    const show = !!this.cfg.on && kind !== 'none' && !this.previewing;
     box.hidden = !show;
     if (!show) return;
-    box.classList.toggle('is-blocked', !this.playing && !this.userPaused);
+    box.classList.toggle('is-blocked', !this.playing);
     box.classList.toggle('is-playing', !!this.playing);
-    const tEl = document.getElementById('bgmTitle'), sEl = document.getElementById('bgmSub'), bEl = document.getElementById('bgmToggle'), mEl = document.getElementById('bgmMute'), vEl = document.getElementById('bgmVol');
+    const tEl = document.getElementById('bgmTitle'), sEl = document.getElementById('bgmSub');
     const label = this.cfg.title || (kind === 'youtube' ? 'YouTube BGM' : '배경 음악');
     const full = '🎵 ' + label + (this.cfg.artist ? ' — ' + this.cfg.artist : '');
     if (tEl && tEl.textContent !== full) tEl.textContent = full;
-    let sub = '탭해서 듣기';
-    if (this.playing) sub = '재생 중' + (this.prefs.muted ? ' · 음소거' : '');
-    else if (this._state === 'error') sub = '⚠️ 재생 실패 — 주소를 확인해 주세요';
-    else if (this.blocked) sub = '🔊 탭해서 듣기';
-    else if (this.userPaused) sub = '⏸ 일시정지 — 눌러서 재생';
+    let sub = '재생 중';
+    if (!this.playing) sub = this._state === 'error' ? '⚠️ 재생 실패 — 주소를 확인해 주세요' : '자동 재생 준비 중…';
     if (sEl && sEl.textContent !== sub) sEl.textContent = sub;
-    if (bEl) { const t = this.playing ? '⏸' : '▶'; if (bEl.textContent !== t) bEl.textContent = t; bEl.setAttribute('aria-label', this.playing ? 'BGM 일시정지' : 'BGM 재생'); }
-    if (mEl) { const t = this.prefs.muted ? '🔇' : '🔊'; if (mEl.textContent !== t) mEl.textContent = t; mEl.setAttribute('aria-label', this.prefs.muted ? 'BGM 음소거 해제' : 'BGM 음소거'); }
-    if (vEl && document.activeElement !== vEl) vEl.value = String(this.effVolume());
   }
 };
 
@@ -6116,6 +6253,7 @@ const GLOBAL = {
         applyAbuseFromRemote(def, true);
         roomSyncAbuse(def);
         if (typeof dismissEmergencyNotice === 'function') dismissEmergencyNotice();
+        applySpawnClearAll();
         if (!opts.silent) { showToast('🛑 전섭 모든 어드밴즈가 해제됐어요.', 'warn'); }
         if (typeof updateAllUI === 'function') updateAllUI();
       } else if (kind === 'notice') {
@@ -6138,11 +6276,13 @@ const GLOBAL = {
         this.gifts.add(eid); this.saveGifts();
         if (typeof handleCoinGift === 'function') handleCoinGift(clamp(Math.round(Number(p.amount) || 0), 1, 10000000), p.from || '전섭 어드민');
       } else if (kind === 'spawn') {
+        /* 소환 물고기 전체 삭제 — kind 'spawn' + payload {clear:true} (DB kind CHECK 허용값 그대로 사용) */
+        if (p.clear) { applySpawnClearAll(); return; }
         if (!p.spawn || !p.spawn.id || ROOM.boss) return;
         if (p.spawn.endsAt && p.spawn.endsAt <= Date.now()) return;
-        if (MP.status === 'client') { if (!SPAWN || SPAWN.id !== p.spawn.id) applySpawnLocal(p.spawn, { sync: true }); return; }
-        if (SPAWN && SPAWN.id === p.spawn.id) return;
-        if (MP.status === 'host') hostSetSpawn(p.spawn);
+        if (spawnById(p.spawn.id)) return; /* 이미 바다에 있는 출현어 */
+        if (MP.status === 'client') { applySpawnLocal(p.spawn, { sync: true }); return; }
+        if (MP.status === 'host') { if (opts.backfill) applySpawnLocal(p.spawn, { sync: true }); else hostSetSpawn(p.spawn); }
         else applySpawnLocal(p.spawn, { sync: !!opts.backfill });
       } else if (kind === 'bossRequest') {
         if (MP.status === 'client' || ROOM.boss) return;
@@ -6258,7 +6398,7 @@ function renderAdminBgmMsg() {
   const c = BGM.cfg, kind = BGM.sourceKind(c);
   if (BGM.previewing) { msg.textContent = '🎧 미리듣기 중 — 멈추려면 「미리듣기」를 한 번 더 누르세요.'; return; }
   if (!c.on || kind === 'none') { msg.textContent = '지금 전섭 BGM: ⏹ 꺼짐'; return; }
-  msg.textContent = '지금 전섭 BGM: 🎵 ' + (c.title || (kind === 'youtube' ? 'YouTube BGM' : '제목 없음')) + (c.artist ? ' — ' + c.artist : '') + ' · 볼륨 ' + c.volume + '%' + (c.loop !== false ? ' · 반복' : '') + (BGM.playing ? ' · 내 화면 재생 중' : (BGM.blocked ? ' · 내 화면은 탭하면 재생' : ''));
+  msg.textContent = '지금 전섭 BGM: 🎵 ' + (c.title || (kind === 'youtube' ? 'YouTube BGM' : '제목 없음')) + (c.artist ? ' — ' + c.artist : '') + ' · 볼륨 ' + c.volume + '%' + (c.loop !== false ? ' · 반복' : '') + (BGM.playing ? ' · 내 화면 재생 중' : (BGM.blocked ? ' · 내 화면은 첫 터치에 자동 재생' : ''));
 }
 function adminBgmApply() {
   const draft = adminBgmDraft();
