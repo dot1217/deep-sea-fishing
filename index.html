@@ -672,6 +672,30 @@ body[data-phase="bossIdle"] .dock-state,body[data-phase="bossFight"] .dock-state
   .rbadge.r-divine,.catch-card.rarity-divine,.spawn-banner.r-divine{animation:none !important}
 }
 
+/* ── 🎵 미니 BGM 플레이어 ── */
+.bgm-player{position:absolute;left:12px;bottom:calc(118px + var(--safe-bottom));z-index:36;display:flex;align-items:center;gap:7px;max-width:min(310px,calc(100vw - 24px));padding:6px 10px 6px 6px;border-radius:99px;background:linear-gradient(180deg,rgba(8,36,58,.92),rgba(3,18,32,.95));border:1px solid rgba(125,225,255,.3);box-shadow:0 10px 26px rgba(0,0,0,.45);backdrop-filter:blur(14px);cursor:pointer;user-select:none}
+.bgm-player[hidden]{display:none}
+.bgm-player.is-blocked{border-color:rgba(255,215,110,.6);animation:bgmPulse 1.6s ease-in-out infinite}
+.bgm-player.is-playing{border-color:rgba(105,255,190,.5)}
+@keyframes bgmPulse{0%,100%{box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 0 rgba(255,210,100,.25)}50%{box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 6px rgba(255,210,100,0)}}
+.bgm-btn{flex:none;width:32px;height:32px;border-radius:50%;border:0;display:grid;place-items:center;font-size:14px;cursor:pointer;background:linear-gradient(160deg,#a5f5ff,#2fcaef 60%,#0b8bc5);color:#032033;box-shadow:0 3px 0 #075b84;touch-action:manipulation}
+.bgm-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #075b84}
+.bgm-btn.sm{width:28px;height:28px;background:rgba(255,255,255,.08);color:#dff5ff;box-shadow:none;border:1px solid rgba(125,225,255,.25);font-size:13px}
+.bgm-meta{min-width:0;display:flex;flex-direction:column;line-height:1.15;gap:1px}
+.bgm-meta b{font-family:var(--font-display);font-weight:400;font-size:12px;color:#eafaff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.bgm-meta small{font-size:10px;color:#9fd3e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.bgm-player.is-blocked .bgm-meta small{color:#ffd166}
+.bgm-vol{flex:none;width:52px;height:18px;accent-color:#5de4ff;cursor:pointer}
+.bgm-yt-host{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;left:-9999px}
+.admin-bgm-note{font-size:12px;color:#a9cad9;line-height:1.45;margin:2px 0 8px}
+.admin-inline input[type="range"]{flex:1;min-width:110px;accent-color:#5de4ff}
+@media (max-width:760px){
+  .bgm-player{left:8px;bottom:calc(118px + var(--safe-bottom));max-width:calc(100vw - 16px);padding:5px 8px 5px 5px;gap:6px}
+  .bgm-meta b{font-size:11px;max-width:128px}
+  .bgm-meta small{font-size:9.5px;max-width:128px}
+  .bgm-vol{width:44px}
+}
+@media (prefers-reduced-motion:reduce){.bgm-player.is-blocked{animation:none}}
 </style>
 </head>
 <body data-phase="idle" data-fever="" data-spawn="none" data-online="offline">
@@ -691,7 +715,7 @@ body[data-phase="bossIdle"] .dock-state,body[data-phase="bossFight"] .dock-state
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 40 40" width="34" height="34"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#62ecff"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs><path d="M20 4 C20 4 12 13 12 21 a8 8 0 0 0 16 0 C28 13 20 4 20 4Z" fill="url(#bm)"/><circle cx="20" cy="21" r="3.2" fill="#06243a"/><path d="M8 32 Q14 27 20 32 T32 32" fill="none" stroke="#7cecff" stroke-width="2.4" stroke-linecap="round"/></svg>
       </span>
-      <span class="brand-text"><b>전설의 심해 낚시</b><small id="versionLabel">v1.3.0 · 심해의 전설</small></span>
+      <span class="brand-text"><b>전설의 심해 낚시</b><small id="versionLabel">v2.0.0 · 전섭 라이브</small></span>
     </button>
     <div class="top-actions">
       <div class="coin-pill" id="coinPill" title="소지 코인"><span aria-hidden="true">🪙</span><b id="coinValue">180</b></div>
@@ -751,6 +775,15 @@ body[data-phase="bossIdle"] .dock-state,body[data-phase="bossFight"] .dock-state
   </div>
 
   <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- ============ 🎵 미니 BGM 플레이어 ============ -->
+  <div id="bgmPlayer" class="bgm-player" hidden role="region" aria-label="배경 음악">
+    <button class="bgm-btn" id="bgmToggle" type="button" aria-label="BGM 재생">▶</button>
+    <div class="bgm-meta"><b id="bgmTitle">🎵 배경 음악</b><small id="bgmSub">탭해서 듣기</small></div>
+    <button class="bgm-btn sm" id="bgmMute" type="button" aria-label="BGM 음소거">🔊</button>
+    <input id="bgmVol" class="bgm-vol" type="range" min="0" max="100" value="55" aria-label="BGM 볼륨">
+    <div id="bgmYtHost" class="bgm-yt-host" aria-hidden="true"></div>
+  </div>
 
   <section class="action-dock" aria-label="낚시 조작">
     <div class="dock-card" id="dockCard">
@@ -920,7 +953,7 @@ body[data-phase="bossIdle"] .dock-state,body[data-phase="bossFight"] .dock-state
   <div class="overlay" id="updatesModal" role="dialog" aria-modal="true" aria-labelledby="updatesTitle">
     <div class="sheet sheet-sm">
       <div class="sheet-head">
-        <div><h2 id="updatesTitle">📜 업데이트 노트</h2><p class="sheet-sub" id="updatesVersion">v1.3.0</p></div>
+        <div><h2 id="updatesTitle">📜 업데이트 노트</h2><p class="sheet-sub" id="updatesVersion">v2.0.0</p></div>
         <button class="close-btn" type="button" data-close="updatesModal" aria-label="닫기">✕</button>
       </div>
       <div id="updatesList" class="updates-list"></div>
@@ -986,10 +1019,12 @@ body[data-phase="bossIdle"] .dock-state,body[data-phase="bossFight"] .dock-state
         <button class="admin-tab on" type="button" data-atab="abuse">⚡ 어드밴즈</button>
         <button class="admin-tab" type="button" data-atab="resource">💰 자원·등급</button>
         <button class="admin-tab" type="button" data-atab="notice">📢 공지·업데이트</button>
+        <button class="admin-tab" type="button" data-atab="bgm">🎵 BGM</button>
         <button class="admin-tab" type="button" data-atab="json">💾 설정 JSON</button>
       </div>
 
       <section class="admin-pane on" id="atab-abuse">
+        <div class="admin-inline wrap"><button class="admin-toggle on" id="admGlobalToggle" type="button"><i class="switch"></i> 🌐 전섭 전체에 함께 적용</button><span class="fine-note" id="admGlobalNote">연결 확인 중…</span></div>
         <div class="admin-status" id="adminActiveBadges"></div>
         <div class="admin-section-title">⚡ 어드민 어드밴즈 <small>누르면 같은 방 친구 화면에도 즉시 발동!</small></div>
         <div class="admin-grid">
@@ -1076,6 +1111,28 @@ body[data-phase="bossIdle"] .dock-state,body[data-phase="bossFight"] .dock-state
         <div class="admin-inline wrap"><input id="admNewPin" type="password" inputmode="numeric" maxlength="8" placeholder="새 PIN (4~8자리 숫자)" autocomplete="new-password"><button class="btn primary" id="admPinApply" type="button">PIN 변경</button><span class="fine-note" id="admPinMsg"></span></div>
       </section>
 
+      <section class="admin-pane" id="atab-bgm">
+        <div class="admin-section-title">🎵 전섭 BGM (노래) <small>적용하면 접속한 모든 사람 화면에 같은 노래가 흘러요</small></div>
+        <p class="admin-bgm-note">직접 오디오 URL(MP3·OGG·WAV 등 <b>https://…</b>)을 넣거나 YouTube 링크/영상 ID를 넣으세요. 파일 용량 제한 없이 URL로 바로 재생해요.</p>
+        <div class="admin-inline wrap">
+          <button class="admin-toggle" id="admBgmOn" type="button"><i class="switch"></i> BGM 켜기</button>
+          <button class="admin-toggle on" id="admgLoop" type="button"><i class="switch"></i> 한 곡 반복</button>
+        </div>
+        <div class="admin-inline wrap"><input id="admBgmTitle" type="text" maxlength="60" placeholder="곡 제목 (예: 여름 바다의 왈츠)"><input id="admBgmArtist" type="text" maxlength="40" placeholder="아티스트 (선택)"></div>
+        <div class="admin-inline wrap"><input id="admBgmUrl" type="url" maxlength="500" placeholder="직접 오디오 URL — https://…mp3 / .ogg / .wav" autocomplete="off"></div>
+        <div class="admin-inline wrap"><input id="admBgmYoutube" type="text" maxlength="300" placeholder="YouTube 링크 또는 영상 ID (선택)" autocomplete="off"></div>
+        <div class="admin-inline wrap"><span class="fine-note">기본 볼륨 <b id="admBgmVolumeVal">55%</b></span><input id="admBgmVolume" type="range" min="0" max="100" value="55" aria-label="기본 볼륨"></div>
+        <div class="admin-inline wrap">
+          <button class="btn" id="admBgmPreview" type="button">🎧 미리듣기</button>
+          <button class="btn primary" id="admBgmApply" type="button">🎵 즉시 전체 적용</button>
+          <button class="btn danger" id="admBgmStop" type="button">⏹ 전체 중지</button>
+        </div>
+        <p class="fine-note" id="admBgmMsg">지금 전섭 BGM: ⏹ 꺼짐</p>
+        <div class="admin-section-title">🌐 전섭 연결 상태 <small>Supabase Realtime</small></div>
+        <p class="fine-note" id="admGlobalMsg">연결 확인 중…</p>
+        <p class="admin-bgm-note">⚠️ 기본 관리자 PIN(1217)은 추측하기 쉬워요. 전섭 어드밴즈·BGM은 Supabase RPC PIN 검증(5회 실패 시 60초 잠금)을 거쳐요. 「📢 공지·업데이트」 탭의 <b>관리자 PIN 변경</b>으로 바꾸면 전섭 PIN도 함께 바뀝니다.</p>
+      </section>
+
       <section class="admin-pane" id="atab-json">
         <div class="admin-section-title">💾 설정 JSON 내보내기 / 불러오기 <small>세이브 + 어드민 설정 전체</small></div>
         <p class="fine-note">아래 JSON을 복사해 보관하거나, 다른 기기에서 붙여넣고 <b>불러오기</b>를 눌러 복원하세요.</p>
@@ -1097,6 +1154,7 @@ body[data-phase="bossIdle"] .dock-state,body[data-phase="bossFight"] .dock-state
     </div>
   </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" crossorigin="anonymous"></script>
 <script>
 /* ============================================================
@@ -1104,7 +1162,7 @@ body[data-phase="bossIdle"] .dock-state,body[data-phase="bossFight"] .dock-state
    ============================================================ */
 'use strict';
 
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '2.0.0';
 const SAVE_KEY = 'dsf_save_v1';
 const ADMIN_KEY = 'dsf_admin_v1';
 const START_COINS = 180;
@@ -1330,8 +1388,9 @@ function defaultSave() {
 function defaultAdmin() {
   return {
     pin: '1217',
-    version: 'v1.3.0 · 심해의 전설',
+    version: 'v2.0.0 · 전섭 라이브',
     logs: [
+      { id: 'log-v2', date: '2026.12.27', title: 'v2.0 전섭 라이브 · BGM · 물고기 유영 대수술!', text: '출현어가 진짜 바다 속을 헤엄쳐 다니고, 찌 쪽으로 순간이동 없이 헤엄쳐 와요! 🎵 전섭 BGM 플레이어와 🌐 모든 접속자에게 동시에 터지는 전섭 어드밴즈·공지·코인 선물·출현어·보스 소환이 열렸어요.' },
       { id: 'log-initial', date: '2026.12.26', title: '전설의 심해 낚시 오픈!', text: '수심 1,200m 심연 해구와 34종 어종 도감이 열렸어요. 친구와 같은 바다에서 협동 보스 레이드도 즐겨 보세요!' }
     ],
     noticeEnabled: false, noticeText: '',
@@ -1368,7 +1427,8 @@ function loadAdmin() {
     if (!data || typeof data !== 'object') return base;
     const a = Object.assign(base, data);
     a.pin = /^\d{4,8}$/.test(String(data.pin || '')) ? String(data.pin) : '1217';
-    a.logs = Array.isArray(data.logs) ? data.logs.filter((x) => x && typeof x === 'object').slice(0, 30) : base.logs;
+    a.logs = Array.isArray(data.logs) ? data.logs.filter((x) => x && typeof x === 'object').slice(0, 30) : base.logs.slice();
+    if (!a.logs.some((l) => l && l.id === 'log-v2')) { const v2 = base.logs.find((l) => l.id === 'log-v2'); if (v2) { a.logs.unshift(v2); a.logs = a.logs.slice(0, 30); } }
     a.rarityWeights = Object.assign({}, DEFAULT_RARITY_WEIGHTS);
     a.rarityPriceMuls = Object.assign({}, DEFAULT_RARITY_PRICE);
     for (const r of RARITY_ORDER) {
@@ -1380,7 +1440,7 @@ function loadAdmin() {
     a.fever = ['', 'neon', 'storm', 'gold'].includes(a.fever) ? a.fever : '';
     a.luckMax = !!a.luckMax; a.godLine = !!a.godLine; a.infiniteCoins = !!a.infiniteCoins;
     a.noticeEnabled = !!a.noticeEnabled; a.noticeText = String(a.noticeText || '');
-    a.version = String(a.version || base.version); a.noticeEnabled = !!a.noticeEnabled;
+    a.version = String(a.version || base.version); if (/^v1\./.test(a.version)) a.version = base.version; a.noticeEnabled = !!a.noticeEnabled;
     return a;
   } catch (e) { return base; }
 }
@@ -1727,6 +1787,70 @@ function getLaneX(idx, count) {
   return W * ([0.13, 0.38, 0.62, 0.87][idx] || 0.5);
 }
 
+/* ---------- 출현어 유영(수영) 경로 — 스폰 id 시드라 모든 기기가 같은 위치를 봐요 ---------- */
+function hashStr32(s) {
+  let h = 2166136261 >>> 0; s = String(s || '');
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function spawnPath(SP) {
+  if (!SP) return null;
+  if (SP._path && SP._path.id === SP.id) return SP._path;
+  const seed = hashStr32(SP.id || 'spawn');
+  const R = (n) => { const x = Math.sin((seed % 9973) * 0.0137 + n * 127.1) * 43758.5453; return x - Math.floor(x); };
+  const path = {
+    id: SP.id,
+    homeFx: 0.24 + R(1) * 0.52,          /* 화면 가로 24%~76% 사이 어딘가 */
+    ampFx: 0.085 + R(2) * 0.06,          /* 좌우로 유영하는 폭 */
+    wx: 0.52 + R(3) * 0.36, wx2: 1.15 + R(4) * 0.6, px: R(5) * 6.283, px2: R(6) * 6.283,
+    wy: 0.65 + R(7) * 0.5, wy2: 1.4 + R(8) * 0.7, py: R(9) * 6.283, py2: R(10) * 6.283,
+    ampY: 12 + R(11) * 10, flip: true
+  };
+  SP._path = path;
+  return path;
+}
+/* 현재 시각의 출현어 실제 픽셀 좌표(렌더링·조준·캐스팅이 모두 이 좌표 하나를 씀) */
+function spawnSwimPos(sp, now) {
+  if (!sp) return null;
+  const p = spawnPath(sp);
+  const W = VIEW.W || 390, H = VIEW.H || 720, t = (now || Date.now()) / 1000;
+  const marginX = Math.max(46, W * 0.105);
+  const cx = clamp(p.homeFx * W, marginX, W - marginX);
+  const rawX = cx + Math.sin(t * p.wx + p.px) * p.ampFx * W + Math.sin(t * p.wx2 + p.px2) * p.ampFx * W * 0.42;
+  const x = clamp(rawX, marginX, W - marginX);
+  const vx = Math.cos(t * p.wx + p.px) * p.wx * p.ampFx * W + Math.cos(t * p.wx2 + p.px2) * p.wx2 * p.ampFx * W * 0.42;
+  if (Math.abs(vx) > 3) p.flip = vx < 0;
+  const vy = Math.cos(t * p.wy + p.py) * p.wy * p.ampY + Math.cos(t * p.wy2 + p.py2) * p.wy2 * p.ampY * 0.38;
+  const baseY = depthToY(sp.depth);
+  const minY = (VIEW.SURF || 150) + 58, maxY = Math.max(minY + 40, (H - (VIEW.BOTTOM || 140)) - 40);
+  const y = clamp(baseY + Math.sin(t * p.wy + p.py) * p.ampY + Math.sin(t * p.wy2 + p.py2) * p.ampY * 0.38, minY, maxY);
+  return { x, y, vx, vy, flip: p.flip, wig: Math.sin(t * 3.4 + p.px) * 0.08 };
+}
+function myLaneFx() {
+  const players = (typeof getSeaPlayers === 'function') ? getSeaPlayers() : [];
+  return getLaneX(0, Math.max(1, players.length)) / Math.max(1, VIEW.W || 390);
+}
+function myLureX() {
+  if (GAME.lureFx != null && VIEW.W) return GAME.lureFx * VIEW.W;
+  return getLaneX(0, 1);
+}
+/* 찌로 헤엄쳐 다가가는 물고기의 현재 좌표(출현어 캐스팅의 시작 위치에서 이어짐) */
+function approachPoint(now) {
+  const side = GAME.fishSide || -1;
+  const from = GAME.approachFrom || { x: GAME.lureX || myLureX(), y: depthToY(GAME.lureDepth) };
+  const e0 = clamp((now - (GAME.approachStart || 0)) / Math.max(1, GAME.approachDur || 400), 0, 1);
+  const e = e0 * e0 * (3 - 2 * e0);
+  const tx = (GAME.lureX || myLureX()) + side * 26, ty = depthToY(GAME.lureDepth) + 3;
+  const cx = from.x + (tx - from.x) * 0.55, cy = from.y + (ty - from.y) * 0.25 + (ty < from.y ? -26 : 26);
+  const u = 1 - e;
+  const x = u * u * from.x + 2 * u * e * cx + e * e * tx;
+  const y = u * u * from.y + 2 * u * e * cy + e * e * ty;
+  const dx = 2 * u * (cx - from.x) + 2 * e * (tx - cx);
+  const dy = 2 * u * (cy - from.y) + 2 * e * (ty - cy);
+  const flip = Math.abs(dx) > 2 ? dx < 0 : side > 0;
+  return { x, y, flip, rot: clamp(dy * 0.0011, -0.16, 0.16) * (flip ? -1 : 1), wig: Math.sin((now || 0) / 1000 * 4.4) * 0.085, e: e0 };
+}
+
 function resizeSea() {
   if (!seaCanvas) return;
   const r = seaCanvas.getBoundingClientRect();
@@ -1824,6 +1948,7 @@ function drawCreature(ctx, shape, size, sp, opts) {
   ctx.translate(x, y);
   if (opts.rot) ctx.rotate(opts.rot);
   ctx.scale(opts.flip ? -S : S, S);
+  if (opts.wig) ctx.transform(1, 0, opts.wig, 1, 0, 0); /* 꼬리 흔들림(물고기 유영) */
   if (opts.alpha != null) ctx.globalAlpha *= opts.alpha;
   const glow = opts.glow ? (opts.glowColor || (rainbow ? '#ffb3ff' : c1)) : null;
   const glowPx = opts.glowPx != null ? opts.glowPx : 12;
@@ -2295,9 +2420,17 @@ function drawSpawn(c, now) {
   const sp = FISH_MAP[SPAWN.fishId] || FISH_MAP.goldenmack;
   const meta = rarityMeta(SPAWN.rarity || sp.rarity);
   const W = VIEW.W, H = VIEW.H, SURF = VIEW.SURF;
-  const sx = W * (W > 720 ? 0.76 : 0.77);
-  const sy = depthToY(SPAWN.depth);
+  /* 렌더링·조준·캐스팅이 전부 같은 좌표계(유영 위치)를 사용해요 */
+  const pos = spawnSwimPos(SPAWN, now);
   const dim = !!SPAWN.claimedBy && SPAWN.claimedBy !== (typeof MP !== 'undefined' ? MP.id : 'me');
+  const mineCasting = !!(typeof GAME !== 'undefined' && GAME.castSpawnId === SPAWN.id && ['sinking', 'waiting', 'bite', 'fight'].includes(GAME.phase));
+  let sx = pos.x, sy = pos.y, flip = pos.flip, wig = pos.wig, tilt = clamp(pos.vy * 0.0013, -0.13, 0.13);
+  if (mineCasting) {
+    /* 내가 캐스팅해 다가오는 중이면 빛기둥도 실제 물고기 위치를 따라가요 */
+    if (GAME.phase === 'sinking') { const p2 = spawnSwimPos(SPAWN, now); sx = p2.x; sy = p2.y; flip = p2.flip; wig = p2.wig; tilt = clamp(p2.vy * 0.0013, -0.13, 0.13); }
+    else if (GAME.phase === 'waiting' || GAME.phase === 'bite') { const a = approachPoint(now); sx = a.x; sy = a.y; flip = a.flip; wig = a.wig; tilt = a.rot; }
+    else if (GAME.phase === 'fight') { sx = (GAME.lureFx != null ? GAME.lureFx * W : W * 0.5) + (GAME.fishSide || -1) * 26; sy = depthToY(GAME.lureDepth || SPAWN.depth); flip = (GAME.fishSide || -1) > 0; wig = Math.sin(now / 1000 * 6) * 0.09; tilt = Math.sin(now / 1000 * 3) * 0.04; }
+  }
   const t = now / 1000;
   const cols = rarityColors(SPAWN.rarity || sp.rarity);
   /* 빔 */
@@ -2328,21 +2461,24 @@ function drawSpawn(c, now) {
     c.globalAlpha = 1;
   }
   c.restore();
-  /* 물고기 본체 */
-  const baseSize = W < 640 ? 1 : 1.22;
-  if (SPAWN.school) {
-    const offs = [[0, 0, 62], [-44, -28, 38], [38, -34, 42], [-52, 26, 36], [44, 30, 40], [-16, -58, 34], [12, 56, 34]];
-    offs.forEach((o, i) => {
-      const wob = Math.sin(t * 2.2 + i * 1.3) * 6;
-      drawCreature(c, 'fish', o[2] * baseSize, FISH_MAP.goldenmack, { x: sx + o[0] * baseSize + wob, y: sy + o[1] * baseSize + Math.sin(t * 1.7 + i) * 5, flip: true, rot: Math.sin(t * 1.5 + i) * 0.08, glow: true, glowPx: 14, alpha: dim ? 0.5 : 1 });
-    });
-  } else {
-    const sz = (SPAWN.rarity === 'divine' || SPAWN.rarity === 'boss' ? 116 : SPAWN.rarity === 'mythic' ? 98 : SPAWN.rarity === 'legendary' ? 86 : SPAWN.rarity === 'epic' ? 72 : 58) * baseSize;
-    drawCreature(c, sp.shape, sz, sp, { x: sx + Math.sin(t * 0.9) * 12, y: sy + Math.sin(t * 1.25) * 9, flip: true, rot: Math.sin(t * 0.8) * 0.055, glow: true, glowPx: 22, alpha: dim ? 0.45 : 1 });
+  /* 물고기 본체 (내가 캐스팅 중이면 찌 옆에서 헤엄쳐 오는 물고기로 그려요) */
+  if (!mineCasting) {
+    const baseSize = W < 640 ? 1 : 1.22;
+    if (SPAWN.school) {
+      const offs = [[0, 0, 62], [-44, -28, 38], [38, -34, 42], [-52, 26, 36], [44, 30, 40], [-16, -58, 34], [12, 56, 34]];
+      offs.forEach((o, i) => {
+        const wob = Math.sin(t * 2.2 + i * 1.3) * 6;
+        drawCreature(c, 'fish', o[2] * baseSize, FISH_MAP.goldenmack, { x: sx + o[0] * baseSize + wob, y: sy + o[1] * baseSize + Math.sin(t * 1.7 + i) * 5, flip: (i % 2 ? !flip : flip), rot: Math.sin(t * 1.5 + i) * 0.08, wig: Math.sin(t * 4.2 + i) * 0.09, glow: true, glowPx: 14, alpha: dim ? 0.5 : 1 });
+      });
+    } else {
+      const sz = (SPAWN.rarity === 'divine' || SPAWN.rarity === 'boss' ? 116 : SPAWN.rarity === 'mythic' ? 98 : SPAWN.rarity === 'legendary' ? 86 : SPAWN.rarity === 'epic' ? 72 : 58) * baseSize;
+      drawCreature(c, sp.shape, sz, sp, { x: sx + Math.sin(t * 1.7) * 3, y: sy + Math.sin(t * 2.1) * 2.5, flip, rot: tilt + Math.sin(t * 1.4) * 0.025, wig, glow: true, glowPx: 22, alpha: dim ? 0.45 : 1 });
+    }
   }
   /* 라벨 태그 */
   c.save();
   const label = (SPAWN.claimedBy && SPAWN.claimedBy !== (MP && MP.id) ? '⏳ ' + (SPAWN.claimedByName || '친구') + ' 도전 중' : '[' + meta.label + '] ' + SPAWN.name + ' · ' + Math.ceil(rem / 1000) + 's');
+  const baseSize = W < 640 ? 1 : 1.22;
   c.font = (W < 640 ? '11px' : '13px') + ' Jua, sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'center';
   const tw = c.measureText(label).width + 20;
   const lx = clamp(sx, tw / 2 + 8, W - tw / 2 - 24);
@@ -2466,10 +2602,15 @@ function drawLineAndLure(c, p, boatPos, idx, total, now) {
   const mode = p.mode;
   if (!['sinking', 'waiting', 'bite', 'fight', 'boss'].includes(mode)) return;
   const isBoss = mode === 'boss';
+  const isMine = p.isMe;
   const depth = isBoss ? BOSS_DEPTH : p.depth;
   let lx, ly;
   if (isBoss) { const bp = getBossPoint(idx, total); lx = bp.x; ly = bp.y; }
-  else { lx = getLaneX(idx, total); ly = depthToY(depth); }
+  else {
+    /* 찌는 캐스팅한 그 x좌표에 떨어져요 (내 캐스팅은 GAME.lureFx, 친구 것은 네트워크로 받은 lureFx) */
+    const fx = isMine ? (GAME.lureFx != null ? GAME.lureFx : getLaneX(idx, total) / Math.max(1, W)) : (p.lureFx != null ? p.lureFx : getLaneX(idx, total) / Math.max(1, W));
+    lx = clamp(fx, 0.04, 0.96) * W; ly = depthToY(depth);
+  }
   const tension = p.tension || 0;
   const danger = mode === 'fight' && (p.dash || tension > 86);
   const tip = { x: boatPos.tipX, y: boatPos.tipY };
@@ -2493,7 +2634,6 @@ function drawLineAndLure(c, p, boatPos, idx, total, now) {
   const bobX = mode === 'bite' ? Math.sin(t * 35) * 4.5 : (mode === 'waiting' ? Math.sin(t * 2.2) * 2 : 0);
   const ax = lx + bobX;
   c.save();
-  const isMine = p.isMe;
   if (mode === 'sinking' || mode === 'waiting' || mode === 'bite') {
     c.shadowColor = '#9cecff'; c.shadowBlur = 12;
     c.fillStyle = '#e9fbff'; c.beginPath(); c.arc(ax, ly, mode === 'bite' ? 5.5 : 4.2, 0, 7); c.fill();
@@ -2501,14 +2641,19 @@ function drawLineAndLure(c, p, boatPos, idx, total, now) {
     c.strokeStyle = 'rgba(220,250,255,.8)'; c.lineWidth = 1.4; c.beginPath(); c.arc(ax, ly + 6, 3.2, 0.2, Math.PI - 0.2); c.stroke();
     c.strokeStyle = 'rgba(230,250,255,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(ax, ly - 5); c.lineTo(ax - 3, ly - 10); c.lineTo(ax + 2, ly - 12); c.stroke();
     if (mode === 'waiting' || mode === 'bite') {
-      /* 다가오는 물고기 그림자 */
+      /* 찌 쪽으로 헤엄쳐 오는 물고기 (순간이동 없이 시작 위치에서 이어져요) */
       const sp = isMine && GAME.pendingFish ? GAME.pendingFish.sp : (p.fishId ? FISH_MAP[p.fishId] : null);
       if (sp) {
-        const app = isMine ? clamp(GAME.approach == null ? 0.8 : GAME.approach, 0, 1) : (mode === 'bite' ? 1 : 0.82);
-        const fx = ax - (W < 640 ? 44 : 58) * app;
-        const sz = (W < 640 ? 38 : 48) * (0.7 + 0.35 * app) * (sp.rarity === 'boss' || sp.rarity === 'divine' ? 1.25 : sp.rarity === 'mythic' ? 1.12 : 1);
-        const col = silhouetteColor(sp, rarityMeta(sp.rarity).color);
-        drawCreature(c, sp.shape, sz, col, { x: fx, y: ly + Math.sin(t * 2.6 + idx) * 3, rot: Math.sin(t * 1.8) * 0.06, glow: sp.rarity === 'divine' || sp.rarity === 'boss', glowPx: 10, alpha: 0.68 });
+        const vis = isMine ? approachPoint(now) : { x: ax - 26, y: ly + 3 + Math.sin(t * 2.6 + idx) * 3, flip: false, rot: Math.sin(t * 1.8) * 0.06, wig: Math.sin(t * 4.2 + idx) * 0.08, e: 1 };
+        const prog = vis.e != null ? vis.e : 1;
+        const sz = (W < 640 ? 58 : 72) * (0.84 + 0.16 * prog) * (sp.rarity === 'boss' || sp.rarity === 'divine' ? 1.22 : sp.rarity === 'mythic' ? 1.12 : sp.rarity === 'legendary' ? 1.05 : 1);
+        const fx = isMine ? vis.x + (ax - lx) : vis.x;
+        const fy = vis.y + Math.sin(t * 3.1 + idx) * (mode === 'bite' ? 2.2 : 0);
+        drawCreature(c, sp.shape, sz, sp, { x: fx, y: fy, flip: vis.flip, rot: vis.rot || 0, wig: vis.wig, glow: true, glowPx: 12, glowColor: rarityMeta(sp.rarity).color, alpha: mode === 'bite' ? 1 : 0.9 });
+        /* 헤엄칠 때 지나가는 기포 */
+        if (prog < 0.98 && Math.random() < 0.35) {
+          addBurst(fx + (vis.flip ? 22 : -22), fy + rnd(-6, 6), 1, ['#cdf4ff', '#ffffff'], { minSpeed: 6, maxSpeed: 26, gravity: -50, minLife: 0.35, maxLife: 0.8, minSize: 1, maxSize: 2.4, type: 'circle' });
+        }
       }
     }
   } else if (mode === 'fight') {
@@ -2516,13 +2661,14 @@ function drawLineAndLure(c, p, boatPos, idx, total, now) {
     const rar = isMine && GAME.fish ? GAME.fish.rarity : (p.fishRarity || (sp ? sp.rarity : 'common'));
     const meta = rarityMeta(rar);
     const dash = !!p.dash;
+    const side = isMine ? (GAME.fishSide || -1) : -1;
     if (sp) {
       const wob = dash ? Math.sin(t * 18) * 0.16 : Math.sin(t * 5.5 + idx) * 0.055;
       const dir = dash ? Math.sin(t * 9 + idx) * 8 : 0;
       const sz = (W < 640 ? 66 : 88) * (rar === 'divine' || rar === 'boss' ? 1.22 : rar === 'mythic' ? 1.12 : rar === 'legendary' ? 1.04 : 1);
-      drawCreature(c, sp.shape, sz, sp, { x: ax - (W < 640 ? 24 : 32) + dir, y: ly + (dash ? Math.sin(t * 14) * 5 : 0), flip: true, rot: wob, glow: true, glowPx: dash ? 18 : 11, glowColor: dash ? '#ff5a6b' : meta.color, alpha: 1 });
+      drawCreature(c, sp.shape, sz, sp, { x: ax + side * (W < 640 ? 26 : 32) + dir + Math.sin(t * 2.6 + idx) * 2, y: ly + (dash ? Math.sin(t * 14) * 5 : Math.sin(t * 2.4 + idx) * 2), flip: side > 0, rot: wob, wig: Math.sin(t * (dash ? 9 : 4.2) + idx) * 0.085, glow: true, glowPx: dash ? 18 : 11, glowColor: dash ? '#ff5a6b' : meta.color, alpha: 1 });
     } else {
-      c.fillStyle = meta.color; c.beginPath(); c.ellipse(ax - 20, ly, 26, 12, 0, 0, 7); c.fill();
+      c.fillStyle = meta.color; c.beginPath(); c.ellipse(ax + side * 20, ly, 26, 12, 0, 0, 7); c.fill();
     }
     if (dash) {
       c.strokeStyle = 'rgba(255,100,115,.65)'; c.lineWidth = 2;
@@ -2532,6 +2678,7 @@ function drawLineAndLure(c, p, boatPos, idx, total, now) {
       /* 텐션 게이지 미니 링 */
       c.strokeStyle = danger ? 'rgba(255,80,100,.8)' : 'rgba(255,215,102,.55)'; c.lineWidth = 2; c.beginPath(); c.arc(ax, ly, 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (clamp(tension, 0, 100) / 100)); c.stroke();
     }
+    c.fillStyle = '#e9fbff'; c.beginPath(); c.arc(ax, ly, 3.4, 0, 7); c.fill();
   } else if (isBoss) {
     c.shadowColor = '#ffd166'; c.shadowBlur = 12; c.fillStyle = '#ffe39a'; c.beginPath(); c.arc(lx, ly, 4.6, 0, 7); c.fill(); c.shadowBlur = 0;
     c.strokeStyle = 'rgba(255,225,150,.8)'; c.lineWidth = 1.4; c.beginPath(); c.arc(lx, ly + 6, 3.4, 0.2, Math.PI - 0.2); c.stroke();
@@ -2668,6 +2815,7 @@ function myNetState() {
     fishRarity: (GAME.fish && ph === 'fight') ? GAME.fish.rarity : ((GAME.pendingFish && (ph === 'waiting' || ph === 'bite')) ? GAME.pendingFish.rarity : null),
     catches: state.stats.catches, income: state.stats.totalIncome, maxKg: state.stats.maxKg, bestName: state.stats.bestName || '',
     emoji: GAME.myEmoji || '', emojiUntil: GAME.myEmojiUntil || 0,
+    lureFx: (mode !== 'idle' && mode !== 'boss' && GAME.lureFx != null) ? Math.round(GAME.lureFx * 1000) / 1000 : null,
     bossJoined: !!GAME.boss.joined, bossTension: Math.round(GAME.boss.tension || 0)
   };
 }
@@ -2689,6 +2837,7 @@ function normalizeRoomPlayer(id, src) {
     catches: Math.max(0, parseInt(src.catches, 10) || 0), income: Math.max(0, Number(src.income) || 0),
     maxKg: Math.max(0, Number(src.maxKg) || 0), bestName: String(src.bestName || '').slice(0, 20),
     emoji: ['👏', '🔥', '😱', '🤣', '👑'].includes(src.emoji) ? src.emoji : '', emojiUntil: Number(src.emojiUntil) || 0,
+    lureFx: (src.lureFx != null && isFinite(src.lureFx)) ? clamp(Number(src.lureFx), 0.04, 0.96) : null,
     bossJoined: !!src.bossJoined, bossTension: clamp(Number(src.bossTension) || 0, 0, 100), isAI: !!src.isAI
   };
 }
@@ -3189,6 +3338,7 @@ const GAME = {
   phase: 'idle', charging: false, charge: 0, chargeStart: 0,
   aimedSpawnId: null, castSpawnId: null, castTargetDepth: 0, pendingFish: null,
   lureDepth: 0, sink: { from: 0, to: 0, start: 0, dur: 1000 }, approach: 0,
+  lureFx: null, lureX: 0, fishSide: -1, approachFrom: null, approachStart: 0, approachDur: 400,
   bite: { at: 0, start: 0, window: 1150, nextNibble: 0 },
   fish: null, fight: null, pendingCatch: null, pendingBossResult: null,
   boss: { joined: false, tension: 0, reeling: false, downUntil: 0, joinedBossId: null, pendingDmg: 0 },
@@ -3397,7 +3547,8 @@ function applySpawnLocal(spawn, ev) {
     startFlash(SPAWN.rarity === 'divine' ? 'prism' : SPAWN.rarity === 'mythic' ? 'red' : SPAWN.rarity === 'legendary' ? 'gold' : '');
     triggerShake(SPAWN.rarity === 'divine' ? 12 : SPAWN.rarity === 'mythic' ? 8 : 4);
     vibrate(SPAWN.rarity === 'divine' ? [30, 40, 30, 40, 80] : SPAWN.rarity === 'mythic' ? [25, 30, 60] : [20, 30]);
-    const sx = VIEW.W * (VIEW.W > 720 ? 0.76 : 0.77), sy = depthToY(SPAWN.depth);
+    const spPos = spawnSwimPos(SPAWN, Date.now());
+    const sx = spPos.x, sy = spPos.y;
     const cols = rarityColors(SPAWN.rarity);
     addBurst(sx, sy, m.particles, cols, { minSpeed: 40, maxSpeed: 250, gravity: 40, minLife: 0.7, maxLife: 1.7, type: 'star' });
     addBurst(VIEW.W / 2, VIEW.H * 0.28, Math.round(m.particles * 0.6), cols, { minSpeed: 90, maxSpeed: 320, gravity: 130, minLife: 0.6, maxLife: 1.3, type: SPAWN.rarity === 'divine' || SPAWN.rarity === 'mythic' ? 'star' : 'confetti' });
@@ -3469,18 +3620,26 @@ function releaseCast() {
 function castToDepth(depth, spawn) {
   if (ROOM.boss) { showToast('보스 레이드 중에는 낚시 대신 보스에게 줄을 걸어요!', 'warn'); return; }
   const now = Date.now();
-  let spec;
+  let spec, approachFrom = null;
   if (spawn) {
     if (spawn.endsAt <= now) { showToast('출현 시간이 끝났어요.', 'warn'); syncPhaseAfterBossOrIdle(); return; }
     if (spawn.claimedBy && spawn.claimedBy !== MP.id) { showToast('이미 다른 친구가 도전 중이에요!', 'warn'); return; }
     const sp = spawn.school ? FISH_MAP.goldenmack : (FISH_MAP[spawn.fishId] || FISH_MAP.goldenmack);
     spec = makeFishInstance(sp, { large: true, spawnBonus: true, isSpawn: true, spawnId: spawn.id });
     depth = spawn.depth; GAME.castSpawnId = spawn.id;
+    /* 찌는 출현어가 지금 헤엄치고 있는 바로 그 x좌표로 떨어져요 */
+    const sw = spawnSwimPos(SPAWN && SPAWN.id === spawn.id ? SPAWN : spawn, now);
+    approachFrom = { x: sw.x, y: sw.y };
+    GAME.lureFx = clamp(sw.x / Math.max(1, VIEW.W), 0.10, 0.90);
   } else {
     const sp = pickSpeciesForDepth(depth);
     spec = makeFishInstance(sp, {});
     GAME.castSpawnId = null;
+    GAME.lureFx = myLaneFx();
   }
+  GAME.lureX = GAME.lureFx * (VIEW.W || 390);
+  GAME.approachFrom = approachFrom;
+  GAME.approachStart = now; GAME.approachDur = 400; GAME.fishSide = -1;
   GAME.pendingFish = spec;
   GAME.castTargetDepth = clamp(depth, 5, 1200);
   GAME.aimedSpawnId = null;
@@ -3488,8 +3647,10 @@ function castToDepth(depth, spawn) {
   GAME.sink = { from: 0, to: GAME.castTargetDepth, start: now, dur: durMs };
   GAME.phase = 'sinking'; GAME.lureDepth = 0; GAME.approach = 0;
   GAME.bite.at = 0; GAME.bite.start = 0; GAME.fight = null; GAME.fish = null;
+  /* 줄을 걸자마자 출현어를 내 것으로 표시 (다른 친구는 도전 중으로 보임) */
+  if (spawn) spawnClaimMine(spawn.id);
   /* 물보라 + 휙 */
-  const laneX = getLaneX(0, 1);
+  const laneX = GAME.lureX;
   Sound.whoosh();
   addBurst(laneX, VIEW.SURF + 4, 10, ['#dffbff', '#78e8ff', '#ffffff'], { minSpeed: 35, maxSpeed: 120, angle: -Math.PI / 2, spread: 0.9, gravity: 180, minLife: 0.35, maxLife: 0.7, minSize: 1.5, maxSize: 3.6, type: 'droplet' });
   addFloatText(laneX, VIEW.SURF - 38, spawn ? '집중 캐스팅!' : '휙—!', spawn ? rarityMeta(spawn.rarity).color : '#aeefff', spawn ? 21 : 20);
@@ -3506,26 +3667,39 @@ function onLureArrived(now) {
   GAME.lureDepth = GAME.castTargetDepth;
   GAME.phase = 'waiting';
   GAME.approach = 0;
+  /* 물고기의 '지금 위치'를 다시 잡아줘요 — 출현어는 찌가 내려오는 동안에도 계속 헤엄치고 있었으니까요 */
+  if (GAME.castSpawnId && SPAWN && SPAWN.id === GAME.castSpawnId) {
+    const sw = spawnSwimPos(SPAWN, now);
+    GAME.approachFrom = { x: sw.x, y: sw.y };
+  } else if (!GAME.approachFrom) {
+    /* 일반 캐스팅: 찌에서 먼 바깥쪽에서 헤엄쳐 들어와요 */
+    const lx0 = GAME.lureX || myLureX();
+    const side = lx0 > VIEW.W * 0.5 ? -1 : 1;
+    GAME.approachFrom = { x: clamp(lx0 + side * (VIEW.W * 0.34 + 30), 20, VIEW.W - 20), y: depthToY(GAME.lureDepth) + rnd(-24, 24) };
+  }
+  const from = GAME.approachFrom, lx = GAME.lureX || myLureX();
+  GAME.fishSide = from.x <= lx ? -1 : 1; /* 물고기가 찌의 왼쪽에서 오면 -1, 오른쪽에서 오면 +1 */
   Sound.splash();
-  const laneX = getLaneX(0, 1), y = depthToY(GAME.lureDepth);
+  const laneX = lx, y = depthToY(GAME.lureDepth);
   addBurst(laneX, y, 10, ['#bff4ff', '#ffffff'], { minSpeed: 20, maxSpeed: 80, gravity: -30, minLife: 0.35, maxLife: 0.8, minSize: 1.2, maxSize: 3, type: 'circle' });
   vibrate(8);
   const isSpawn = !!GAME.pendingFish && GAME.pendingFish.isSpawn;
   const biteMs = (isSpawn ? rnd(480, 850) : rnd(780, 1450)) / upCur('bait').bite;
+  GAME.approachStart = now;
+  GAME.approachDur = Math.max(220, biteMs * 0.86);
   GAME.bite.at = now + biteMs;
   GAME.bite.start = 0; GAME.bite.window = 1150;
   GAME.bite.nextNibble = now + biteMs * 0.48;
   updateAllUI();
 }
 function updateWaiting(now) {
-  const waitStart = GAME.bite.at - (GAME.bite.at - (GAME.sink.start + GAME.sink.dur));
-  const total = Math.max(1, GAME.bite.at - (GAME.sink.start + GAME.sink.dur));
-  GAME.approach = clamp(1 - (GAME.bite.at - now) / total, 0, 1);
+  /* 찌 쪽으로 헤엄쳐 오는 진행도 (0 → 1) */
+  GAME.approach = clamp((now - GAME.approachStart) / Math.max(1, GAME.approachDur), 0, 1);
   if (now < GAME.bite.at && now >= GAME.bite.nextNibble) {
     GAME.bite.nextNibble = now + rnd(220, 360);
     GAME.lastNibbleAt = now;
     Sound.nibble(); vibrate(10);
-    const laneX = getLaneX(0, 1); addFloatText(laneX + 26, depthToY(GAME.lureDepth) - 18, '톡…', '#bff2ff', 14);
+    const laneX = GAME.lureX || myLureX(); addFloatText(laneX + 26, depthToY(GAME.lureDepth) - 18, '톡…', '#bff2ff', 14);
   }
   if (now >= GAME.bite.at) {
     GAME.phase = 'bite'; GAME.bite.start = now; GAME.approach = 1;
@@ -3542,13 +3716,16 @@ function missBite(msg) {
   const wasSpawn = GAME.castSpawnId;
   Sound.fail(); vibrate(20);
   if (wasSpawn) spawnReleaseMine(wasSpawn);
-  addFloatText(getLaneX(0, 1), depthToY(GAME.lureDepth) - 20, '도망갔다…', '#ffb0b8', 18);
+  addFloatText(GAME.lureX || myLureX(), depthToY(GAME.lureDepth) - 20, '도망갔다…', '#ffb0b8', 18);
   showToast(msg + ' 다시 도전!', 'warn');
   resetToIdle();
 }
 function resetToIdle() {
+  const spid = GAME.castSpawnId;
+  if (spid && SPAWN && SPAWN.id === spid && SPAWN.claimedBy === MP.id) spawnReleaseMine(spid);
   GAME.charging = false; GAME.charge = 0; GAME.pendingFish = null; GAME.fish = null; GAME.fight = null;
   GAME.lureDepth = 0; GAME.approach = 0; GAME.castSpawnId = null; GAME.bite.start = 0; GAME.bite.at = 0;
+  GAME.lureFx = null; GAME.lureX = 0; GAME.fishSide = -1; GAME.approachFrom = null; GAME.approachStart = 0; GAME.approachDur = 400;
   GAME.phase = (ROOM.boss && !GAME.boss.joined) ? 'bossIdle' : 'idle';
   document.body.classList.remove('is-danger');
   updateAllUI();
@@ -3574,7 +3751,7 @@ function startFight(perfect) {
   if (fish.isSpawn && fish.spawnId) spawnClaimMine(fish.spawnId);
   Sound.splash(); if (perfect) Sound.perfect(); else Sound.ui();
   vibrate(perfect ? [18, 20, 55] : 25);
-  const lx = getLaneX(0, 1), ly = depthToY(GAME.lureDepth);
+  const lx = GAME.lureX || myLureX(), ly = depthToY(GAME.lureDepth);
   addFloatText(lx, ly - 28, perfect ? 'PERFECT!!' : '챔질 성공!', perfect ? '#ffe066' : '#aef0ff', perfect ? 24 : 20);
   addBurst(lx, ly, perfect ? 16 : 8, ['#dffbff', '#ffe066'], { minSpeed: 30, maxSpeed: 140, gravity: 40, minLife: 0.4, maxLife: 0.9, type: 'star' });
   updateAllUI();
@@ -3584,7 +3761,7 @@ function updateFight(now, dt) {
   if (!f.dash && now >= f.nextDashAt) {
     f.dash = true; f.dashUntil = now + rnd(1150, 1750);
     Sound.deny(); vibrate([25, 30, 25]);
-    const lx = getLaneX(0, 1), ly = depthToY(GAME.lureDepth);
+    const lx = GAME.lureX || myLureX(), ly = depthToY(GAME.lureDepth);
     addFloatText(lx, ly - 26, '💥 날뛰기!', '#ff9aa5', 21);
     addBurst(lx, ly, 9, ['#ff8b9b', '#ffd166', '#bff4ff'], { minSpeed: 40, maxSpeed: 150, gravity: 40, minLife: 0.3, maxLife: 0.7 });
   }
@@ -3604,7 +3781,7 @@ function updateFight(now, dt) {
     Sound.reelClick();
     if (now - GAME.lastBubbleAt > 95) {
       GAME.lastBubbleAt = now;
-      const lx = getLaneX(0, 1), ly = depthToY(GAME.lureDepth);
+      const lx = GAME.lureX || myLureX(), ly = depthToY(GAME.lureDepth);
       addBurst(lx - 12, ly + 4, 2, ['#bff4ff', '#ffffff', fish.sp.c2 || '#fff'], { minSpeed: 6, maxSpeed: 32, gravity: -40, minLife: 0.4, maxLife: 0.85, minSize: 1, maxSize: 2.8, type: 'circle' });
     }
   } else {
@@ -3623,7 +3800,7 @@ function snapFight() {
   const fish = GAME.fish; const spawnId = fish && fish.isSpawn ? fish.spawnId : null;
   if (spawnId) spawnReleaseMine(spawnId);
   Sound.snap(); vibrate([70, 40, 95]); triggerShake(16); startFlash('red');
-  const lx = getLaneX(0, 1), ly = depthToY(GAME.lureDepth);
+  const lx = GAME.lureX || myLureX(), ly = depthToY(GAME.lureDepth);
   addFloatText(lx, ly - 22, '줄이 터졌다!', '#ff8795', 24);
   addBurst(lx, ly, 26, ['#ffffff', '#9ceeff', '#ff8795'], { minSpeed: 70, maxSpeed: 250, gravity: 120, minLife: 0.4, maxLife: 0.9 });
   state.stats.snaps = (state.stats.snaps || 0) + 1; saveGame();
@@ -3689,6 +3866,7 @@ function resolveCatch(action) {
   GAME.pendingCatch = null;
   if (typeof closeCatchModal === 'function') closeCatchModal();
   GAME.fish = null; GAME.fight = null; GAME.lureDepth = 0;
+  GAME.lureFx = null; GAME.lureX = 0; GAME.fishSide = -1; GAME.approachFrom = null; GAME.castSpawnId = null;
   GAME.phase = ROOM.boss && !GAME.boss.joined ? 'bossIdle' : 'idle';
   updateAllUI();
 }
@@ -4150,6 +4328,7 @@ function requestAbuseChange(patch) {
   if (MP.status === 'host') { ROOM.abuse = next; broadcastEvent({ type: 'abuse', abuse: next }); }
   else if (MP.status === 'client') { sendToHost({ t: 'adminRelay', payload: { kind: 'abuse', abuse: next } }); }
   else { ROOM.abuse = next; }
+  globalPublish('abuse', { abuse: next });
   if (typeof updateBuffStripIfNeeded === 'function') updateBuffStripIfNeeded();
   if (typeof updateAllUI === 'function') updateAllUI();
 }
@@ -4173,6 +4352,7 @@ function requestTickerChange(t) {
   if (MP.status === 'host') { ROOM.ticker = norm; broadcastEvent({ type: 'ticker', ticker: norm }); }
   else if (MP.status === 'client') { sendToHost({ t: 'adminRelay', payload: { kind: 'ticker', ticker: norm } }); }
   else { ROOM.ticker = norm; }
+  globalPublish('ticker', { ticker: norm });
   updateAllUI();
 }
 
@@ -4238,7 +4418,8 @@ const UI = {
   lastRankHash: '', lastFeedHash: '', lastBossHash: '',
   noticeTimer: null,
   detailFromCodex: false,
-  maxUpMsgTimer: null
+  maxUpMsgTimer: null,
+  adminPin: '', globalBroadcast: true, bgmFormSig: ''
 };
 const feedItems = [];
 let lastFrameTs = 0;
@@ -4353,13 +4534,14 @@ function getSeaPlayers() {
     progress: GAME.fight ? GAME.fight.progress || 0 : 0, dash: !!(GAME.fight && GAME.fight.dash),
     fishId: (GAME.fish && GAME.fish.sp) ? GAME.fish.sp.id : ((GAME.pendingFish && (ph === 'waiting' || ph === 'bite')) ? GAME.pendingFish.sp.id : null),
     fishRarity: (GAME.fish && ph === 'fight') ? GAME.fish.rarity : ((GAME.pendingFish && (ph === 'waiting' || ph === 'bite')) ? GAME.pendingFish.rarity : null),
-    emoji: GAME.myEmoji || '', emojiUntil: GAME.myEmojiUntil || 0
+    emoji: GAME.myEmoji || '', emojiUntil: GAME.myEmojiUntil || 0,
+    lureFx: GAME.lureFx
   };
   const out = [me];
   if (isOnline()) {
     Object.values(ROOM.players || {}).forEach((p) => {
       if (!p || p.id === MP.id) return;
-      out.push({ id: p.id, name: p.name, color: p.color, boatLv: p.boatLv, isMe: false, isAI: false, mode: p.mode, depth: p.depth, tension: p.tension, progress: p.progress, dash: p.dash, fishId: p.fishId, fishRarity: p.fishRarity, emoji: p.emoji, emojiUntil: p.emojiUntil });
+      out.push({ id: p.id, name: p.name, color: p.color, boatLv: p.boatLv, isMe: false, isAI: false, mode: p.mode, depth: p.depth, tension: p.tension, progress: p.progress, dash: p.dash, fishId: p.fishId, fishRarity: p.fishRarity, emoji: p.emoji, emojiUntil: p.emojiUntil, lureFx: p.lureFx });
     });
   } else if (AI_STATE.enabled) {
     AI_STATE.players.forEach((p) => {
@@ -4799,8 +4981,9 @@ function closePinModal() { const m = $('pinModal'); if (m) m.classList.remove('s
 function submitPin() {
   const inp = $('pinInput'), err = $('pinError'); if (!inp) return;
   if (String(inp.value) === String(ADMIN.pin)) {
-    UI.adminUnlocked = true; closePinModal(); err.textContent = '';
+    UI.adminUnlocked = true; UI.adminPin = String(inp.value); closePinModal(); err.textContent = '';
     Sound.adminHit();
+    try { GLOBAL.verifyAdmin(UI.adminPin); } catch (e) {}
     openAdminModal();
   } else {
     err.textContent = 'PIN이 올바르지 않아요.';
@@ -4821,19 +5004,24 @@ function openAdminModal() {
   switchAdminTab(UI.adminTab || 'abuse');
 }
 function switchAdminTab(tab) {
-  if (!['abuse', 'resource', 'notice', 'json'].includes(tab)) tab = 'abuse';
+  if (!['abuse', 'resource', 'notice', 'bgm', 'json'].includes(tab)) tab = 'abuse';
   UI.adminTab = tab;
   document.querySelectorAll('.admin-tab').forEach((b) => b.classList.toggle('on', b.dataset.atab === tab));
   document.querySelectorAll('.admin-pane').forEach((p) => p.classList.toggle('on', p.id === 'atab-' + tab));
+  if (tab === 'bgm' && typeof renderAdminBgmForm === 'function') renderAdminBgmForm(false);
 }
 function renderAdminPanel() {
   if (!$('adminModal')) return;
   const online = isOnline();
   const badge = $('adminSyncBadge');
+  const gCloud = !!(typeof GLOBAL !== 'undefined' && GLOBAL && GLOBAL.mode === 'cloud');
   if (badge) {
-    badge.className = 'admin-live' + (online ? '' : ' off');
-    badge.textContent = online ? '● 방 동기화 중 · ' + onlineCount() + '명' : '● 솔로 모드';
+    badge.className = 'admin-live' + ((online || gCloud) ? '' : ' off');
+    badge.textContent = (online ? '● 방 동기화 중 · ' + onlineCount() + '명' : '● 솔로 모드') + (gCloud ? ' · 🌐 전섭 ON' : '');
   }
+  const gt = $('admGlobalToggle'); if (gt) gt.classList.toggle('on', UI.globalBroadcast !== false);
+  if (typeof renderAdminBgmForm === 'function') renderAdminBgmForm(false);
+  if (typeof GLOBAL !== 'undefined' && GLOBAL && GLOBAL.refreshAdminStatus) GLOBAL.refreshAdminStatus();
   /* active badges */
   const chips = [];
   if (ABUSE.luckMax) chips.push('<span class="buff-chip">⚡ 확률 폭증 100%</span>');
@@ -4914,6 +5102,7 @@ function requestRarityChange(cfg) {
   if (MP.status === 'host') { ROOM.rarity = payload; broadcastEvent({ type: 'rarityConfig', rarity: payload }); }
   else if (MP.status === 'client') sendToHost({ t: 'adminRelay', payload: { kind: 'rarity', rarity: payload } });
   else ROOM.rarity = payload;
+  globalPublish('rarity', { rarity: payload });
   updateAllUI();
 }
 
@@ -4954,6 +5143,7 @@ function hardResetGameplay() {
   GAME.pendingCatch = null; GAME.pendingBossResult = null;
   GAME.phase = 'idle'; GAME.charging = false; GAME.charge = 0; GAME.aimedSpawnId = null; GAME.castSpawnId = null; GAME.pendingFish = null;
   GAME.fish = null; GAME.fight = null; GAME.lureDepth = 0; GAME.approach = 0;
+  GAME.lureFx = null; GAME.lureX = 0; GAME.fishSide = -1; GAME.approachFrom = null; GAME.approachStart = 0;
   GAME.boss.joined = false; GAME.boss.reeling = false; GAME.boss.tension = 0; GAME.boss.downUntil = 0; GAME.boss.pendingDmg = 0;
   ROOM.boss = null; ROOM.bossCharge = 0; AI_STATE.bossAcc = {};
   SPAWN = null; if (ROOM.spawn) ROOM.spawn = null; UI.spawnBannerId = null; UI.bossBannerId = null;
@@ -4981,6 +5171,7 @@ function adminAllClear() {
   if (MP.status === 'host') { ROOM.abuse = def; broadcastEvent({ type: 'abuse', abuse: def }); broadcastEvent({ type: 'allClear', abuse: def }); }
   else if (MP.status === 'client') { sendToHost({ t: 'adminRelay', payload: { kind: 'allClear' } }); }
   else { ROOM.abuse = def; showToast('🛑 모든 어드밴즈가 해제됐어요.', 'warn'); }
+  globalPublish('allClear', {});
   Sound.deny();
   updateAllUI(); renderAdminPanel();
 }
@@ -5030,6 +5221,7 @@ function adminSummonFromPanel() {
   closeAdminAndAct(); Sound.adminHit();
   if (MP.status === 'client') sendToHost({ t: 'adminRelay', payload: { kind: 'bossRequest', bossType: type, forced: true } });
   else startBossHost(type, { forced: true });
+  globalPublish('bossRequest', { bossType: type, forced: true });
 }
 function closeAdminAndAct() { const m = $('adminModal'); if (m) m.classList.remove('show'); }
 function adminSpawnFromPanel(kind) {
@@ -5041,6 +5233,7 @@ function adminSpawnFromPanel(kind) {
   closeAdminAndAct(); Sound.adminHit();
   if (MP.status === 'client') sendToHost({ t: 'adminRelay', payload: { kind: 'spawn', spawn: spec } });
   else hostSetSpawn(spec);
+  globalPublish('spawn', { spawn: spec });
 }
 function adminFeverCycle() {
   const order = ['', 'neon', 'storm', 'gold'];
@@ -5059,6 +5252,7 @@ function adminSendNoticeFromPanel() {
   if (MP.status === 'host') broadcastEvent({ type: 'notice', text, duration: 8000, from: state.name });
   else if (MP.status === 'client') sendToHost({ t: 'adminRelay', payload: { kind: 'notice', text, duration: 8000 } });
   else showEmergencyNotice(text, 8000, state.name);
+  globalPublish('notice', { text, duration: 8000 });
 }
 function adminCoinGiftFromPanel() {
   const sel = $('admGiftAmount'); const amount = clamp(Number(sel ? sel.value : 10000) || 1000, 1, 10000000);
@@ -5066,6 +5260,7 @@ function adminCoinGiftFromPanel() {
   if (MP.status === 'host') broadcastEvent({ type: 'coinGift', amount, from: state.name });
   else if (MP.status === 'client') sendToHost({ t: 'adminRelay', payload: { kind: 'coinGift', amount } });
   else handleCoinGift(amount, state.name);
+  globalPublish('coinGift', { amount });
 }
 
 /* ---------------- 모달 관리 ---------------- */
@@ -5129,8 +5324,8 @@ function bindCoreEvents() {
     if (SPAWN.endsAt <= Date.now()) return;
     const r = $('sea').getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
-    const sx = VIEW.W * (VIEW.W > 720 ? 0.76 : 0.77), sy = depthToY(SPAWN.depth);
-    if (Math.hypot(x - sx, (y - sy) * 0.85) < (VIEW.W < 640 ? 82 : 105)) { aimSpawn(SPAWN.id); }
+    const spPos = spawnSwimPos(SPAWN, Date.now());
+    if (Math.hypot(x - spPos.x, (y - spPos.y) * 0.85) < (VIEW.W < 640 ? 82 : 105)) { aimSpawn(SPAWN.id); }
   });
 
   /* 모달 닫기 버튼·배경 클릭 */
@@ -5220,6 +5415,27 @@ function bindCoreEvents() {
   $('pinCancel').addEventListener('click', () => { Sound.ui(); closePinModal(); });
   $('pinInput').addEventListener('input', () => { $('pinError').textContent = ''; });
 
+  /* 🎵 미니 BGM 플레이어 · 🌐 전섭 토글 */
+  window.addEventListener('pointerdown', () => { try { BGM.onUserGesture(); } catch (e) {} }, { capture: true, passive: true });
+  window.addEventListener('keydown', () => { try { BGM.onUserGesture(); } catch (e) {} }, { capture: true });
+  const bgmBox = $('bgmPlayer');
+  if (bgmBox) {
+    bgmBox.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('#bgmMute, #bgmVol')) return; BGM.togglePlay(); });
+  }
+  $('bgmMute').addEventListener('click', (e) => { e.stopPropagation(); BGM.toggleMute(); });
+  $('bgmVol').addEventListener('input', (e) => { BGM.setVolume(e.target.value); });
+  $('admBgmOn').addEventListener('click', () => { $('admBgmOn').classList.toggle('on'); Sound.ui(); });
+  $('admgLoop').addEventListener('click', () => { $('admgLoop').classList.toggle('on'); Sound.ui(); });
+  $('admBgmVolume').addEventListener('input', (e) => { setText('admBgmVolumeVal', e.target.value + '%'); });
+  $('admBgmPreview').addEventListener('click', () => { Sound.unlock(); const on = BGM.previewToggle(adminBgmDraft()); setText('admBgmPreview', on ? '⏹ 미리듣기 중지' : '🎧 미리듣기'); renderAdminBgmMsg(); });
+  $('admBgmApply').addEventListener('click', () => { Sound.unlock(); setText('admBgmPreview', '🎧 미리듣기'); adminBgmApply(); });
+  $('admBgmStop').addEventListener('click', () => { setText('admBgmPreview', '🎧 미리듣기'); adminBgmStop(); });
+  $('admGlobalToggle').addEventListener('click', () => {
+    UI.globalBroadcast = !UI.globalBroadcast; $('admGlobalToggle').classList.toggle('on', UI.globalBroadcast); Sound.ui();
+    GLOBAL.refreshAdminStatus();
+    showToast(UI.globalBroadcast ? '🌐 전섭 전체에 함께 적용을 켰어요.' : '📴 전섭 적용 OFF — 내 화면/방에만 적용돼요.', UI.globalBroadcast ? 'good' : 'info');
+  });
+
   /* 관리자 탭 */
   document.querySelectorAll('.admin-tab').forEach((tab) => tab.addEventListener('click', () => { Sound.ui(); switchAdminTab(tab.dataset.atab); }));
   $('adminLockBtn').addEventListener('click', () => { UI.adminUnlocked = false; closeModal('adminModal'); showToast('🔒 관리자 패널을 잠갔어요.', 'info'); });
@@ -5296,7 +5512,20 @@ function bindCoreEvents() {
   $('admPinApply').addEventListener('click', () => {
     const inp = $('admNewPin'); const v = String(inp.value || '').trim();
     if (!/^\d{4,8}$/.test(v)) { setText('admPinMsg', '4~8자리 숫자로 입력해 주세요.'); showToast('PIN은 4~8자리 숫자여야 해요.', 'warn'); return; }
-    ADMIN.pin = v; saveAdmin(); inp.value = ''; setText('admPinMsg', 'PIN이 변경됐어요. 다음부터 새 PIN을 사용하세요.'); showToast('🔐 관리자 PIN을 변경했어요.', 'good'); Sound.ui();
+    const oldPin = UI.adminPin || ADMIN.pin;
+    ADMIN.pin = v; UI.adminPin = v; saveAdmin(); inp.value = '';
+    setText('admPinMsg', 'PIN이 변경됐어요. 다음부터 새 PIN을 사용하세요.'); showToast('🔐 관리자 PIN을 변경했어요.', 'good'); Sound.ui();
+    if (GLOBAL && GLOBAL.mode === 'cloud' && GLOBAL.db) {
+      GLOBAL.changePin(oldPin, v).then((r) => {
+        if (r && r.ok) { GLOBAL.verified = true; setText('admPinMsg', 'PIN이 변경됐어요 · 전섭 관리자 PIN도 함께 바뀜!'); }
+        else {
+          ADMIN.pin = oldPin; UI.adminPin = oldPin; saveAdmin();
+          setText('admPinMsg', '전섭 PIN 변경 실패(' + ((r && r.error) || '?') + ') — 내 PIN을 이전 값으로 되돌렸어요.');
+          showToast('🌐 전섭 PIN 변경에 실패해 이전 PIN을 유지했어요.', 'warn');
+        }
+        GLOBAL.refreshAdminStatus();
+      });
+    }
   });
 
   /* JSON 탭 */
@@ -5474,6 +5703,569 @@ function refreshLiveUI(now) {
   updateBossTick(now);
 }
 
+/* ============================================================
+   🎵 BGM(노래) 플레이어 · 🌐 전섭(글로벌) Supabase 실시간 동기화
+   - BGM: 직접 오디오 URL(MP3/OGG/WAV...) 우선, 없으면 YouTube IFrame API
+   - 전섭: fishing_global_* 전용 테이블 + Realtime Postgres Changes + 관리자 PIN RPC
+   - Supabase가 없거나 테이블 미설치여도 localStorage/같은 브라우저 탭 기준으로 조용히 동작
+   ============================================================ */
+const SUPABASE_FISHING = {
+  url: 'https://kruxvsfevskdtrlxjoir.supabase.co',
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtydXh2c2ZldnNrZHRybHhqb2lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNjkxMDEsImV4cCI6MjExMTc0NTEwMX0.I1FhVsaq5x1XgMPF07yqZiq9BPHXOjd4wfzHV5VfTVE'
+};
+const BGM_KEY = 'dsf_bgm_v1';
+const BGM_PREFS_KEY = 'dsf_bgm_prefs_v1';
+const GLOBAL_SEEN_KEY = 'dsf_global_seen_v1';
+const GLOBAL_GIFTS_KEY = 'dsf_global_gifts_v1';
+const GLOBAL_EVENT_LS = 'dsf_global_local_event_v1';
+
+function supabaseConfig() {
+  let cfg = { url: SUPABASE_FISHING.url, key: SUPABASE_FISHING.key };
+  try { if (window.DSF_SUPABASE === false) return { url: '', key: '' }; const o = window.DSF_SUPABASE; if (o && o.url && o.key) cfg = { url: String(o.url), key: String(o.key) }; } catch (e) {}
+  try { const raw = localStorage.getItem('dsf_supabase_v1'); if (raw) { const o = JSON.parse(raw); if (o && o.url && o.key) cfg = { url: String(o.url), key: String(o.key) }; } } catch (e) {}
+  return cfg;
+}
+function normalizeBgm(cfg) {
+  cfg = cfg || {};
+  const vRaw = Number(cfg.volume);
+  const clean = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+  return {
+    on: !!cfg.on,
+    title: clean(cfg.title, 60),
+    artist: clean(cfg.artist, 40),
+    url: String(cfg.url || '').trim().slice(0, 500),
+    youtube: String(cfg.youtube || '').trim().slice(0, 300),
+    volume: isFinite(vRaw) ? clamp(Math.round(vRaw), 0, 100) : 55,
+    loop: cfg.loop !== false,
+    updatedAt: Number(cfg.updatedAt) || 0
+  };
+}
+function parseYouTubeId(input) {
+  const s = String(input || '').trim();
+  if (!s) return '';
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  try {
+    const u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s);
+    if (/(^|\.)youtu\.be$/i.test(u.hostname)) return (u.pathname.split('/').filter(Boolean)[0] || '').slice(0, 11);
+    if (/(^|\.)youtube(-nocookie)?\.com$/i.test(u.hostname)) {
+      const v = u.searchParams.get('v'); if (v) return v.slice(0, 11);
+      const m = u.pathname.match(/\/(?:embed|shorts|live|v)\/([A-Za-z0-9_-]{11})/); if (m) return m[1];
+    }
+  } catch (e) {}
+  const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : '';
+}
+
+const BGM = {
+  cfg: normalizeBgm({}),
+  prefs: { muted: false, volume: null },
+  audio: null, audioSrc: '', yt: null, ytId: '', ytReady: false,
+  playing: false, blocked: false, userPaused: false, previewing: false,
+  _state: 'off', _ytPromise: null, _ytTimer: null,
+
+  init() {
+    try { const raw = localStorage.getItem(BGM_KEY); if (raw) this.cfg = normalizeBgm(JSON.parse(raw)); } catch (e) {}
+    try {
+      const raw = localStorage.getItem(BGM_PREFS_KEY);
+      if (raw) { const p = JSON.parse(raw); this.prefs.muted = !!p.muted; const v = Number(p.volume); this.prefs.volume = (p.volume != null && isFinite(v)) ? clamp(Math.round(v), 0, 100) : null; }
+    } catch (e) {}
+    this._applyToEngine(this.cfg, {});
+    this.renderUI();
+  },
+  savePrefs() { try { localStorage.setItem(BGM_PREFS_KEY, JSON.stringify(this.prefs)); } catch (e) {} },
+  effVolume() { const v = (this.prefs.volume != null) ? this.prefs.volume : this.cfg.volume; return clamp(Math.round(Number(v) || 0), 0, 100); },
+  sourceKind(cfg) {
+    cfg = cfg || this.cfg;
+    if (cfg.url && /^https?:\/\/\S+$/i.test(cfg.url)) return 'audio';
+    if (parseYouTubeId(cfg.youtube)) return 'youtube';
+    return 'none';
+  },
+  /* 관리자/전섭에서 받은 설정을 적용. opts.preview:true 면 저장/전섭 상태는 건드리지 않고 미리듣기만 */
+  applyConfig(cfg, opts) {
+    opts = opts || {};
+    const c = normalizeBgm(cfg);
+    if (!opts.preview) { this.cfg = c; try { localStorage.setItem(BGM_KEY, JSON.stringify(c)); } catch (e) {} }
+    const target = opts.preview ? c : this.cfg;
+    this._applyToEngine(target, opts);
+    this.renderUI();
+  },
+  _applyToEngine(c, opts) {
+    opts = opts || {};
+    const kind = this.sourceKind(c);
+    if (!opts.preview) { this.userPaused = false; this.blocked = false; this._state = c.on ? 'idle' : 'off'; }
+    if (!c.on || kind === 'none') {
+      this.stopEngine(true);
+      if (!opts.preview) { this.blocked = false; this.playing = false; this._state = c.on ? 'nosource' : 'off'; }
+      return;
+    }
+    if (kind === 'audio') {
+      if (this.yt) this.teardownYT();
+      if (!this.audio || this.audioSrc !== c.url) {
+        if (this.audio) { try { this.audio.pause(); } catch (e) {} }
+        const a = new Audio(); a.preload = 'auto';
+        this.audio = a; this.audioSrc = c.url;
+        a.addEventListener('playing', () => { if (this.audio === a) { this.playing = true; this.blocked = false; this._state = 'playing'; this.renderUI(); } });
+        a.addEventListener('pause', () => { if (this.audio === a) { this.playing = false; this.renderUI(); } });
+        a.addEventListener('ended', () => { if (this.audio === a) { this.playing = false; this.renderUI(); } });
+        a.addEventListener('error', () => { if (this.audio === a) { this._state = 'error'; this.playing = false; this.blocked = false; this.renderUI(); } });
+        a.src = c.url;
+      }
+      if (this.audio) this.audio.loop = !!c.loop;
+      this.applyAudioVolume();
+      if (!this.userPaused) this.playAudio();
+    } else {
+      if (this.audio) { try { this.audio.pause(); } catch (e) {} }
+      this.ensureYT(parseYouTubeId(c.youtube), !!c.loop, !this.userPaused);
+    }
+  },
+  playAudio() {
+    const a = this.audio; if (!a) return;
+    try {
+      const p = a.play();
+      if (p && p.catch) p.catch((err) => {
+        if (this.audio !== a) return;
+        const nm = err && err.name;
+        if (nm === 'NotAllowedError' || /not allowed|user gesture|interact/i.test(String((err && err.message) || ''))) { this.blocked = true; this.playing = false; }
+        else { this._state = 'error'; this.playing = false; }
+        this.renderUI();
+      });
+    } catch (e) { this.blocked = true; this.renderUI(); }
+  },
+  applyAudioVolume() {
+    const v = this.effVolume(), muted = !!this.prefs.muted;
+    if (this.audio) { try { this.audio.volume = muted ? 0 : clamp(v / 100, 0, 1); this.audio.muted = muted; } catch (e) {} }
+    if (this.yt && this.ytReady && this.yt.setVolume) { try { this.yt.setVolume(muted ? 0 : v); } catch (e) {} }
+  },
+  stopEngine(keepPaused) {
+    if (!keepPaused) this.userPaused = true;
+    if (this.audio) { try { this.audio.pause(); } catch (e) {} }
+    this.teardownYT();
+    this.playing = false; this.blocked = false;
+  },
+  teardownYT() {
+    clearTimeout(this._ytTimer);
+    if (this.yt) { try { this.yt.destroy(); } catch (e) {} }
+    this.yt = null; this.ytId = ''; this.ytReady = false;
+    const host = document.getElementById('bgmYtHost'); if (host) host.innerHTML = '';
+  },
+  loadYT() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (this._ytPromise) return this._ytPromise;
+    this._ytPromise = new Promise((resolve, reject) => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { try { if (typeof prev === 'function') prev(); } catch (e) {} resolve(); };
+      const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; tag.async = true;
+      tag.onerror = () => { this._ytPromise = null; reject(new Error('yt api load fail')); };
+      document.head.appendChild(tag);
+      setTimeout(() => { if (!(window.YT && window.YT.Player)) { this._ytPromise = null; reject(new Error('yt api timeout')); } }, 9000);
+    });
+    return this._ytPromise;
+  },
+  ensureYT(id, loop, shouldPlay) {
+    if (!id) return;
+    const start = () => {
+      if (!(window.YT && window.YT.Player)) { this._state = 'error'; this.renderUI(); return; }
+      if (this.yt && this.ytId === id) {
+        try { this.yt.setLoop && this.yt.setLoop(!!loop); } catch (e) {}
+        this.applyAudioVolume();
+        if (shouldPlay && !this.userPaused) this.ytPlay();
+        return;
+      }
+      this.teardownYT();
+      this.ytId = id;
+      const host = document.getElementById('bgmYtHost'); if (!host) return;
+      const div = document.createElement('div'); div.id = 'bgmYtPlayer'; host.appendChild(div);
+      this.yt = new window.YT.Player(div, {
+        width: 1, height: 1, videoId: id,
+        playerVars: { autoplay: 0, controls: 0, disablekb: 1, playsinline: 1, loop: loop ? 1 : 0, playlist: id, modestbranding: 1, rel: 0 },
+        events: {
+          onReady: (ev) => {
+            this.ytReady = true;
+            try { ev.target.setLoop && ev.target.setLoop(!!loop); } catch (e) {}
+            this.applyAudioVolume();
+            if (shouldPlay && !this.userPaused) this.ytPlay();
+            this.renderUI();
+          },
+          onStateChange: (ev) => {
+            const st = ev && ev.data;
+            if (st === 1) { this.playing = true; this.blocked = false; this._state = 'playing'; }
+            else if (st === 2) { this.playing = false; }
+            else if (st === 0) {
+              this.playing = false;
+              if (this.cfg.loop && this.yt && this.yt.seekTo && !this.userPaused) { try { this.yt.seekTo(0); this.yt.playVideo(); } catch (e) {} }
+            }
+            this.renderUI();
+          },
+          onError: () => { this._state = 'error'; this.playing = false; this.blocked = false; this.renderUI(); }
+        }
+      });
+    };
+    if (window.YT && window.YT.Player) { start(); return; }
+    this.loadYT().then(start).catch(() => { this._state = 'error'; this.blocked = false; this.renderUI(); });
+  },
+  ytPlay() {
+    try { this.yt.playVideo(); } catch (e) {}
+    clearTimeout(this._ytTimer);
+    this._ytTimer = setTimeout(() => {
+      if (this.yt && !this.playing && this.sourceKind() === 'youtube' && !this.userPaused && !this.previewing) { this.blocked = true; this.renderUI(); }
+    }, 1600);
+  },
+  togglePlay() {
+    /* 방금 첫 터치(pointerdown) 제스처가 자동재생 차단을 풀어서 재생을 시작했으면, 이어지는 click으로 일시정지되지 않게 */
+    if (Date.now() - (this._gestureAt || 0) < 450) return;
+    const kind = this.sourceKind();
+    if (!this.cfg.on || kind === 'none') { showToast('🎵 지금은 재생할 BGM이 없어요.', 'info'); return; }
+    if (this.playing) {
+      this.userPaused = true;
+      if (kind === 'audio' && this.audio) { try { this.audio.pause(); } catch (e) {} }
+      else if (this.yt && this.yt.pauseVideo) { try { this.yt.pauseVideo(); } catch (e) {} }
+      this.playing = false; this.renderUI(); return;
+    }
+    this.userPaused = false; this.blocked = false;
+    if (kind === 'audio') {
+      if (!this.audio || this.audioSrc !== this.cfg.url) this._applyToEngine(this.cfg, {});
+      else { this.applyAudioVolume(); this.playAudio(); }
+    } else {
+      if (this.yt) this.ytPlay();
+      else this.ensureYT(parseYouTubeId(this.cfg.youtube), this.cfg.loop, true);
+    }
+    this.renderUI();
+  },
+  toggleMute() { this.prefs.muted = !this.prefs.muted; this.savePrefs(); this.applyAudioVolume(); this.renderUI(); },
+  setVolume(v) { this.prefs.volume = clamp(Math.round(Number(v) || 0), 0, 100); this.savePrefs(); this.applyAudioVolume(); this.renderUI(); },
+  /* 첫 터치/키 입력에서 자동재생 차단을 풀어요 */
+  onUserGesture() {
+    if (this.playing || this.userPaused || !this.cfg.on || this.previewing) return;
+    const kind = this.sourceKind();
+    if (kind === 'none' || !this.blocked) return;
+    this.blocked = false;
+    this._gestureAt = Date.now();
+    if (kind === 'audio') this.playAudio();
+    else if (this.yt) this.ytPlay();
+    else this.ensureYT(parseYouTubeId(this.cfg.youtube), this.cfg.loop, true);
+    this.renderUI();
+  },
+  /* 관리자 미리듣기 */
+  previewToggle(cfg) {
+    if (this.previewing) { this.stopPreview(); return false; }
+    const c = normalizeBgm(Object.assign({}, cfg, { on: true }));
+    if (this.sourceKind(c) === 'none') { showToast('🎧 미리듣기할 오디오 URL 또는 YouTube 링크를 입력해 주세요.', 'warn'); return false; }
+    this.previewing = true; this.userPaused = false; this.blocked = false;
+    this._applyToEngine(c, { preview: true });
+    this.renderUI();
+    return true;
+  },
+  stopPreview() {
+    if (!this.previewing) return;
+    this.previewing = false;
+    this.stopEngine(true);
+    this.userPaused = false;
+    this._applyToEngine(this.cfg, {});
+    this.renderUI();
+  },
+  renderUI() {
+    const box = document.getElementById('bgmPlayer'); if (!box) return;
+    const kind = this.sourceKind();
+    const show = !!this.cfg.on && kind !== 'none';
+    box.hidden = !show;
+    if (!show) return;
+    box.classList.toggle('is-blocked', !this.playing && !this.userPaused);
+    box.classList.toggle('is-playing', !!this.playing);
+    const tEl = document.getElementById('bgmTitle'), sEl = document.getElementById('bgmSub'), bEl = document.getElementById('bgmToggle'), mEl = document.getElementById('bgmMute'), vEl = document.getElementById('bgmVol');
+    const label = this.cfg.title || (kind === 'youtube' ? 'YouTube BGM' : '배경 음악');
+    const full = '🎵 ' + label + (this.cfg.artist ? ' — ' + this.cfg.artist : '');
+    if (tEl && tEl.textContent !== full) tEl.textContent = full;
+    let sub = '탭해서 듣기';
+    if (this.playing) sub = '재생 중' + (this.prefs.muted ? ' · 음소거' : '');
+    else if (this._state === 'error') sub = '⚠️ 재생 실패 — 주소를 확인해 주세요';
+    else if (this.blocked) sub = '🔊 탭해서 듣기';
+    else if (this.userPaused) sub = '⏸ 일시정지 — 눌러서 재생';
+    if (sEl && sEl.textContent !== sub) sEl.textContent = sub;
+    if (bEl) { const t = this.playing ? '⏸' : '▶'; if (bEl.textContent !== t) bEl.textContent = t; bEl.setAttribute('aria-label', this.playing ? 'BGM 일시정지' : 'BGM 재생'); }
+    if (mEl) { const t = this.prefs.muted ? '🔇' : '🔊'; if (mEl.textContent !== t) mEl.textContent = t; mEl.setAttribute('aria-label', this.prefs.muted ? 'BGM 음소거 해제' : 'BGM 음소거'); }
+    if (vEl && document.activeElement !== vEl) vEl.value = String(this.effVolume());
+  }
+};
+
+/* ---------------- 전섭(글로벌) 실시간 동기화 ---------------- */
+const GLOBAL = {
+  db: null, mode: 'init', sqlNeeded: false, verified: false, pin: '',
+  channel: null, seen: new Set(), gifts: new Set(), revision: 0,
+  connecting: false, retryTimer: null, lastPublishAt: 0, _lastFailToast: 0, _lastFail: '',
+  init() {
+    try { const raw = localStorage.getItem(GLOBAL_SEEN_KEY); if (raw) JSON.parse(raw).forEach((x) => this.seen.add(String(x))); } catch (e) {}
+    try { const raw = localStorage.getItem(GLOBAL_GIFTS_KEY); if (raw) JSON.parse(raw).forEach((x) => this.gifts.add(String(x))); } catch (e) {}
+    UI.globalBroadcast = true;
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === GLOBAL_EVENT_LS && ev.newValue) {
+        try { const o = JSON.parse(ev.newValue); if (o && o.kind) this.applyGlobal(o.kind, (o.payload || {}), { fromTab: true }); } catch (e) {}
+      }
+    });
+    window.addEventListener('online', () => { if (this.mode !== 'cloud') this.connect(); });
+    this.connect();
+  },
+  saveSeen() { try { localStorage.setItem(GLOBAL_SEEN_KEY, JSON.stringify(Array.from(this.seen).slice(-140))); } catch (e) {} },
+  saveGifts() { try { localStorage.setItem(GLOBAL_GIFTS_KEY, JSON.stringify(Array.from(this.gifts).slice(-100))); } catch (e) {} },
+  statusText() {
+    if (this.mode === 'cloud') return '🌐 전섭 실시간 연결됨 (Supabase)' + (this.verified ? ' · 관리자 인증됨' : '');
+    if (this.sqlNeeded) return '⚠️ Supabase 테이블이 아직 없어요 — supabase_fishing_setup.sql을 SQL Editor에서 실행하면 전섭 라이브 ON! (지금은 내 화면/같은 기기에만 적용)';
+    if (this.mode === 'init') return '🌐 전섭 연결 확인 중…';
+    return '📴 오프라인 모드 — 내 화면/같은 기기에만 적용돼요';
+  },
+  async connect() {
+    if (this.connecting || this.mode === 'cloud') return;
+    const cfg = supabaseConfig();
+    if (!cfg.url || !cfg.key) { this.mode = 'local'; this.refreshAdminStatus(); return; }
+    if (!(window.supabase && window.supabase.createClient)) { this.mode = 'local'; this.refreshAdminStatus(); return; }
+    this.connecting = true;
+    try {
+      if (!this.db) this.db = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+      const { data, error } = await this.db.from('fishing_global_state').select('*').eq('id', 1).maybeSingle();
+      if (error) {
+        const missing = error.code === 'PGRST205' || error.code === '42P01' || /Could not find the table|does not exist/i.test(error.message || '');
+        this.sqlNeeded = missing; this.mode = 'local';
+        if (!missing) this.scheduleRetry();
+        this.connecting = false; this.refreshAdminStatus(); return;
+      }
+      this.sqlNeeded = false; this.mode = 'cloud';
+      if (data) this.applyStateRow(data);
+      await this.backfillEvents();
+      this.subscribe();
+    } catch (e) { this.mode = 'local'; this.scheduleRetry(); }
+    this.connecting = false; this.refreshAdminStatus();
+  },
+  scheduleRetry() { clearTimeout(this.retryTimer); this.retryTimer = setTimeout(() => { if (this.mode !== 'cloud') this.connect(); }, 45000); },
+  subscribe() {
+    if (this.channel || !this.db) return;
+    this.channel = this.db.channel('fishing_global_v1')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'fishing_global_events' }, (payload) => { if (payload && payload.new) this.onEventRow(payload.new); })
+      .subscribe((status) => {
+        /* 채널 join이 끝나기 전에 발행된 이벤트를 놓치지 않게 join 직후 한 번 더 따라잡아요 */
+        if (status === 'SUBSCRIBED') this.backfillEvents();
+      });
+  },
+  async backfillEvents() {
+    try {
+      const since = new Date(Date.now() - 2 * 3600 * 1000).toISOString();
+      const { data, error } = await this.db.from('fishing_global_events').select('*').gte('created_at', since).order('id', { ascending: true }).limit(80);
+      if (error || !Array.isArray(data)) return;
+      data.forEach((row) => this.onEventRow(row, { backfill: true }));
+    } catch (e) {}
+  },
+  /* 접속 시 지속 상태(어드밴즈·전광판·등급·BGM) 복원 */
+  applyStateRow(row) {
+    if (!row) return;
+    this.revision = Number(row.revision) || 0;
+    try {
+      const ab = row.abuse || {};
+      const active = !!(ab.luckMax || ab.godLine || ab.infiniteCoins || ab.fever || Number(ab.sellMult) > 1);
+      if (active) {
+        applyAbuseFromRemote(ab, true);
+        if (typeof updateBuffStripIfNeeded === 'function') updateBuffStripIfNeeded();
+        if (typeof updateAllUI === 'function') updateAllUI();
+      }
+      const t = row.ticker || {};
+      if (t && (t.enabled || String(t.text || '').trim())) applyTickerFromRemote(t, true);
+      if (row.rarity && row.rarity.weights) { applyRarityConfigToAdmin(row.rarity, true); if (typeof updateAllUI === 'function') updateAllUI(); }
+      if (row.bgm && row.bgm.updatedAt) BGM.applyConfig(row.bgm, { from: 'state' });
+      if (typeof updateTickerUI === 'function') updateTickerUI();
+    } catch (e) { console.warn('[GLOBAL] state apply', e); }
+  },
+  onEventRow(row, opts) {
+    if (!row || !row.event_id) return;
+    const eid = String(row.event_id);
+    if (this.seen.has(eid)) return;
+    this.seen.add(eid); this.saveSeen();
+    const payload = Object.assign({}, row.payload || {});
+    if (!payload.eventId) payload.eventId = eid;
+    if (!payload.from) payload.from = row.sender || '전섭 어드민';
+    this.applyGlobal(row.kind, payload, Object.assign({}, opts || {}, { createdAt: row.created_at }));
+  },
+  applyGlobal(kind, p, opts) {
+    p = p || {}; opts = opts || {};
+    const ageMs = opts.createdAt ? (Date.now() - new Date(opts.createdAt).getTime()) : 0;
+    try {
+      if (kind === 'abuse') {
+        if (!p.abuse) return;
+        applyAbuseFromRemote(p.abuse, true);
+        roomSyncAbuse(normalizeAbuse(p.abuse));
+        if (typeof updateBuffStripIfNeeded === 'function') updateBuffStripIfNeeded();
+        if (typeof updateAllUI === 'function') updateAllUI();
+        if (isAdminOpen() && typeof renderAdminPanel === 'function') renderAdminPanel();
+      } else if (kind === 'allClear') {
+        const def = normalizeAbuse({});
+        applyAbuseFromRemote(def, true);
+        roomSyncAbuse(def);
+        if (typeof dismissEmergencyNotice === 'function') dismissEmergencyNotice();
+        if (!opts.silent) { showToast('🛑 전섭 모든 어드밴즈가 해제됐어요.', 'warn'); }
+        if (typeof updateAllUI === 'function') updateAllUI();
+      } else if (kind === 'notice') {
+        if (opts.backfill && ageMs > 90000) return;
+        if (typeof showEmergencyNotice === 'function') showEmergencyNotice(String(p.text || '').slice(0, 120), clamp(Number(p.duration) || 8000, 3000, 20000), p.from || '전섭 어드민');
+      } else if (kind === 'ticker') {
+        if (!p.ticker) return;
+        applyTickerFromRemote(p.ticker, true);
+        if (MP.status === 'host') { ROOM.ticker = { enabled: !!p.ticker.enabled && !!String(p.ticker.text || '').trim(), text: String(p.ticker.text || '').slice(0, 140) }; broadcastEvent({ type: 'ticker', ticker: ROOM.ticker }); }
+        if (typeof updateAllUI === 'function') updateAllUI();
+      } else if (kind === 'rarity') {
+        if (!p.rarity) return;
+        applyRarityConfigToAdmin(p.rarity, true);
+        if (MP.status === 'host') { ROOM.rarity = { weights: Object.assign({}, p.rarity.weights), prices: Object.assign({}, p.rarity.prices) }; broadcastEvent({ type: 'rarityConfig', rarity: ROOM.rarity }); }
+        if (typeof updateAllUI === 'function') updateAllUI();
+        if (isAdminOpen() && typeof renderAdminPanel === 'function') renderAdminPanel();
+      } else if (kind === 'coinGift') {
+        const eid = String(p.eventId || ('gift_' + (p.amount || 0) + '_' + (p.at || 0)));
+        if (this.gifts.has(eid)) return;
+        this.gifts.add(eid); this.saveGifts();
+        if (typeof handleCoinGift === 'function') handleCoinGift(clamp(Math.round(Number(p.amount) || 0), 1, 10000000), p.from || '전섭 어드민');
+      } else if (kind === 'spawn') {
+        if (!p.spawn || !p.spawn.id || ROOM.boss) return;
+        if (p.spawn.endsAt && p.spawn.endsAt <= Date.now()) return;
+        if (MP.status === 'client') { if (!SPAWN || SPAWN.id !== p.spawn.id) applySpawnLocal(p.spawn, { sync: true }); return; }
+        if (SPAWN && SPAWN.id === p.spawn.id) return;
+        if (MP.status === 'host') hostSetSpawn(p.spawn);
+        else applySpawnLocal(p.spawn, { sync: !!opts.backfill });
+      } else if (kind === 'bossRequest') {
+        if (MP.status === 'client' || ROOM.boss) return;
+        if (opts.backfill && ageMs > 60000) return;
+        const type = BOSS_TYPES.includes(p.bossType) ? p.bossType : pick(BOSS_TYPES);
+        startBossHost(type, { forced: true });
+      } else if (kind === 'bgm') {
+        if (p.bgm) BGM.applyConfig(p.bgm, { from: 'global' });
+      }
+    } catch (e) { console.warn('[GLOBAL] apply', kind, e); }
+  },
+  /* 전섭으로 발행 (내 화면/방에는 이미 적용된 뒤 호출돼요) */
+  async publish(kind, payload) {
+    const p = Object.assign({}, payload || {});
+    if (!p.eventId) p.eventId = 'g_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    const eid = p.eventId;
+    /* 같은 브라우저의 다른 탭에도 신호 */
+    try { localStorage.setItem(GLOBAL_EVENT_LS, JSON.stringify({ kind, payload: Object.assign({}, p, { from: state.name || '어드민' }), at: Date.now() })); } catch (e) {}
+    if (UI.globalBroadcast === false) return { ok: false, error: 'off' };
+    if (this.mode !== 'cloud' || !this.db) {
+      if (this.sqlNeeded) this.publishFail('전섭 테이블 미설치 — supabase_fishing_setup.sql 실행 후 전섭 라이브!');
+      return { ok: false, error: 'local' };
+    }
+    /* 내가 보낸 이벤트가 Realtime으로 되돌아와 두 번 적용되지 않게 미리 기록 */
+    this.seen.add(eid); this.saveSeen();
+    const pin = this.pin || UI.adminPin || ADMIN.pin;
+    try {
+      const { data, error } = await this.db.rpc('fishing_admin_publish', { p_pin: String(pin), p_kind: kind, p_payload: p, p_sender: state.name || '어드민' });
+      if (error) { this.publishFail('전섭 발행 실패: ' + (error.message || error.code)); return { ok: false, error: error.message || error.code }; }
+      if (data && data.ok) { this.verified = true; this.lastPublishAt = Date.now(); this.refreshAdminStatus(); return { ok: true, eventId: eid }; }
+      const err = (data && data.error) || 'unknown';
+      if (err === 'locked') this.publishFail('전섭 관리자 PIN이 5회 틀려 60초 잠겼어요.');
+      else if (err === 'bad_pin') this.publishFail('전섭 관리자 PIN이 서버와 달라요 — 기본 1217, 바꿨다면 새 PIN으로 관리자 인증을 다시 해 주세요.');
+      else this.publishFail('전섭 발행 실패: ' + err);
+      return { ok: false, error: err };
+    } catch (e) { this.publishFail('전섭 네트워크 오류로 이 화면/방에만 적용됐어요.'); return { ok: false, error: 'network' }; }
+  },
+  publishFail(msg, ms) {
+    const now = Date.now();
+    if (this._lastFail === msg && now - this._lastFailToast < 8000) return;
+    this._lastFail = msg; this._lastFailToast = now;
+    showToast('🌐 ' + msg, 'warn');
+    this.refreshAdminStatus();
+  },
+  async verifyAdmin(pin) {
+    this.pin = String(pin || '').trim();
+    if (this.mode !== 'cloud' || !this.db) { this.verified = false; this.refreshAdminStatus(); return false; }
+    try {
+      const { data, error } = await this.db.rpc('fishing_admin_verify', { p_pin: this.pin });
+      this.verified = !error && !!data;
+    } catch (e) { this.verified = false; }
+    this.refreshAdminStatus();
+    return this.verified;
+  },
+  async changePin(oldPin, newPin) {
+    if (this.mode !== 'cloud' || !this.db) return { ok: false, error: 'local' };
+    try {
+      const { data, error } = await this.db.rpc('fishing_admin_set_pin', { p_old: String(oldPin), p_new: String(newPin) });
+      if (error) return { ok: false, error: error.message || error.code };
+      if (data && data.ok) { this.pin = String(newPin); return { ok: true }; }
+      return { ok: false, error: (data && data.error) || 'unknown' };
+    } catch (e) { return { ok: false, error: 'network' }; }
+  },
+  refreshAdminStatus() {
+    const gm = document.getElementById('admGlobalMsg'); if (gm) gm.textContent = this.statusText();
+    const note = document.getElementById('admGlobalNote');
+    if (note) note.textContent = this.mode === 'cloud' ? (this.verified ? '🌐 전섭 인증됨 · 사이트 전체에 적용돼요' : '🌐 전섭 연결됨 · 전섭 PIN은 처음 발행할 때 확인해요') : (this.sqlNeeded ? '⚠️ SQL 미실행 — 내 화면/방에만 적용' : (this.mode === 'init' ? '연결 확인 중…' : '오프라인 — 내 화면/방에만 적용'));
+  }
+};
+
+function isAdminOpen() { const m = $('adminModal'); return !!(m && m.classList.contains('show')); }
+function roomSyncAbuse(a) {
+  if (MP.status === 'host') { ROOM.abuse = normalizeAbuse(a); broadcastEvent({ type: 'abuse', abuse: ROOM.abuse }); }
+  else if (MP.status === 'offline') ROOM.abuse = normalizeAbuse(a);
+}
+function globalPublish(kind, payload) {
+  if (UI.globalBroadcast === false) return;
+  if (typeof GLOBAL === 'undefined') return;
+  GLOBAL.publish(kind, payload);
+}
+
+/* ---------------- 관리자 BGM 패널 ---------------- */
+function adminBgmDraft() {
+  const on = $('admBgmOn') ? $('admBgmOn').classList.contains('on') : false;
+  const loop = $('admgLoop') ? $('admgLoop').classList.contains('on') : true;
+  return normalizeBgm({
+    on,
+    title: $('admBgmTitle') ? $('admBgmTitle').value : '',
+    artist: $('admBgmArtist') ? $('admBgmArtist').value : '',
+    url: $('admBgmUrl') ? $('admBgmUrl').value : '',
+    youtube: $('admBgmYoutube') ? $('admBgmYoutube').value : '',
+    volume: $('admBgmVolume') ? $('admBgmVolume').value : 55,
+    loop
+  });
+}
+function adminBgmFormSig() { return JSON.stringify([BGM.cfg.on, BGM.cfg.title, BGM.cfg.artist, BGM.cfg.url, BGM.cfg.youtube, BGM.cfg.volume, BGM.cfg.loop]); }
+function renderAdminBgmForm(force) {
+  const sig = adminBgmFormSig();
+  if (!force && UI.bgmFormSig === sig) { renderAdminBgmMsg(); return; }
+  UI.bgmFormSig = sig;
+  const c = BGM.cfg;
+  const set = (id, v) => { const el = $(id); if (el && document.activeElement !== el) el.value = v; };
+  set('admBgmTitle', c.title || ''); set('admBgmArtist', c.artist || '');
+  set('admBgmUrl', c.url || ''); set('admBgmYoutube', c.youtube || '');
+  set('admBgmVolume', c.volume);
+  const vv = $('admBgmVolumeVal'); if (vv) vv.textContent = (c.volume || 0) + '%';
+  const onBtn = $('admBgmOn'); if (onBtn) onBtn.classList.toggle('on', !!c.on);
+  const lb = $('admgLoop'); if (lb) lb.classList.toggle('on', c.loop !== false);
+  renderAdminBgmMsg();
+}
+function renderAdminBgmMsg() {
+  const msg = $('admBgmMsg'); if (!msg) return;
+  const c = BGM.cfg, kind = BGM.sourceKind(c);
+  if (BGM.previewing) { msg.textContent = '🎧 미리듣기 중 — 멈추려면 「미리듣기」를 한 번 더 누르세요.'; return; }
+  if (!c.on || kind === 'none') { msg.textContent = '지금 전섭 BGM: ⏹ 꺼짐'; return; }
+  msg.textContent = '지금 전섭 BGM: 🎵 ' + (c.title || (kind === 'youtube' ? 'YouTube BGM' : '제목 없음')) + (c.artist ? ' — ' + c.artist : '') + ' · 볼륨 ' + c.volume + '%' + (c.loop !== false ? ' · 반복' : '') + (BGM.playing ? ' · 내 화면 재생 중' : (BGM.blocked ? ' · 내 화면은 탭하면 재생' : ''));
+}
+function adminBgmApply() {
+  const draft = adminBgmDraft();
+  const kind = BGM.sourceKind(draft);
+  if (draft.on && kind === 'none') { showToast('🎵 BGM을 켜려면 직접 오디오 URL(https://…) 또는 YouTube 링크를 넣어 주세요.', 'warn'); return; }
+  if (draft.url && !/^https?:\/\/\S+$/i.test(draft.url)) { showToast('🎵 오디오 URL은 https:// 로 시작하는 주소를 넣어 주세요.', 'warn'); return; }
+  draft.updatedAt = Date.now();
+  BGM.previewing = false;
+  BGM.applyConfig(draft, { from: 'admin' });
+  UI.bgmFormSig = adminBgmFormSig();
+  renderAdminBgmMsg();
+  globalPublish('bgm', { bgm: draft });
+  Sound.adminHit();
+  showToast(draft.on ? '🎵 BGM을 적용했어요 — 접속한 모두에게 흘러나와요!' : '⏹ BGM을 껐어요.', draft.on ? 'good' : 'info');
+}
+function adminBgmStop() {
+  const c = normalizeBgm(Object.assign({}, BGM.cfg, { on: false, updatedAt: Date.now() }));
+  BGM.previewing = false;
+  BGM.applyConfig(c, { from: 'admin' });
+  UI.bgmFormSig = adminBgmFormSig();
+  renderAdminBgmForm(true);
+  globalPublish('bgm', { bgm: c });
+  Sound.ui();
+  showToast('⏹ 전섭 BGM을 중지했어요.', 'info');
+}
+
 /* ---------------- 초기화 / 메인 루프 ---------------- */
 function resizeAll() { try { resizeSea(); } catch (e) {} }
 function startFromUrl() {
@@ -5496,6 +6288,7 @@ function initApp() {
   updateSoundFromState();
   updateHUD(); updateSpawnUI(); updateBossUI(); updateBuffStripIfNeeded();
   bindCoreEvents(); bindKeyboard();
+  try { BGM.init(); GLOBAL.init(); } catch (e) { console.warn('bgm/global init', e); }
   window.addEventListener('resize', () => { clearTimeout(window._rszT); window._rszT = setTimeout(resizeAll, 120); });
   window.addEventListener('orientationchange', () => setTimeout(resizeAll, 250));
   if (typeof document !== 'undefined' && window.visualViewport) { try { window.visualViewport.addEventListener('resize', () => { clearTimeout(window._rszT); window._rszT = setTimeout(resizeAll, 150); }); } catch (e) {} }
