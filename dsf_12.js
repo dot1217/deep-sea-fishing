@@ -36,13 +36,14 @@ function defaultSchedName(p) {
   if (p.type === 'mode') { const d = (p.modes || []).length ? MODE_DEFS.find((x) => x.key === p.modes[0]) : null; return d ? '🎭 ' + d.name + ' 타임' : '🎭 전섭 모드 타임'; }
   if (p.type === 'fish') return ({ rain: '🌈 디바인+ 비', divine5: '✨ 디바인+ 5마리', burst10: '💥 10연발 폭격', chest3: '🎁 황금 보물상자 ×3' }[p.fishPreset]) || '🐟 물고기 폭격';
   if (p.type === 'notice') return '📢 ' + String(p.text || '공지 이벤트').slice(0, 24);
+  if (p.type === 'seq') return '⚡ 저장된 순서 시작';
   return '⏱ 이벤트';
 }
 function normalizeEventSched(s) {
   if (!s || typeof s !== 'object') return null;
   const at = Math.round(Number(s.at) || 0);
   if (!at || !isFinite(at) || at < 1000000000000) return null;
-  const type = ['raid', 'mode', 'fish', 'notice'].includes(s.type) ? s.type : 'raid';
+  const type = ['raid', 'mode', 'fish', 'notice', 'seq'].includes(s.type) ? s.type : 'raid';
   const out = {
     id: String(s.id || ('ev_' + at.toString(36))).slice(0, 40),
     name: String(s.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40),
@@ -61,6 +62,8 @@ function normalizeEventSched(s) {
     out.fishPreset = ['rain', 'divine5', 'burst10', 'chest3'].includes(s.fishPreset) ? s.fishPreset : 'rain';
   } else if (type === 'notice') {
     out.text = String(s.text || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 100);
+  } else if (type === 'seq') {
+    out.seqId = String(s.seqId || '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 60);
   }
   if (!out.name) out.name = defaultSchedName(out);
   return out;
@@ -175,7 +178,7 @@ function divinePool() { return CAST_FISH.filter((f) => DIVINE_PLUS.includes(f.ra
 function schedSpawnSpecs(specs) {
   specs = (specs || []).filter((s) => s && s.id); if (!specs.length) return 0;
   if (ROOM.boss || (typeof RAID !== 'undefined' && RAID.active)) return 0;
-  const caps = specs.slice(0, MAX_SPAWNS);
+  const caps = specs;
   /* 모든 기기가 같은 이벤트를 각자 자기 바다에 소환 (전섭 동시 발동, 중복 소환 없음) */
   caps.forEach((spec) => { try { applySpawnLocal(spec, { sync: false }); } catch (e) {} });
   try { updateAllUI(); } catch (e) {}
@@ -260,6 +263,19 @@ function executeSchedEvent(s, occ) {
     addFeed('⏱ <b>이벤트 시작!</b> 🐟 ' + esc(nm));
     return;
   }
+  if (s.type === 'seq') {
+    const list = (typeof seqSavedLoadAll === 'function') ? seqSavedLoadAll() : [];
+    const it = list.find((x) => x.id === s.seqId);
+    if (!it) {
+      showToast('⚠️ 예약된 저장 순서를 찾을 수 없어요 — 삭제됐거나 이 기기에 없는 순서예요.', 'warn');
+      addFeed('⚠️ <b>이벤트 실패</b> ' + esc(nm) + ' — 저장된 순서를 찾을 수 없어요.');
+      return;
+    }
+    addFeed('⏱ <b>이벤트 시작!</b> ⚡ 저장된 순서 「' + esc(it.name) + '」');
+    if (typeof seqSavedAct === 'function') seqSavedAct('run', it.id);
+    else showToast('⚠️ 순서 실행 모듈을 찾을 수 없어요.', 'warn');
+    return;
+  }
   if (s.type === 'notice') {
     const txt = s.text || nm;
     if (typeof showEmergencyNotice === 'function') showEmergencyNotice(txt, 8000, from);
@@ -320,9 +336,10 @@ function schedPanelHTML(scope) {
     + '<div class="sched-now"><b data-sched="nowChip">⏱ 예약된 이벤트 없음</b></div>'
     + '<div class="hack-row"><input class="hack-input" data-sched="name" type="text" maxlength="40" placeholder="이벤트 이름 (예: 🐙 크라켄 습격!)" style="flex:1;min-width:150px"></div>'
     + '<div class="hack-row">'
-    + '<select class="hack-input" data-sched="type" aria-label="이벤트 종류"><option value="raid">🐙 전섭 레이드</option><option value="mode">🎭 전섭 모드</option><option value="fish">🐟 물고기 폭격</option><option value="notice">📢 공지 이벤트</option></select>'
+    + '<select class="hack-input" data-sched="type" aria-label="이벤트 종류"><option value="raid">🐙 전섭 레이드</option><option value="mode">🎭 전섭 모드</option><option value="fish">🐟 물고기 폭격</option><option value="notice">📢 공지 이벤트</option><option value="seq">⚡ 저장된 순서 시작</option></select>'
     + '<select class="hack-input" data-sched="raid" data-sched-opt="raid" aria-label="레이드 종류">' + raidOpts + '</select>'
     + '<select class="hack-input" data-sched="fishPreset" data-sched-opt="fish" aria-label="물고기 폭격 종류" hidden><option value="rain">🌈 디바인+ 비 15초</option><option value="divine5">✨ 디바인+ 5마리 즉시</option><option value="burst10">💥 10연발 무작위 폭격</option><option value="chest3">🎁 황금 보물상자 ×3</option></select>'
+    + '<select class="hack-input" data-sched="seqId" data-sched-opt="seq" aria-label="실행할 저장 순서" hidden></select>'
     + '<input class="hack-input" data-sched="text" data-sched-opt="notice" type="text" maxlength="100" placeholder="이벤트 공지 문구 (예: 🎉 심해 대축제 시작!)" style="flex:1;min-width:160px" hidden>'
     + '</div>'
     + '<div class="hack-row" data-sched-opt="mode" hidden><div class="seq-chips" data-sched="modeChips">' + modeChips + '</div></div>'
@@ -336,10 +353,23 @@ function schedPanelHTML(scope) {
     + '<div class="hack-row">'
     + '<button type="button" class="hack-btn primary" data-sched-act="set">⏱ 이 이벤트 예약하기</button>'
     + '<button type="button" class="hack-btn gold" data-sched-act="now">▶ 지금 바로 시작 (3·2·1)</button>'
+    + '<button type="button" class="hack-btn gold" data-sched-act="seqnow" data-sched-opt="seq" hidden>⚡ 카운트다운 후 저장된 순서 시작</button>'
     + '<button type="button" class="hack-btn danger" data-sched-act="cancel">✖ 예약 취소</button>'
     + '</div>'
     + '<p class="hack-note" data-sched="msg" role="status" aria-live="polite">예약하면 접속한 모든 어부 화면에 「다음 이벤트까지」 카운트다운이 뜨고, 0초에 3·2·1 연출과 함께 자동 시작돼요!</p>'
     + '</div></div>';
+}
+function refreshSchedSeqOptionsAll() {
+  const list = (typeof seqSavedLoadAll === 'function') ? seqSavedLoadAll() : [];
+  document.querySelectorAll('[data-sched="seqId"]').forEach((sel) => {
+    const cur = sel.value;
+    const html = list.length
+      ? list.map((it) => '<option value="' + esc(it.id) + '">⚡ ' + esc(it.name) + ' (' + it.steps.length + '단계)</option>').join('')
+      : '<option value="">— 저장된 순서 없음 (☢ 핵 패널에서 먼저 저장) —</option>';
+    if (sel._sig !== html) { sel.innerHTML = html; sel._sig = html; }
+    if (cur && list.some((it) => it.id === cur)) sel.value = cur;
+    else if (list.length) sel.value = list[0].id;
+  });
 }
 function syncSchedForm(root) {
   if (!root) return;
@@ -348,6 +378,7 @@ function syncSchedForm(root) {
   root.querySelectorAll('[data-sched-opt]').forEach((el) => { el.hidden = el.dataset.schedOpt !== type; });
 }
 function renderSchedPanel() {
+  try { refreshSchedSeqOptionsAll(); } catch (e) {}
   document.querySelectorAll('[data-sched-scope]').forEach((root) => {
     const scope = root.dataset.schedScope, set = SCHED.modePick[scope] || (SCHED.modePick[scope] = new Set());
     root.querySelectorAll('[data-schedmode]').forEach((ch) => ch.classList.toggle('on', set.has(ch.dataset.schedmode)));
@@ -375,7 +406,7 @@ function bindSchedScope(sec) {
     if (!act) return;
     try { Sound.unlock(); } catch (e3) {}
     if (act.dataset.schedAct === 'set') schedFromForm(root, scope, false);
-    else if (act.dataset.schedAct === 'now') schedFromForm(root, scope, true);
+    else if (act.dataset.schedAct === 'now' || act.dataset.schedAct === 'seqnow') schedFromForm(root, scope, true);
     else if (act.dataset.schedAct === 'cancel') schedCancel(scope);
   });
 }
@@ -395,6 +426,14 @@ function schedFromForm(root, scope, isNow) {
     name: String(q('name').value || '').trim().slice(0, 40)
   };
   if (type === 'mode' && !fields.modes.length) { showToast('🎭 이벤트에 켤 모드를 하나 이상 골라 주세요.', 'warn'); schedSetMsg(scope, '⚠️ 모드를 하나 이상 골라 주세요!'); return; }
+  if (type === 'seq') {
+    const sid = q('seqId') ? q('seqId').value : '';
+    const list = (typeof seqSavedLoadAll === 'function') ? seqSavedLoadAll() : [];
+    const it = list.find((x) => x.id === sid);
+    if (!it) { showToast('⚡ 실행할 저장된 순서를 선택해 주세요. (없으면 ☢ 핵 패널 ⚡ 어뷰즈 순서에서 먼저 저장!)', 'warn'); schedSetMsg(scope, '⚠️ 저장된 순서를 먼저 선택해 주세요!'); return; }
+    fields.seqId = it.id;
+    if (!fields.name) fields.name = '⚡ ' + it.name;
+  }
   let delay, every;
   if (isNow) { delay = CD_LEAD; every = 0; }
   else {
@@ -765,6 +804,13 @@ function injectBgmUI() {
 }
 
 /* ---------------- ⚡ 어뷰즈 순서 '대기' 스텝 보강 ---------------- */
+function seqWaitLabel(sec) {
+  sec = Math.max(0, Math.round(Number(sec) || 0));
+  if (sec < 60) return sec + '초';
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  if (h > 0) return h + '시간' + (m ? ' ' + m + '분' : '') + (s ? ' ' + s + '초' : '');
+  return m + '분' + (s ? ' ' + s + '초' : '');
+}
 function hardenSeqWait() {
   if (typeof seqSleep === 'function' && !window.__seqSleepHardened) {
     window.__seqSleepHardened = true;
@@ -780,18 +826,18 @@ function hardenSeqWait() {
     window.execSeqStep = execSeqStep = async function (step, token) {
       if (step && step.type === 'wait') {
         const raw = step.seconds != null ? step.seconds : (step.waitSec != null ? step.waitSec : step.sec);
-        const sec = clamp(Math.round(Number(raw) || 1), 1, 30);
+        const sec = clamp(Math.round(Number(raw) || 1), 1, 2147483);
         const alive = () => !SEQ.abort && token === SEQ.token;
-        seqLogLine('   ⏳ ' + sec + '초 대기…', 'dim');
+        seqLogLine('   ⏳ ' + seqWaitLabel(sec) + ' (' + sec + '초) 대기…', 'dim');
         const t0 = Date.now();
         const iv = setInterval(() => {
           if (!alive()) { clearInterval(iv); return; }
           const left = Math.max(0, Math.ceil((sec * 1000 - (Date.now() - t0)) / 1000));
-          setText('seqRunStatus', '⏳ 대기 중… ' + left + '초 남음');
+          setText('seqRunStatus', '⏳ 대기 중… ' + seqWaitLabel(left) + ' 남음');
         }, 250);
         await seqSleep(sec * 1000, token);
         clearInterval(iv);
-        if (alive()) { seqLogLine('   ⏳ ' + sec + '초 대기 완료', 'ok'); updateSeqRunUI(); }
+        if (alive()) { seqLogLine('   ⏳ ' + seqWaitLabel(sec) + ' 대기 완료', 'ok'); updateSeqRunUI(); }
         return;
       }
       return _origExec(step, token);

@@ -114,13 +114,13 @@ function addSeqStepFromBuilder() {
   } else if (type === 'fish') {
     const fishIds = Array.from(HACK.seqPick);
     if (!fishIds.length) { showToast('뿌릴 물고기를 하나 이상 선택해 주세요.', 'warn'); return; }
-    step = { type: 'fish', fishIds: fishIds.slice(0, MAX_SPAWNS) };
+    step = { type: 'fish', fishIds: fishIds };
   } else if (type === 'mode') {
     const modes = Array.from(HACK.seqModePick);
     if (!modes.length) { showToast('켤/끌 모드를 하나 이상 선택해 주세요.', 'warn'); return; }
     step = { type: 'mode', modes, on: $('seqModeAction').value !== 'off' };
   } else if (type === 'wait') {
-    const seconds = clamp(Math.round(Number($('seqWaitSec').value) || 1), 1, 30);
+    const seconds = clamp(Math.round(Number($('seqWaitSec').value) || 1), 1, 2147483);
     step = { type: 'wait', seconds };
   }
   if (!step) return;
@@ -209,7 +209,7 @@ async function execSeqStep(step, token) {
         await seqSleep(1000, token);
       }
     } else {
-      const ids = (step.fishIds || []).filter((id) => FISH_MAP[id]).slice(0, MAX_SPAWNS);
+      const ids = (step.fishIds || []).filter((id) => FISH_MAP[id]);
       if (ROOM.boss || (typeof RAID !== 'undefined' && RAID.active)) seqLogLine('   ⚠️ 보스/레이드 중이라 물고기 소환을 건너뜀', 'warn');
       else if (ids.length) {
         const specs = ids.map((id) => createSpawnSpec({ fishId: id, source: 'admin' }));
@@ -226,7 +226,7 @@ async function execSeqStep(step, token) {
     seqLogLine('   🎭 모드 ' + (step.on ? 'ON: ' : 'OFF: ') + (step.modes || []).join(', '), 'ok');
     await seqSleep(350, token);
   } else if (step.type === 'wait') {
-    const sec = clamp(Number(step.seconds) || 1, 1, 30);
+    const sec = clamp(Number(step.seconds) || 1, 1, 2147483);
     seqLogLine('   ⏳ ' + sec + '초 대기…', 'dim');
     await seqSleep(sec * 1000, token);
   }

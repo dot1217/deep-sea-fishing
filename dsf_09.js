@@ -856,11 +856,7 @@ function hackSpawnMany(specs) {
   if (!specs.length) return 0;
   if (ROOM.boss) { showToast('👑 보스 레이드 중에는 출현어를 소환할 수 없어요! 보스부터 정리해 주세요.', 'warn'); return 0; }
   if (typeof RAID !== 'undefined' && RAID.active) { showToast('🌐 전섭 레이드 중에는 출현어가 잠시 숨어요!', 'warn'); return 0; }
-  const capped = specs.slice(0, MAX_SPAWNS);
-  if (MP.status !== 'client' && (ROOM.spawns || []).length + capped.length > MAX_SPAWNS) {
-    hostClearSpawn('adminClear');
-    globalPublish('spawn', { clear: true });
-  }
+  const capped = specs;
   try { Sound.adminHit(); } catch (e) {}
   capped.forEach((spec) => {
     if (MP.status === 'client') sendToHost({ t: 'adminRelay', payload: { kind: 'spawn', spawn: spec } });
@@ -874,7 +870,7 @@ function hackSpawnMany(specs) {
 function hackBombSelected() {
   const ids = Array.from(HACK.bombPick);
   if (!ids.length) { showToast('먼저 소환할 물고기를 선택해 주세요!', 'warn'); return; }
-  const specs = ids.slice(0, MAX_SPAWNS).map((id) => createSpawnSpec({ fishId: id, source: 'admin' }));
+  const specs = ids.map((id) => createSpawnSpec({ fishId: id, source: 'admin' }));
   const n = hackSpawnMany(specs);
   if (n) { showToast('🎯 선택한 물고기 ' + n + '마리 소환!!', 'good'); startFlash('prism'); }
   updateBombStatus();
@@ -943,7 +939,7 @@ function updateBombStatus() {
   const n = liveSpawns().length;
   const rainLeft = HACK.rainEndAt > Date.now() ? Math.ceil((HACK.rainEndAt - Date.now()) / 1000) : 0;
   const fh = HACK.forceHighUntil > Date.now() ? Math.ceil((HACK.forceHighUntil - Date.now()) / 1000) : 0;
-  el.textContent = '🐟 바다에 출현어 ' + n + '마리 / 최대 ' + MAX_SPAWNS + (rainLeft ? ' · 🌈 디바인+ 비 ' + rainLeft + '초' : '') + (fh ? ' · 🎯 100% 신규/디바인+ ' + fh + '초' : '');
+  el.textContent = '🐟 바다에 출현어 ' + n + '마리' + (rainLeft ? ' · 🌈 디바인+ 비 ' + rainLeft + '초' : '') + (fh ? ' · 🎯 100% 신규/디바인+ ' + fh + '초' : '');
   const rb = $('bombDivineRain'); if (rb) rb.classList.toggle('on', rainLeft > 0);
   const fb = $('bombForceHigh'); if (fb) fb.classList.toggle('on', fh > 0);
 }

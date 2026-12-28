@@ -22,10 +22,6 @@ function hostSetSpawn(spawn) {
   const list = ROOM.spawns || (ROOM.spawns = []);
   const idx = list.findIndex((s) => s.id === spawn.id);
   if (idx >= 0) { list[idx] = clone(spawn); return true; }
-  if (list.length >= MAX_SPAWNS) {
-    if (typeof showToast === 'function') showToast('🌊 출현어가 너무 많아요! 바다에는 최대 ' + MAX_SPAWNS + '마리까지 떠 있을 수 있어요.', 'warn');
-    return false;
-  }
   list.push(clone(spawn));
   if (MP.status === 'host') broadcastEvent({ type: 'spawn', spawn: clone(spawn) });
   else if (MP.status === 'offline') handleEvent({ type: 'spawn', spawn: clone(spawn) });
@@ -86,7 +82,6 @@ const GAME = {
    SPAWNS 배열이 원본 — 여러 마리를 연속 소환해도 각자 독립 id·유영 경로·claim·만료를 가져요.
    예전 코드/테스트 호환용으로 SPAWN 은 '조준 중인 출현어 || 가장 최근 출현어'를 돌려주는 읽기 전용 getter예요. */
 let SPAWNS = [];
-const MAX_SPAWNS = 16;
 function spawnById(id) { return id ? (SPAWNS.find((s) => s.id === id) || null) : null; }
 function roomSpawnById(id) { return id ? ((ROOM.spawns || []).find((s) => s.id === id) || null) : null; }
 function liveSpawns(now) { const t = now || Date.now(); return SPAWNS.filter((s) => s.endsAt > t); }
@@ -303,7 +298,6 @@ function applySpawnLocal(spawn, ev) {
     if (typeof updateSpawnUI === 'function') updateSpawnUI();
     return;
   }
-  if (SPAWNS.length >= MAX_SPAWNS) SPAWNS.shift(); /* 클라이언트도 안전 상한 유지 */
   const sp = clone(spawn);
   SPAWNS.push(sp);
   if (MP.status !== 'client') {
