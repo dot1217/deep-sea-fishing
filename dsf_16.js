@@ -53,7 +53,10 @@ window.startFight = function (perfect) {
     const d = FISCH_V35_RARITY[rar] || FISCH_V35_RARITY.common;
     const rodP = (typeof rodPower === 'function') ? rodPower() : 1;
     const god = !!(typeof ABUSE !== 'undefined' && ABUSE.godLine);
-    let barW = clamp(0.135 + rodP * 0.082, 0.15, 0.34);
+    /* 🌊 v3.5.2 얕은 수심 보정: zone 3(심연 해구) 어종이 500m보다 얕게 걸렸을 때만 ease<1 (110m→0.25). 500m 이상·zone 0~2는 ease=1 그대로. */
+    const ease = (typeof shallowWaterEase === 'function') ? shallowWaterEase(fish, GAME.castTargetDepth) : 1;
+    const soft = 1 - ease;
+    let barW = clamp((0.135 + rodP * 0.082) * (1 + soft * 0.2), 0.15, 0.34);
     if (god) barW = Math.min(0.42, barW * 1.35);
     const sp0 = FISCH_V35_START;
     f.fisch = true;
@@ -65,13 +68,14 @@ window.startFight = function (perfect) {
     f.barMax = 0.95 + Math.min(0.35, (rodP - 1) * 0.28);
     f.barResp = 7.5 + Math.min(4, (rodP - 1) * 3.2) + (god ? 3 : 0);
     f.fishPos = rnd(0.12, 0.88); f.fishDir = Math.random() < 0.5 ? -1 : 1;
-    f.fishSpeed = d.speed * (0.94 + (Number(fish.sp.speed) || 1) * 0.06);
+    f.fishSpeed = d.speed * (0.94 + (Number(fish.sp.speed) || 1) * 0.06) * (1 - soft * 0.45);
     f.turnMin = d.turnMin; f.turnMax = d.turnMax; f.burst = d.burst;
     /* updateFight(now)의 now는 mainLoop의 Date.now() 기준(ms) — 동일 시계로 맞춤 */
     f.nextTurnAt = Date.now() + Math.max(650, rnd(d.turnMin, d.turnMax) * 1000);
     f.burstUntil = 0; f.aligned = false; f._alignedPrev = false;
-    f.catchRate = 0.165 * upgReelMul() * rodP;
-    f.dropRate = god ? 0 : (0.05 + idx * 0.0055);
+    f.catchRate = 0.165 * upgReelMul() * rodP * (1 + soft * 0.8);
+    f.dropRate = (god ? 0 : (0.05 + idx * 0.0055)) * ease;
+    f.shallowEase = ease;
     f.combo = 0; f.god = god;
     f.lastBubbleAt = 0; f.lastSinkFxAt = 0; f.lastSinkSfxAt = 0; f.lastClickAt = 0; f.lastCatchFxAt = 0;
     GAME.lureDepth = f.startDepth * (1 - f.progress);
@@ -166,6 +170,18 @@ window.updateFight = function (now, dt) {
   if (f.progress >= 1) { f.progress = 1; finishCatch(); }
 };
 
+/* 🌊 v3.5.2 — 파이트 HUD 상단에 '얕은 수심 보정' 배지 (ease<1일 때만 표시) */
+(function v352ShallowBadge() {
+  try {
+    const top = document.querySelector('#fischWrap .fisch-top');
+    if (!top || $('fischShallowBadge')) return;
+    const el = document.createElement('span');
+    el.id = 'fischShallowBadge'; el.className = 'fisch-shallow';
+    el.textContent = '🌊 얕은 수심 보정'; el.hidden = true;
+    el.title = '심연 해구(500m) 어종이 얕은 수심에서 걸려 약해졌어요!';
+    top.insertBefore(el, $('fischPct') || null);
+  } catch (e) {}
+})();
 function updateFischUIv35(now) {
   const f = GAME.fight;
   const fischWrap = $('fischWrap'), tensionRow = $('tensionRow');
@@ -177,6 +193,9 @@ function updateFischUIv35(now) {
   if (!isFight) return;
   const sp = GAME.fish ? GAME.fish.sp : null;
   const m = GAME.fish ? rarityMeta(GAME.fish.rarity) : rarityMeta('common');
+  const shallow = Number.isFinite(f.shallowEase) && f.shallowEase < 0.999;
+  const shEl = $('fischShallowBadge'); if (shEl) shEl.hidden = !shallow;
+  const fishTop = fischWrap.querySelector('.fisch-top'); if (fishTop) fishTop.classList.toggle('has-shallow', shallow);
   const bw = clamp(f.barW, 0.05, 0.9);
   const left = clamp(f.barPos - bw / 2, 0, 1 - bw) * 100;
   const bar = $('fischBar'); if (bar) { bar.style.width = (bw * 100) + '%'; bar.style.left = left + '%'; }
@@ -195,7 +214,7 @@ function updateFischUIv35(now) {
   }
   const pct = Math.round(clamp(f.progress, 0, 1) * 100);
   setText('fischPct', pct + '%');
-  setText('fischStatus', f.aligned ? ('✨ 막대 안에 물고기! 끌어올리는 중' + (f.combo > 1 ? ' · 콤보 ×' + Math.floor(f.combo) : '')) : (f.god ? '🧵 갓라인 ON — 놓쳐도 진행도가 줄지 않아요!' : '💨 안 닿는 중! 물고기가 물속 깊은 곳으로 가라앉고 있어요'));
+  setText('fischStatus', (f.aligned ? ('✨ 막대 안에 물고기! 끌어올리는 중' + (f.combo > 1 ? ' · 콤보 ×' + Math.floor(f.combo) : '')) : (f.god ? '🧵 갓라인 ON — 놓쳐도 진행도가 줄지 않아요!' : '💨 안 닿는 중! 물고기가 물속 깊은 곳으로 가라앉고 있어요')) + (shallow ? ' · 🌊 얕은 수심 보정' : ''));
   setText('dockState', 'REELING · ' + (sp ? m.short : ''));
   setText('dockTitle', sp ? '[' + m.short + '] ' + sp.name + '을(를) 끌어올려!' : '물고기를 끌어올려!');
   setText('dockSub', f.aligned ? '✨ 잡기 막대 안에 물고기! 진행도 상승 중!' : '💨 놓친 사이 가라앉는 중… 누르면 오른쪽으로!');

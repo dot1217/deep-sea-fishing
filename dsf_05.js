@@ -528,14 +528,25 @@ function attemptHook() {
   const perfect = elapsed >= 90 && elapsed <= 380;
   startFight(perfect);
 }
+/* 🌊 v3.5.2 얕은 수심 보정 — 심연 해구(zone 3) 어종이 공식 서식 수심(500m)보다 얕게 걸렸을 때만 완화(ease<1).
+   500m 이상·zone 0~2·보스는 ease=1이라 기존 밸런스가 1도 바뀌지 않는다. */
+function shallowWaterEase(fish, depth) {
+  const sp = fish && fish.sp;
+  if (!sp || sp.zone !== 3 || sp.boss) return 1;
+  const d = Number(depth);
+  if (!isFinite(d) || d <= 0 || d >= 500) return 1;
+  return clamp(d / 500, 0.25, 1);
+}
 function startFight(perfect) {
   const fish = GAME.pendingFish; if (!fish) { resetToIdle(); return; }
   const now = Date.now();
   fish.perfect = perfect;
+  const shallowEase = shallowWaterEase(fish, GAME.castTargetDepth);
   GAME.fish = fish; GAME.fight = {
     tension: perfect ? 18 : 10, progress: 0, reel: false, dash: false, dashUntil: 0, nextDashAt: now + rnd(1650, 2400) / Math.max(0.8, fish.sp.speed),
-    startDepth: GAME.castTargetDepth, tensionRate: 24 * fish.sp.strength * rodTens(),
-    reelSpeed: 0.132 * upgReelMul() * rodPower(), sweetTime: 0, combo: 0, perfect
+    startDepth: GAME.castTargetDepth, tensionRate: 24 * fish.sp.strength * rodTens() * shallowEase,
+    reelSpeed: 0.132 * upgReelMul() * rodPower() * (1 + (1 - shallowEase) * 0.8), sweetTime: 0, combo: 0, perfect,
+    shallowEase
   };
   GAME.phase = 'fight';
   GAME.lureDepth = GAME.castTargetDepth;
