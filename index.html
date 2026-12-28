@@ -143,7 +143,8 @@
 <div class="cast-gauge-labels"><span id="castGaugeDepth">0m</span><span id="castGaugeZone">햇살 바다</span><span id="castGaugeMax">최대 120m</span></div>
 </div>
 <div id="fightWrap" class="fight-wrap" hidden>
-<div class="bar-row"><span class="bar-label">텐션</span>
+<div id="fischWrap" class="fisch-wrap" hidden><div class="fisch-top"><span class="fisch-title">🎣 릴링</span><span id="fischPct" class="fisch-pct">0%</span><span id="fischHint" class="fisch-hint">누르면 → / 떼면 ←</span></div><div id="fischTrack" class="fisch-track" role="slider" aria-label="릴링 잡기 막대" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fischBar" class="fisch-bar"></div><div id="fischFish" class="fisch-fish" aria-hidden="true">🐟</div></div><div id="fischStatus" class="fisch-status">물고기를 흰색 막대 안에 맞추세요!</div></div>
+<div class="bar-row" id="tensionRow"><span class="bar-label">텐션</span>
 <div class="tension-bar" id="tensionBar" role="progressbar" aria-label="줄 텐션" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 <div class="tension-zone z-slack"></div><div class="tension-zone z-opt"></div><div class="tension-zone z-danger"></div>
 <div id="tensionFill" class="tension-fill"></div><div id="tensionMark" class="tension-mark"></div>
@@ -312,6 +313,7 @@
 <div class="catch-actions">
 <button class="btn gold big" id="sellCatchBtn" type="button">💰 팔기</button>
 <button class="btn big" id="keepCatchBtn" type="button">📦 보관하기</button>
+<button class="btn big" id="releaseCatchBtn" type="button">🫧 놓아주기</button>
 </div>
 </div>
 </div>
@@ -479,7 +481,7 @@
 <input id="admGeneralNoticeText" type="text" maxlength="80" placeholder="일반 공지 문구 — 사용자 화면에 2초 동안 표시 (Enter 전송)" value="📢 잠시 후 전설의 심해 낚시 파티가 시작됩니다!">
 <button class="btn primary" id="admGeneralNoticeSend" type="button">📣 일반 공지 보내기 (2초)</button>
 </div>
-<p class="fine-note" id="admNoticeMsg" role="status" aria-live="polite">보내기를 눌러도 입력 칸과 적은 문구가 그대로 유지돼요 · PC에서는 Enter로 바로 전송!</p>
+<label class="notice-autoclear"><input type="checkbox" id="admNoticeAutoClear" checked><span>🧹 전송 후 자동 삭제</span></label><p class="fine-note" id="admNoticeMsg" role="status" aria-live="polite">체크하면 보낸 뒤 입력 칸이 비워져요 · Enter 전송</p>
 <div class="admin-section-title">🏷️ 버전 · 업데이트 로그</div>
 <div class="admin-inline wrap"><input id="admVersionInput" type="text" maxlength="40" placeholder="예: v1.4.0 · 여름 축제"><button class="btn primary" id="admVersionApply" type="button">버전 적용</button></div>
 <div class="admin-inline wrap"><input id="admLogTitle" type="text" maxlength="50" placeholder="업데이트 제목"><input id="admLogText" type="text" maxlength="180" placeholder="업데이트 내용"><button class="btn" id="admLogAdd" type="button">로그 추가</button></div>
@@ -763,5 +765,7 @@
 <script src="dsf_13.js"></script>
 <script src="dsf_14.js"></script>
 <script src="dsf_15.js"></script>
+<script src="dsf_16.js"></script>
+<script src="dsf_17.js"></script>
 </body>
 </html>
