@@ -1,0 +1,75 @@
+/* ============================================================
+   v3.1 — ⏱ 이벤트 카운트다운 · 이벤트 스케줄러 · 🎵 BGM 파일 업로드 · 📣 일반 공지 페이드
+   ============================================================ */
+
+/* ── 다음 이벤트까지 HUD 배너 ── */
+.event-countdown{position:absolute;left:50%;top:calc(92px + var(--safe-top) + var(--ticker-h));transform:translateX(-50%);z-index:46;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;border-radius:99px;background:linear-gradient(180deg,rgba(28,22,60,.94),rgba(5,16,30,.95));border:1px solid rgba(172,146,255,.6);box-shadow:0 0 20px rgba(140,110,255,.3),0 6px 18px rgba(0,0,0,.4);backdrop-filter:blur(10px);white-space:nowrap;pointer-events:none;max-width:94vw;overflow:hidden;animation:ecIn .3s ease-out}
+.event-countdown .ec-tag{font-family:var(--font-display);font-size:11px;color:#c9b9ff;letter-spacing:.02em;flex:none}
+.event-countdown .ec-name{font-family:var(--font-display);font-weight:400;font-size:13px;color:#fff;text-shadow:0 0 10px rgba(170,140,255,.6);max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.event-countdown .ec-time{font-family:var(--font-display);font-size:15px;color:#ffe08a;font-variant-numeric:tabular-nums;letter-spacing:.04em;text-shadow:0 0 12px rgba(255,210,100,.55);flex:none}
+.event-countdown .ec-every{font-size:10px;color:#a8c4da;padding:1px 6px;border-radius:99px;border:1px solid rgba(150,200,240,.3);flex:none}
+.event-countdown.soon{border-color:#ffd166;box-shadow:0 0 24px rgba(255,190,70,.6);animation:ecPulse .45s ease-in-out infinite alternate}
+.event-countdown.soon .ec-time{color:#fff3b0}
+@keyframes ecIn{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes ecPulse{from{filter:brightness(1)}to{filter:brightness(1.28)}}
+body.has-eventcd{--evt-h:34px}
+body.has-eventcd .buff-strip{top:calc(93px + var(--safe-top) + var(--ticker-h) + var(--evt-h))}
+body.has-eventcd .room-bar{top:calc(93px + var(--safe-top) + var(--ticker-h) + var(--evt-h) + var(--buff-h))}
+body.has-eventcd .boss-banner,body.has-eventcd .spawn-banner,body.has-eventcd .raid-banner{top:calc(100px + var(--safe-top) + var(--ticker-h) + var(--evt-h) + var(--buff-h))}
+body.has-eventcd.has-raid .boss-banner,body.has-eventcd.has-raid .spawn-banner{top:calc(100px + 112px + var(--safe-top) + var(--ticker-h) + var(--evt-h) + var(--buff-h))}
+body.has-eventcd .auction-card{top:calc(96px + var(--safe-top) + var(--ticker-h) + var(--evt-h))}
+
+/* ── 3 · 2 · 1 · GO! 카운트다운 연출 ── */
+.event-cd-fx{position:fixed;inset:0;z-index:125;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(8,20,46,.58),rgba(2,8,18,.32) 46%,rgba(0,0,0,.12) 82%);animation:ecdBgIn .25s ease-out}
+.event-cd-fx .ecd-box{display:flex;flex-direction:column;align-items:center;gap:3px;padding:20px 32px 18px;border-radius:28px;background:linear-gradient(160deg,rgba(24,16,64,.93),rgba(4,14,30,.94));border:2px solid rgba(164,140,255,.7);box-shadow:0 0 64px rgba(120,90,255,.55),0 20px 60px rgba(0,0,0,.55);animation:ecdBoxIn .34s cubic-bezier(.2,1.25,.4,1);max-width:calc(100vw - 28px);text-align:center}
+.event-cd-fx.go .ecd-box{border-color:#ffd166;box-shadow:0 0 76px rgba(255,190,70,.65),0 20px 60px rgba(0,0,0,.55)}
+.ecd-kicker{font-family:var(--font-display);font-size:13px;letter-spacing:.12em;color:#cbb8ff}
+.event-cd-fx.go .ecd-kicker{color:#ffe08a}
+.ecd-name{font-family:var(--font-display);font-size:20px;color:#fff;text-shadow:0 0 14px rgba(160,140,255,.7);max-width:78vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ecd-num{font-family:var(--font-display);font-size:clamp(86px,26vw,150px);line-height:1.05;color:#fff;text-shadow:0 0 30px rgba(110,220,255,.9),0 0 70px rgba(120,110,255,.7),0 6px 0 rgba(0,0,0,.35);min-width:1.5em}
+.ecd-num.pop{animation:ecdPop .55s cubic-bezier(.2,1.4,.4,1)}
+.event-cd-fx.go .ecd-num{font-size:clamp(76px,23vw,136px);color:#ffe36e;text-shadow:0 0 34px rgba(255,200,70,.95),0 0 80px rgba(255,140,40,.7),0 6px 0 rgba(0,0,0,.35);letter-spacing:.02em}
+.ecd-sub{font-family:var(--font-display);font-size:14px;color:#cfe6ff}
+@keyframes ecdPop{0%{transform:scale(1.7);opacity:0}55%{transform:scale(.94);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes ecdBoxIn{from{opacity:0;transform:scale(.86) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ecdBgIn{from{opacity:0}to{opacity:1}}
+
+/* ── 이벤트 스케줄러 (라이트·핵 공용) ── */
+.sched-now{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:rgba(120,90,255,.12);border:1px solid rgba(170,140,255,.4);font-size:12.5px;color:#e6dcff;margin-bottom:8px}
+.sched-now b{font-family:var(--font-display);font-weight:400;color:#fff}
+.sched-num{width:64px!important;text-align:center}
+.sched-wrap .hack-row .hack-note{font-size:11.5px;color:#8fb7ae}
+.sched-wrap .hack-note[data-sched="msg"]{display:block;margin-top:8px;line-height:1.5}
+#atab-event .hack-card{background:rgba(93,228,255,.05);border-color:rgba(120,225,255,.22)}
+#atab-event .hack-title{color:#9be9ff}
+#atab-event .sched-now{background:rgba(93,180,255,.12);border-color:rgba(120,210,255,.4);color:#dff4ff}
+
+/* ── 🎵 BGM 파일 업로드 ── */
+.bgm-file-row{position:relative}
+.bgm-file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+label.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+#hbgFile{display:none}
+.hbg-file-btn{display:inline-flex;align-items:center;gap:6px}
+.hack-sheet input[type=range]{accent-color:#00ffb3;min-height:28px;padding:0;background:transparent;border:0}
+
+/* ── 📣 일반 공지: 깜빡임 없이 2초 뒤 부드럽게 한 번에 페이드아웃 ── */
+.notice-banner.normal{animation:noticeNormalIn .28s cubic-bezier(.2,.9,.25,1.2);transition:opacity .46s cubic-bezier(.22,.8,.3,1),transform .46s cubic-bezier(.22,.8,.3,1)}
+.notice-banner.normal.normal-out{animation:none !important;opacity:0 !important;transform:translateY(-10px) scale(.985) !important;transition:opacity .46s cubic-bezier(.22,.8,.3,1),transform .46s cubic-bezier(.22,.8,.3,1)}
+
+@media (max-width:640px){
+  .event-countdown{top:calc(86px + var(--safe-top) + var(--ticker-h));height:28px;padding:0 10px;gap:5px}
+  .event-countdown .ec-tag{font-size:10px}
+  .event-countdown .ec-name{font-size:12px;max-width:32vw}
+  .event-countdown .ec-time{font-size:13.5px}
+  .event-countdown .ec-every{font-size:9px;padding:0 5px}
+  body.has-eventcd{--evt-h:32px}
+  body.has-eventcd .buff-strip{top:calc(85px + var(--safe-top) + var(--ticker-h) + var(--evt-h))}
+  body.has-eventcd .room-bar{top:calc(85px + var(--safe-top) + var(--ticker-h) + var(--evt-h) + var(--buff-h))}
+  body.has-eventcd .boss-banner,body.has-eventcd .spawn-banner,body.has-eventcd .raid-banner{top:calc(90px + var(--safe-top) + var(--ticker-h) + var(--evt-h) + var(--buff-h))}
+  body.has-eventcd.has-raid .boss-banner,body.has-eventcd.has-raid .spawn-banner{top:calc(90px + 98px + var(--safe-top) + var(--ticker-h) + var(--evt-h) + var(--buff-h))}
+  body.has-eventcd .auction-card{top:calc(86px + var(--safe-top) + var(--ticker-h) + var(--evt-h))}
+}
+@media (prefers-reduced-motion:reduce){
+  .event-countdown,.event-countdown.soon,.ecd-num.pop,.event-cd-fx .ecd-box{animation:none !important}
+  .notice-banner.normal{transition:opacity .3s linear !important}
+}

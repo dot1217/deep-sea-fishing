@@ -396,7 +396,8 @@ function normalizeAbuse(a) {
     godLine: !!a.godLine,
     fever: ['', 'neon', 'storm', 'gold'].includes(a.fever) ? a.fever : '',
     infiniteCoins: !!a.infiniteCoins,
-    modes: normalizeModes(a.modes)
+    modes: normalizeModes(a.modes),
+    sched: (typeof normalizeEventSched === 'function' ? normalizeEventSched(a.sched) : null)
   };
 }
 function peerLoaded() { return typeof window.Peer !== 'undefined'; }

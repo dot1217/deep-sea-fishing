@@ -158,7 +158,8 @@ function adminResetSave() {
   updateSoundUI(); updateHUD(); updateAllUI(); renderAdminPanel();
 }
 function adminAllClear() {
-  const def = normalizeAbuse({});
+  const keepSched = getAbuseSnapshot().sched;
+  const def = normalizeAbuse({ sched: keepSched });
   applyAbuseToAdmin(def, true); MP.lastLocalAdminAt = Date.now();
   dismissEmergencyNotice();
   /* 전체 해제 시 바다에 떠 있는 출현어도 모두 정리 */
@@ -167,6 +168,7 @@ function adminAllClear() {
   else if (MP.status === 'client') { sendToHost({ t: 'adminRelay', payload: { kind: 'allClear' } }); }
   else { ROOM.abuse = def; showToast('🛑 모든 어드밴즈가 해제됐어요.', 'warn'); }
   globalPublish('allClear', {});
+  if (keepSched) globalPublish('abuse', { abuse: getAbuseSnapshot() });
   Sound.deny();
   updateAllUI(); renderAdminPanel();
 }

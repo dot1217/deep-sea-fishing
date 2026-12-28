@@ -401,6 +401,7 @@ function initApp() {
   updateHUD(); updateSpawnUI(); updateBossUI(); updateBuffStripIfNeeded();
   try { applyModesToDom(); } catch (e) {}
   try { BGM.init(); GLOBAL.init(); } catch (e) { console.warn('bgm/global init', e); }
+  try { initEventSched(); } catch (e) { console.warn('eventcd init', e); }
   try { initRaidSystem(); } catch (e) { console.warn('raid init', e); }
   try { MARKET.init(); initAuctionSystem(); } catch (e) { console.warn('market/auction init', e); }
   window.addEventListener('resize', () => { clearTimeout(window._rszT); window._rszT = setTimeout(resizeAll, 120); });
@@ -424,6 +425,7 @@ function mainLoop(ts) {
   try { renderScene(now, dt); } catch (e) { if (!UI._rErr) { UI._rErr = true; console.error('render error', e); } }
   try { renderModeFx(now, dt); } catch (e) { if (!UI._mErr) { UI._mErr = true; console.warn('mode fx error', e); } }
   try { refreshLiveUI(now); } catch (e) { if (!UI._uiErr) { UI._uiErr = true; console.error('ui error', e); } }
+  try { updateEventSched(now); } catch (e) { if (!UI._evErr) { UI._evErr = true; console.warn('eventcd error', e); } }
   requestAnimationFrame(mainLoop);
 }
 

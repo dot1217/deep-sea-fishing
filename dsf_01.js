@@ -436,7 +436,7 @@ function catchPrice(c) {
 }
 function holdTotalValue() { return state.hold.reduce((a, c) => a + catchPrice(c), 0); }
 function getAbuseSnapshot() {
-  return { luckMax: !!ADMIN.luckMax, sellMult: ADMIN.sellMult || 1, godLine: !!ADMIN.godLine, fever: ADMIN.fever || '', infiniteCoins: !!ADMIN.infiniteCoins, modes: normalizeModes(ADMIN.modes) };
+  return { luckMax: !!ADMIN.luckMax, sellMult: ADMIN.sellMult || 1, godLine: !!ADMIN.godLine, fever: ADMIN.fever || '', infiniteCoins: !!ADMIN.infiniteCoins, modes: normalizeModes(ADMIN.modes), sched: (typeof normalizeEventSched === 'function' ? normalizeEventSched(ADMIN.sched) : null) };
 }
 function coinText() { return ABUSE.infiniteCoins ? '∞' : fmt(state.coins); }
 

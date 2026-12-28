@@ -110,11 +110,13 @@ function applyAbuseToAdmin(abuse, persist) {
   const a = normalizeAbuse(abuse);
   ADMIN.luckMax = a.luckMax; ADMIN.sellMult = a.sellMult; ADMIN.godLine = a.godLine; ADMIN.fever = a.fever; ADMIN.infiniteCoins = a.infiniteCoins;
   ADMIN.modes = normalizeModes(a.modes);
+  ADMIN.sched = a.sched || null;
   ABUSE = getAbuseSnapshot();
   document.body.dataset.fever = ABUSE.fever || '';
   Sound.setFever(ABUSE.fever);
   applyModesToDom();
   if (persist) saveAdmin();
+  if (typeof onSchedStateChanged === 'function') onSchedStateChanged();
 }
 function applyModesToDom() {
   const ms = modesSnapshot();
@@ -825,8 +827,13 @@ function showEmergencyNotice(text, duration, from) {
 /* 📣 일반 공지 — 사용자 화면에 딱 2초 동안 보였다가 부드럽게 사라져요 (중복 도착 시 타이머 리셋) */
 function showNormalNotice(text, from, duration) {
   const el = $('noticeBanner'); if (!el) return;
-  clearTimeout(UI.noticeTimer); clearTimeout(UI.normalNoticeTimer);
   const ms = clamp(Number(duration) || 2000, 800, 6000);
+  const sig = String(text || '') + '|' + String(from || '');
+  const nowN = Date.now();
+  /* 같은 공지가 방 이벤트·전섭 이벤트로 중복 도착해도 한 번만 표시 (깜빡임 방지) */
+  if (!el.hidden && el.dataset.kind === 'normal' && UI._normalSig === sig && nowN - (UI._normalAt || 0) < Math.max(1200, ms)) return;
+  clearTimeout(UI.noticeTimer); clearTimeout(UI.normalNoticeTimer);
+  UI._normalSig = sig; UI._normalAt = nowN;
   el.classList.remove('normal-out'); el.classList.add('normal'); el.dataset.kind = 'normal';
   setText('noticeKicker', '📣 일반 공지');
   setText('noticeText', text || '📢 일반 공지');
@@ -837,7 +844,7 @@ function showNormalNotice(text, from, duration) {
   addFeed('📣 <b>일반 공지</b> ' + esc(text || ''));
   UI.normalNoticeTimer = setTimeout(() => {
     el.classList.add('normal-out');
-    UI.normalNoticeTimer = setTimeout(() => { el.hidden = true; el.classList.remove('normal', 'normal-out'); delete el.dataset.kind; }, 280);
+    UI.normalNoticeTimer = setTimeout(() => { el.hidden = true; el.classList.remove('normal', 'normal-out'); delete el.dataset.kind; UI._normalSig = ''; }, 480);
   }, ms);
 }
 function dismissEmergencyNotice() {
@@ -907,7 +914,7 @@ function openHackModal() {
   try { Sound.adminHit(); } catch (e) {}
 }
 function switchHackTab(tab) {
-  if (!['seq', 'bomb', 'modes', 'power', 'global'].includes(tab)) tab = 'seq';
+  if (!['seq', 'bomb', 'modes', 'power', 'global', 'event', 'bgm'].includes(tab)) tab = 'seq';
   HACK.tab = tab;
   document.querySelectorAll('.hack-tab').forEach((b) => {
     const on = b.dataset.htab === tab; b.classList.toggle('on', on);
@@ -918,12 +925,15 @@ function switchHackTab(tab) {
   if (tab === 'bomb') { renderFishPicker('bomb'); updateBombStatus(); }
   if (tab === 'modes' || tab === 'power' || tab === 'global') { updateHackPanel(); }
   if (tab === 'global') updateHackGlobalUI();
+  if (tab === 'event' && typeof renderSchedPanel === 'function') renderSchedPanel();
+  if (tab === 'bgm' && typeof renderHackBgmForm === 'function') renderHackBgmForm(true);
 }
 function switchAdminTab(tab) {
-  if (!['abuse', 'resource', 'notice', 'bgm', 'auction', 'json'].includes(tab)) tab = 'abuse';
+  if (!['abuse', 'resource', 'notice', 'bgm', 'auction', 'json', 'event'].includes(tab)) tab = 'abuse';
   UI.adminTab = tab;
   document.querySelectorAll('.admin-tab').forEach((b) => b.classList.toggle('on', b.dataset.atab === tab));
   document.querySelectorAll('.admin-pane').forEach((p) => p.classList.toggle('on', p.id === 'atab-' + tab));
   if (tab === 'bgm' && typeof renderAdminBgmForm === 'function') renderAdminBgmForm(false);
   if (tab === 'auction' && typeof renderAdminAuctionForm === 'function') renderAdminAuctionForm();
+  if (tab === 'event' && typeof renderSchedPanel === 'function') renderSchedPanel();
 }
