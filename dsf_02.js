@@ -325,7 +325,8 @@ function spawnPath(SP) {
 function spawnSwimPos(sp, now) {
   if (!sp) return null;
   const p = spawnPath(sp);
-  const W = VIEW.W || 390, H = VIEW.H || 720, t = ((now || Date.now()) / 1000) * (modeOn('turbo') ? 2 : 1);
+  /* 🌐 서버 시각 오프셋(SCHED.offset) 보정 — 기기 시계가 달라도 출현어가 같은 위치에 보이게 */
+  const W = VIEW.W || 390, H = VIEW.H || 720, t = (((now || Date.now()) + (typeof SCHED !== 'undefined' && SCHED.offset ? SCHED.offset : 0)) / 1000) * (modeOn('turbo') ? 2 : 1);
   const marginX = Math.max(46, W * 0.105);
   const cx = clamp(p.homeFx * W, marginX, W - marginX);
   const rawX = cx + Math.sin(t * p.wx + p.px) * p.ampFx * W + Math.sin(t * p.wx2 + p.px2) * p.ampFx * W * 0.42;

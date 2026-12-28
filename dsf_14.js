@@ -495,7 +495,7 @@ function executeFullWipe(from) {
   const prevName = state.name, prevMuted = state.muted;
   try { if (typeof hardResetGameplay === 'function') hardResetGameplay(); } catch (e) {}
   state = defaultSave();
-  state.name = prevName || '시온';
+  state.name = prevName || randomFisherName();
   state.muted = prevMuted;
   saveGame();
   try { AI_STATE.enabled = false; } catch (e) {}

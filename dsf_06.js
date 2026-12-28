@@ -734,7 +734,7 @@ function openMulti() {
   $('multiModal').classList.add('show'); updateMultiUI();
 }
 function savePlayerName(raw, fromMulti) {
-  const name = cleanName(raw, state.name || '시온');
+  const name = cleanName(raw, state.name || randomFisherName());
   state.name = name; saveGame();
   const ni = $('mpNameInput'); if (ni && ni.value !== name) ni.value = name;
   const si = $('setNameInput'); if (si && si.value !== name) si.value = name;

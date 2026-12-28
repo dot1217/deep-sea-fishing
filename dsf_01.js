@@ -280,6 +280,7 @@ const BOSS_DEPTH = 1020;
 const CHEST_SP = { id: 'treasurechest', name: '황금 보물상자', shape: 'chest', rarity: 'legendary', zone: 1, depth: [110, 420], cm: [60, 90], kg: [20, 60], price: 0, strength: 1.42, speed: 1.22, c1: '#ffcf3d', c2: '#fff4b8', glow: true, castable: false, chest: true, desc: '반짝이는 황금빛 보물상자. 대박 코인이나 강력한 버프 아이템이 들어 있다.' };
 
 /* ---------------- 세이브 / 관리자 기본값 ---------------- */
+function randomFisherName() { return '심해어부' + String(Math.floor(Math.random() * 9000) + 1000); }
 function defaultSave() {
   return {
     v: 1, coins: START_COINS,
@@ -291,7 +292,7 @@ function defaultSave() {
     depthBonus: 0,
     codex: {}, hold: [],
     stats: { catches: 0, totalIncome: 0, maxKg: 0, bestName: '', perfects: 0, snaps: 0, bossKills: 0 },
-    name: '시온', muted: false, aiFriends: false, createdAt: Date.now()
+    name: randomFisherName(), muted: false, aiFriends: false, createdAt: Date.now()
   };
 }
 function defaultAdmin() {
@@ -361,7 +362,7 @@ function loadSave() {
     s.codex = (data.codex && typeof data.codex === 'object') ? data.codex : {};
     s.hold = Array.isArray(data.hold) ? data.hold.filter((c) => c && FISH_MAP[c.sid]) : [];
     s.coins = Math.max(0, Number(s.coins) || 0);
-    s.name = String(s.name || '시온').slice(0, 10);
+    s.name = String(s.name || randomFisherName()).slice(0, 10);
     s.muted = !!s.muted; s.aiFriends = !!s.aiFriends;
     if (!data.shopV || Number(data.shopV) < 2) return migrateShopSave(s, data.up || {});
     return normalizeShopSave(s);

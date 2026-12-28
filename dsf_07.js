@@ -156,7 +156,7 @@ function hardResetGameplay() {
 function adminResetSave() {
   const prevName = state.name, prevMuted = state.muted;
   hardResetGameplay();
-  state = defaultSave(); state.name = prevName || '시온'; state.muted = prevMuted;
+  state = defaultSave(); state.name = prevName || randomFisherName(); state.muted = prevMuted;
   saveGame();
   AI_STATE.enabled = false;
   if (typeof closeCatchModal === 'function') closeCatchModal();
@@ -483,7 +483,7 @@ function bindCoreEvents() {
     armConfirm($('setResetBtn'), '초기화', '한 번 더 누르면 초기화!', () => {
       hardResetGameplay();
       const prevName = state.name, prevMuted = state.muted;
-      state = defaultSave(); state.name = prevName || '시온'; state.muted = prevMuted; saveGame();
+      state = defaultSave(); state.name = prevName || randomFisherName(); state.muted = prevMuted; saveGame();
       AI_STATE.enabled = false; nextSpawnAt = 0; scheduleNextAutoSpawn(15000);
       closeModal('settingsModal'); showToast('🔄 세이브를 초기화했어요. 처음부터 다시 출항!', 'warn');
       updateSoundUI(); updateHUD(); updateAllUI();

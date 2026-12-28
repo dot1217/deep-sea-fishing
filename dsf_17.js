@@ -156,13 +156,24 @@ function closeMinigameLocal() {
 function openMinigameLocal(g, opts) {
   if (!g) return;
   opts = opts || {};
+  /* ⏱ 제한 시간(초) 적용 — 시간형 엔진은 dur, 라운드형 특수 엔진은 라운드 수로 안전하게 환산 */
+  const ds = clamp(Math.round(Number(opts.durationSec) || 0), 5, 180);
+  if (ds) {
+    g = Object.assign({}, g, { cfg: Object.assign({}, g.cfg) });
+    if (g.kind === 'charge') g.cfg.rounds = clamp(Math.round(ds / 2.2), 2, 12);
+    else if (['catch', 'dodge', 'clicker', 'combo', 'rush', 'order', 'sort', 'boss'].includes(g.kind) || /^mg(9[6-9]|100)$/.test(g.id)) g.cfg.dur = ds;
+    else if (g.kind === 'timing') g.cfg.rounds = clamp(Math.round(ds / 2), 2, 30);
+    else if (g.kind === 'memory') g.cfg.rounds = clamp(Math.round(ds / 4), 1, 5);
+    else if (g.kind === 'reflex') g.cfg.rounds = clamp(Math.round(ds / 1.6), 1, 8);
+    else if (g.kind === 'count') g.cfg.rounds = clamp(Math.round(ds / 2.5), 1, 8);
+  }
   if (MG.active && MG.g && MG.g.id === g.id && mgNow() - MG.openedAt < 2500) return;
   mgClearFx();
   const ov = ensureMGOverlay();
   MG.active = true; MG.g = g; MG.openedAt = mgNow(); MG.playing = false; MG.state = {};
   const f = $('mgFrom');
   if (f) f.textContent = opts.from ? ('— ' + opts.from) : (opts.source === 'hack' ? '— 핵 패널' : '');
-  $('mgEmoji').textContent = g.emoji; $('mgName').textContent = g.name; $('mgDesc').textContent = g.desc;
+  $('mgEmoji').textContent = g.emoji; $('mgName').textContent = g.name; $('mgDesc').textContent = g.desc + (g.kind === 'catch' ? ' 🧺 바구니로 받기!' : '');
   mgHud('', '', ''); mgMsg('곧 시작합니다… 잠시만 기다려 주세요!');
   const st = $('mgStage'); st.innerHTML = '<div class="mg-wait"><div class="mg-wait-emoji">' + g.emoji + '</div><b>' + esc(g.name) + '</b><small>' + esc(g.cat) + ' 미니게임 · 골드 보상 ' + fmt(g.cfg.rw) + '🪙</small></div>';
   const sb = $('mgStartBtn'); if (sb) { sb.hidden = true; }
@@ -205,42 +216,75 @@ function runMGGame(g) {
   mgReward(g, false, '알 수 없는 미니게임');
 }
 
-/* 1) CATCH — 떨어지는 대상 탭 */
+/* 1) CATCH — 🧺 좌우로 움직이는 바구니로 떨어지는 아이템 받기 (드래그 · 마우스 · ← → · ◀▶ 버튼) */
 function mgCatch(g, st, cfg) {
-  let score = 0, left = Number(cfg.dur) || 18, last = mgNow(), objs = [];
+  let score = 0, combo = 0, left = Number(cfg.dur) || 18, last = mgNow(), objs = [];
+  let bx = 0.5, tx = 0.5, kl = false, kr = false, drag = false;
   const W = () => st.clientWidth || 320, H = () => st.clientHeight || 300;
-  mgHud('🎯 점수 ' + score + '/' + cfg.goal, '⏱ ' + Math.ceil(left) + '초', '');
-  mgMsg('🪙 ' + cfg.tgt + '을(를) 탭! ' + cfg.trap + '은(는) 탭하면 감점!');
+  const basket = mgEl('div', 'mg-basket', '🧺'); st.appendChild(basket);
+  const arrow = (cls, txt, fn) => {
+    const b = mgEl('button', 'mg-barrow ' + cls, txt); b.type = 'button'; st.appendChild(b);
+    mgOn(b, 'pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(true); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => mgOn(b, ev, () => fn(false)));
+  };
+  arrow('l', '◀', (v) => { kl = v; });
+  arrow('r', '▶', (v) => { kr = v; });
+  const setTx = (clientX) => { const r = st.getBoundingClientRect(); tx = clamp((clientX - r.left) / Math.max(1, r.width || W()), 0.06, 0.94); };
+  mgOn(st, 'pointerdown', (e) => { drag = true; setTx(e.clientX); });
+  mgOn(st, 'pointermove', (e) => { if (drag) setTx(e.clientX); });
+  mgOn(st, 'pointerup', () => { drag = false; });
+  mgOn(st, 'pointercancel', () => { drag = false; });
+  mgOn(window, 'keydown', (e) => { if (e.key === 'ArrowLeft') kl = true; if (e.key === 'ArrowRight') kr = true; });
+  mgOn(window, 'keyup', (e) => { if (e.key === 'ArrowLeft') kl = false; if (e.key === 'ArrowRight') kr = false; });
+  const hud = () => mgHud('🎯 점수 ' + score + '/' + cfg.goal, '⏱ ' + Math.max(0, Math.ceil(left)) + '초', combo > 1 ? '🔥 콤보 ×' + combo : '');
+  hud();
+  mgMsg('🧺 바구니를 좌우로 움직여 ' + cfg.tgt + '을(를) 받으세요! ' + cfg.trap + '은(는) 피하기!');
+  const place = () => { basket.style.left = (bx * 100) + '%'; };
+  place();
+  const fx = (txt, col) => {
+    const p = mgEl('span', 'mg-bplus', txt); p.style.left = clamp(bx * 100, 10, 82) + '%'; p.style.top = Math.max(14, H() - 78) + 'px';
+    if (col) p.style.color = col; st.appendChild(p); setTimeout(() => { try { p.remove(); } catch (e) {} }, 650);
+  };
+  const pop = (cls) => { basket.classList.remove('good', 'bad'); void basket.offsetWidth; basket.classList.add(cls); setTimeout(() => basket.classList.remove(cls), 170); };
   mgEvery(cfg.gap || 480, () => {
     if (!MG.playing) return;
     const isTrap = Math.random() < 0.22;
-    const e = mgEl('span', 'mg-fall' + (isTrap ? ' trap' : ''), isTrap ? cfg.trap : cfg.tgt);
-    e.style.left = rnd(4, 86) + '%';
-    st.appendChild(e);
-    const o = { e, y: -54, vy: (105 + (cfg.sp || 1) * 70) * rnd(0.85, 1.25), tgt: isTrap ? 'trap' : 'good', alive: true };
-    objs.push(o);
-    e.addEventListener('pointerdown', (ev) => {
-      ev.preventDefault(); ev.stopPropagation();
-      if (!MG.playing || !o.alive) return;
-      o.alive = false;
-      if (o.tgt === 'good') {
-        score++; e.classList.add('hit');
-        try { Sound.ui(); } catch (er) {}
-      } else {
-        score = Math.max(0, score - 2); e.classList.add('bad');
-        try { Sound.deny(); } catch (er) {}
-      }
-      mgHud('🎯 점수 ' + score + '/' + cfg.goal, '⏱ ' + Math.ceil(left) + '초', '');
-      setTimeout(() => { try { e.remove(); } catch (er) {} }, 180);
-      if (score >= cfg.goal) { mgReward(g, true, '목표 ' + cfg.goal + '개 달성!'); }
-    });
+    const e = mgEl('span', 'mg-bitem' + (isTrap ? ' trap' : ''), isTrap ? cfg.trap : cfg.tgt);
+    const x = rnd(0.08, 0.92);
+    e.style.left = (x * 100) + '%'; st.appendChild(e);
+    objs.push({ e, x, y: -54, vy: (105 + (cfg.sp || 1) * 70) * rnd(0.85, 1.25), tgt: isTrap ? 'trap' : 'good', alive: true });
   });
   const tick = () => {
     if (!MG.playing) return;
     const now = mgNow(), dt = Math.min(0.06, (now - last) / 1000); last = now; left -= dt;
-    objs.forEach((o) => { if (!o.alive) return; o.y += o.vy * dt; o.e.style.top = o.y + 'px'; if (o.y > H() - 20) { o.alive = false; try { o.e.remove(); } catch (e) {} } });
+    if (kl) tx = clamp(tx - 0.95 * dt, 0.06, 0.94);
+    if (kr) tx = clamp(tx + 0.95 * dt, 0.06, 0.94);
+    bx += (tx - bx) * Math.min(1, dt * 16); place();
+    const HH = H(), catchY = HH - 36, rim = 0.115;
+    objs.forEach((o) => {
+      if (!o.alive) return;
+      o.y += o.vy * dt; o.e.style.top = o.y + 'px';
+      if (o.y >= catchY && o.y <= catchY + 36) {
+        if (Math.abs(o.x - bx) <= rim) {
+          o.alive = false; o.e.classList.add('gone');
+          if (o.tgt === 'good') {
+            combo++; score++; pop('good'); fx('+1' + (combo > 1 ? ' 🔥×' + combo : ''), '');
+            try { Sound.ui(); } catch (er) {}
+          } else {
+            combo = 0; score = Math.max(0, score - 2); pop('bad'); fx('-2', '#ff9aa5');
+            try { Sound.deny(); } catch (er) {}
+            st.classList.add('mg-shake'); setTimeout(() => st.classList.remove('mg-shake'), 220);
+          }
+          setTimeout(() => { try { o.e.remove(); } catch (er) {} }, 190);
+          hud();
+          if (score >= cfg.goal) { mgReward(g, true, '목표 ' + cfg.goal + '개 달성!' + (combo > 1 ? ' · 콤보 ×' + combo : '')); }
+        }
+      } else if (o.y > HH + 12) {
+        o.alive = false; try { o.e.remove(); } catch (er) {}
+        if (o.tgt === 'good' && combo) { combo = 0; hud(); }
+      }
+    });
     objs = objs.filter((o) => o.alive);
-    mgHud('🎯 점수 ' + score + '/' + cfg.goal, '⏱ ' + Math.max(0, Math.ceil(left)) + '초', '');
     if (left <= 0) { mgReward(g, score >= cfg.goal, '점수 ' + score + ' / 목표 ' + cfg.goal); return; }
     MG.raf = requestAnimationFrame(tick);
   };
@@ -403,15 +447,15 @@ function mgMemory(g, st, cfg) {
 
 /* 6) REFLEX — 반사 신경 */
 function mgReflex(g, st, cfg) {
-  let round = 0, hits = 0, best = 9999, phase = 'wait', greenAt = 0;
+  let round = 0, hits = 0, phase = 'wait', greenAt = 0;
   st.innerHTML = '<div class="mg-reflex" id="mgReflex">준비…</div>';
   const box = st.querySelector('#mgReflex');
-  mgHud('🎯 성공 ' + hits + '/' + cfg.rounds, '⏱ 최고 ' + (best < 9999 ? Math.round(best) + 'ms' : '—'), '');
+  mgHud('🎯 성공 ' + hits + '/' + cfg.rounds, '⏱ ' + cfg.limit + 'ms 안에!', '');
   mgMsg('🟢 초록으로 바뀌는 순간 재빨리 탭! 너무 빠르면 실패!');
   const nextRound = () => {
     if (!MG.playing) return;
     phase = 'wait'; box.className = 'mg-reflex wait'; box.textContent = '기다리세요…';
-    mgHud('🎯 성공 ' + hits + '/' + cfg.rounds, '⏱ 최고 ' + (best < 9999 ? Math.round(best) + 'ms' : '—'), '');
+    mgHud('🎯 성공 ' + hits + '/' + cfg.rounds, '⏱ ' + cfg.limit + 'ms 안에!', '');
     mgAfter(rnd(650, 1700), () => {
       if (!MG.playing) return;
       phase = 'go'; greenAt = mgNow(); box.className = 'mg-reflex go'; box.textContent = '지금 탭!!';
@@ -424,11 +468,10 @@ function mgReflex(g, st, cfg) {
     if (phase === 'wait') { mgReward(g, false, '너무 빨리 눌렀어요!'); return; }
     if (phase !== 'go') return;
     const ms = mgNow() - greenAt;
-    if (ms < best) best = ms;
     if (ms <= cfg.limit) { hits++; round++; }
     else { round++; }
     if (round >= cfg.rounds) {
-      mgReward(g, hits >= cfg.rounds, '반사 성공 ' + hits + '/' + cfg.rounds + ' · 최고 ' + Math.round(best) + 'ms');
+      mgReward(g, hits >= cfg.rounds, '반사 성공 ' + hits + '/' + cfg.rounds);
       return;
     }
     nextRound();
@@ -480,7 +523,7 @@ function mgCount(g, st, cfg) {
 /* 8) COMBO — 방향 콤보 */
 function mgCombo(g, st, cfg) {
   const arrows = [['⬆️', 'ArrowUp'], ['⬇️', 'ArrowDown'], ['⬅️', 'ArrowLeft'], ['➡️', 'ArrowRight']];
-  let cur = 0, score = 0, combo = 0, best = 0, left = Number(cfg.dur) || 15, last = mgNow(), gap = cfg.gap || 850;
+  let cur = 0, score = 0, combo = 0, left = Number(cfg.dur) || 15, last = mgNow(), gap = cfg.gap || 850;
   st.innerHTML = '<div class="mg-combo-prompt" id="mgComboPrompt">⬆️</div><div class="mg-combo-pad"><button type="button" data-dir="0">⬆️</button><button type="button" data-dir="1">⬇️</button><button type="button" data-dir="2">⬅️</button><button type="button" data-dir="3">➡️</button></div>';
   const prompt = st.querySelector('#mgComboPrompt'), pad = st.querySelector('.mg-combo-pad');
   const showNext = () => { cur = Math.floor(Math.random() * 4); prompt.textContent = arrows[cur][0]; prompt.classList.remove('pop'); void prompt.offsetWidth; prompt.classList.add('pop'); };
@@ -490,12 +533,12 @@ function mgCombo(g, st, cfg) {
   const hitDir = (d) => {
     if (!MG.playing) return;
     if (d === cur) {
-      score++; combo++; best = Math.max(best, combo);
+      score++; combo++;
       try { Sound.ui(); } catch (e) {}
       if (cfg.dur - left > 3 && gap > 420) gap = Math.max(420, gap * 0.96);
       showNext();
       mgHud('⚡ ' + score + '/' + cfg.goal, '🔥 콤보 ' + combo, '⏱ ' + Math.ceil(left) + '초');
-      if (score >= cfg.goal) mgReward(g, true, '콤보 ' + best + ' · ' + score + '개 성공!');
+      if (score >= cfg.goal) mgReward(g, true, score + '개 성공!');
     } else {
       combo = 0; try { Sound.deny(); } catch (e) {}
       st.classList.add('mg-bad'); setTimeout(() => st.classList.remove('mg-bad'), 200);
@@ -511,7 +554,7 @@ function mgCombo(g, st, cfg) {
     if (!MG.playing) return;
     const now = mgNow(), dt = Math.min(0.05, (now - last) / 1000); last = now; left -= dt;
     mgHud('⚡ ' + score + '/' + cfg.goal, '🔥 콤보 ' + combo, '⏱ ' + Math.max(0, Math.ceil(left)) + '초');
-    if (left <= 0) { mgReward(g, score >= cfg.goal, '성공 ' + score + '/' + cfg.goal + ' · 최고 콤보 ' + best); return; }
+    if (left <= 0) { mgReward(g, score >= cfg.goal, '성공 ' + score + '/' + cfg.goal); return; }
     MG.raf = requestAnimationFrame(tick);
   };
   MG.raf = requestAnimationFrame(tick);
@@ -533,7 +576,7 @@ function startMinigame(id, opts) {
   else g = pickMinigame(id);
   openMinigameLocal(g, opts);
   if (opts.broadcast !== false) {
-    const payload = { minigame: true, mgId: g.id, mgSeed: opts.seed || '', sender: (typeof state !== 'undefined' && state.name) ? state.name : '어드민' };
+    const payload = { minigame: true, mgId: g.id, mgSeed: opts.seed || '', durationSec: Math.round(Number(opts.durationSec) || 0), sender: (typeof state !== 'undefined' && state.name) ? state.name : '어드민' };
     try {
       if (MP.status === 'host') broadcastEvent(Object.assign({ type: 'notice', from: payload.sender }, payload));
       else if (MP.status === 'client') sendToHost({ t: 'adminRelay', payload: Object.assign({ kind: 'notice', from: payload.sender }, payload) });
@@ -551,9 +594,9 @@ function stopMinigameGlobal() {
     globalPublish('notice', payload);
   } catch (e) {}
 }
-function openMinigameFromRemote(mgId, mgSeed, from) {
+function openMinigameFromRemote(mgId, mgSeed, from, durSec) {
   const g = pickMinigame(mgId || 'random', mgSeed ? hashStrV35(mgSeed) : undefined);
-  openMinigameLocal(g, { remote: true, from: from || '어드민' });
+  openMinigameLocal(g, { remote: true, from: from || '어드민', durationSec: durSec });
 }
 window.startMinigame = startMinigame;
 window.stopMinigameGlobal = stopMinigameGlobal;
@@ -565,7 +608,7 @@ const _mgOrigHandleEvent = window.handleEvent;
 window.handleEvent = function (event) {
   if (event && event.type === 'notice' && event.minigame) {
     if (event.minigameStop) { closeMinigameLocal(); return; }
-    openMinigameFromRemote(event.mgId, event.mgSeed, event.from);
+    openMinigameFromRemote(event.mgId, event.mgSeed, event.from, event.durationSec);
     return;
   }
   return _mgOrigHandleEvent.apply(this, arguments);
@@ -575,7 +618,7 @@ window.hostHandleAdminRelay = function (payload, fromPid) {
   if (payload && payload.kind === 'notice' && payload.minigame) {
     const fromName = (ROOM.players[fromPid] && ROOM.players[fromPid].name) || state.name || '어드민';
     if (payload.minigameStop) broadcastEvent({ type: 'notice', minigame: true, minigameStop: true, from: fromName });
-    else broadcastEvent({ type: 'notice', minigame: true, mgId: payload.mgId, mgSeed: payload.mgSeed || '', from: fromName });
+    else broadcastEvent({ type: 'notice', minigame: true, mgId: payload.mgId, mgSeed: payload.mgSeed || '', durationSec: payload.durationSec || 0, from: fromName });
     return;
   }
   return _mgOrigHostRelay.apply(this, arguments);
@@ -587,7 +630,7 @@ if (typeof GLOBAL !== 'undefined' && GLOBAL && typeof GLOBAL.applyGlobal === 'fu
       const o = opts || {}; const ageMs = o.createdAt ? (Date.now() - new Date(o.createdAt).getTime()) : 0;
       if (o.backfill && ageMs > 60000) return;
       if (p.minigameStop) closeMinigameLocal();
-      else openMinigameFromRemote(p.mgId, p.mgSeed, p.sender || p.from || '전섭 어드민');
+      else openMinigameFromRemote(p.mgId, p.mgSeed, p.sender || p.from || '전섭 어드민', p.durationSec);
       return;
     }
     return _mgOrigApply.apply(this, arguments);

@@ -67,7 +67,8 @@ window.startFight = function (perfect) {
     f.fishPos = rnd(0.12, 0.88); f.fishDir = Math.random() < 0.5 ? -1 : 1;
     f.fishSpeed = d.speed * (0.94 + (Number(fish.sp.speed) || 1) * 0.06);
     f.turnMin = d.turnMin; f.turnMax = d.turnMax; f.burst = d.burst;
-    f.nextTurnAt = Date.now() + rnd(d.turnMin, d.turnMax) * 1000;
+    /* updateFight(now)의 now는 mainLoop의 Date.now() 기준(ms) — 동일 시계로 맞춤 */
+    f.nextTurnAt = Date.now() + Math.max(650, rnd(d.turnMin, d.turnMax) * 1000);
     f.burstUntil = 0; f.aligned = false; f._alignedPrev = false;
     f.catchRate = 0.165 * upgReelMul() * rodP;
     f.dropRate = god ? 0 : (0.05 + idx * 0.0055);
@@ -109,12 +110,15 @@ window.updateFight = function (now, dt) {
   if (f.barPos < half) { f.barPos = half; if (f.barVel < 0) f.barVel = 0; }
   if (f.barPos > 1 - half) { f.barPos = 1 - half; if (f.barVel > 0) f.barVel = 0; }
   /* 물고기 마커: 등급이 높을수록 빠르고 자주 급선회 */
+  /* 시계 안전장치: nextTurnAt이 비정상(NaN·다른 시계 기준으로 너무 먼 미래)이면 현재 now 기준으로 재설정 */
+  if (!Number.isFinite(f.nextTurnAt) || f.nextTurnAt > now + 60000) f.nextTurnAt = now + Math.max(650, rnd(f.turnMin, f.turnMax) * 1000);
   const burst = now < (f.burstUntil || 0) ? f.burst : 1;
   f.fishPos += f.fishDir * f.fishSpeed * burst * dt;
   let bounced = false;
   if (f.fishPos <= 0.018) { f.fishPos = 0.018; if (f.fishDir < 0) { f.fishDir = 1; bounced = true; } }
   if (f.fishPos >= 0.982) { f.fishPos = 0.982; if (f.fishDir > 0) { f.fishDir = -1; bounced = true; } }
-  if (bounced) { f.burstUntil = now + 240; if (f.nextTurnAt < now + 320) f.nextTurnAt = now + rnd(0.5, 1.0) * (f.turnMin + f.turnMax); }
+  /* 벽에 튕기면 최소 650ms는 벽에서 떨어져 헤엄치도록 다음 급선회를 ms 단위로 연기 (× 1000 누락 버그 수정) */
+  if (bounced) { f.burstUntil = now + 240; if (f.nextTurnAt < now + 650) f.nextTurnAt = now + Math.max(650, rnd(0.5, 1.0) * (f.turnMin + f.turnMax) * 1000); }
   if (now >= f.nextTurnAt) {
     f.fishDir = -f.fishDir; /* 반대 방향 급선회! */
     f.burstUntil = now + Math.round(rnd(190, 330) * (0.65 + f.burst * 0.35));
@@ -176,7 +180,12 @@ function updateFischUIv35(now) {
   const bw = clamp(f.barW, 0.05, 0.9);
   const left = clamp(f.barPos - bw / 2, 0, 1 - bw) * 100;
   const bar = $('fischBar'); if (bar) { bar.style.width = (bw * 100) + '%'; bar.style.left = left + '%'; }
-  const fishEl = $('fischFish'); if (fishEl) fishEl.style.left = (clamp(f.fishPos, 0, 1) * 100) + '%';
+  const fishEl = $('fischFish');
+  if (fishEl) {
+    fishEl.style.left = (clamp(f.fishPos, 0, 1) * 100) + '%';
+    /* 🐟 이모지는 기본이 왼쪽을 봄 → 오른쪽으로 갈 때만 좌우 반전해 진행 방향을 바라보게 */
+    fishEl.style.transform = 'translate(-50%, -50%) scaleX(' + (f.fishDir > 0 ? -1 : 1) + ')';
+  }
   const track = $('fischTrack');
   if (track) {
     track.classList.toggle('aligned', !!f.aligned);
@@ -467,6 +476,7 @@ if (typeof GLOBAL !== 'undefined' && GLOBAL && typeof GLOBAL.applyStateRow === '
   GLOBAL.applyStateRow = function (row) {
     const ret = _v35OrigApplyState.apply(this, arguments);
     try { if (row && row.abuse && Array.isArray(row.abuse.savedSeqs)) ssMergeFromCloudV35(row.abuse.savedSeqs, Number(row.abuse.savedSeqRev) || 0); } catch (e) {}
+    try { if (row && row.abuse && typeof gspApplyCloudCfg === 'function') gspApplyCloudCfg(row.abuse.gspawn); } catch (e) {}
     return ret;
   };
 }
@@ -516,3 +526,96 @@ window.executeSchedEvent = function (s, occ) {
   }
   return _v35OrigExecSched.apply(this, arguments);
 };
+
+/* ================= 6. 🌐 전섭 동일 자동 스폰 (결정론적 시간 슬롯 시드) =================
+   - 자동 출현어(보물상자 포함)를 각 기기가 Math.random()으로 따로 뽑지 않고,
+     서버 시각 오프셋(serverNow() = Date.now() + SCHED.offset, Supabase Date 헤더 기준)으로 계산한
+     시간 슬롯(slot = floor(serverNow() / 60000)) 시드로 종·등급·수심·지속시간·유영 경로(스폰 id 시드)·
+     크기까지 결정 → 어떤 기기에서 접속해도 같은 순간·같은 물고기·같은 위치!
+   - 관리자/핵 수동 즉시 스폰 · 물고기 폭격 · 어드밴즈 순서 스폰과 공존 (16마리 제한 없음 유지)
+   - 늦게 접속·새로고침해도 현재 슬롯의 출현어를 그대로 재현
+   - fishing_global_state.abuse.gspawn(선택: {off, salt}) 이 있으면 전섭 자동 스폰 설정으로 반영
+   ============================================================================================ */
+const GSP_SLOT_MS = 60000;
+const GSP_SALT_BASE = 'dsf_gsp_v1';
+const GSP_CFG = { off: false, salt: '' };
+const GSP_DONE = new Set();   /* 이번 세션에서 이미 반영한 슬롯 id */
+function gspApplyCloudCfg(g) {
+  if (!g || typeof g !== 'object') { GSP_CFG.off = false; GSP_CFG.salt = ''; return; }
+  GSP_CFG.off = !!g.off;
+  GSP_CFG.salt = String(g.salt || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
+}
+/* 시드 고정 결정론적 난수 (mulberry32) — 함수 실행 동안만 Math.random을 대체 */
+function gspWithRand(seed, fn) {
+  const orig = Math.random;
+  let s = seed >>> 0;
+  Math.random = function () {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  try { return fn(); } finally { Math.random = orig; }
+}
+function gspSalt() { return GSP_SALT_BASE + (GSP_CFG.salt ? '|' + GSP_CFG.salt : ''); }
+function gspSlotId(slot) { return 'gsp_' + slot.toString(36); }
+function gspSpecForSlot(slot, off) {
+  const start = slot * GSP_SLOT_MS - (Number(off) || 0);   /* 로컬 Date.now() 기준으로 환산한 슬롯 시작 시각 */
+  const seed = hashStr32(gspSalt() + '|' + slot);
+  return gspWithRand(seed, () => {
+    const h = (typeof hackRarityConfig === 'function') ? hackRarityConfig() : null;
+    const hc = (h && h.chest !== null && h.chest !== undefined && isFinite(Number(h.chest))) ? clamp(Number(h.chest) / 100, 0, 1) : 0.16;
+    let spec;
+    if (Math.random() < hc) spec = createChestSpec({ source: 'global' });
+    else {
+      const tier = rollAutoSpawnRarity() || 'legendary';
+      spec = createSpawnSpec({ rarity: tier, source: 'global' });
+    }
+    const dur = clamp(Math.round(Number(spec.duration) || 30000), 5000, GSP_SLOT_MS);
+    spec.id = gspSlotId(slot);
+    spec.source = 'global';
+    spec.slot = slot;
+    spec.startedAt = start;
+    spec.duration = dur;
+    spec.endsAt = start + dur;
+    spec.claimedBy = null; spec.claimedByName = null;
+    return spec;
+  });
+}
+/* 자동 출현어 틱 교체 — 만료 정리 + 슬롯 시드 출현어 반영(호스트/오프라인/클라이언트 모두 동일 계산) */
+autoSpawnTick = function (now) {
+  /* 만료된 출현어 정리 (호스트/오프라인 권위) */
+  if (typeof ROOM !== 'undefined' && ROOM.spawns && ROOM.spawns.length) {
+    if (MP.status === 'host' || MP.status === 'offline') {
+      ROOM.spawns.filter((sp) => now >= sp.endsAt).forEach((sp) => hostClearSpawn('expire', null, sp.id));
+    }
+  }
+  if (GSP_CFG.off) return;
+  if (ROOM.boss) return;
+  if (typeof RAID !== 'undefined' && RAID.active) return;
+  const srv = (typeof serverNow === 'function') ? serverNow() : Date.now();
+  const off = (typeof SCHED !== 'undefined' && SCHED.offset) ? SCHED.offset : 0;
+  const slot = Math.floor(srv / GSP_SLOT_MS);
+  for (let k = slot - 1; k <= slot; k++) {
+    if (k <= 0) continue;
+    const sid = gspSlotId(k);
+    if (GSP_DONE.has(sid)) continue;
+    const spec = gspSpecForSlot(k, off);
+    GSP_DONE.add(sid);
+    if (GSP_DONE.size > 200) { const it = GSP_DONE.values(); for (let i = 0; i < 80; i++) GSP_DONE.delete(it.next().value); }
+    if (spec.endsAt <= now + 400) continue;   /* 이미 끝났거나 0.4초 미만 남음 */
+    if (spawnById(sid) || roomSpawnById(sid)) continue;  /* 이미 바다에 있음 */
+    if (MP.status === 'host' || MP.status === 'offline') hostSetSpawn(spec);
+    else if (MP.status === 'client') applySpawnLocal(spec, {});
+  }
+};
+/* 출현어 크기(kg·cm)도 스폰 id 시드로 결정 — 누가 잡아도 같은 크기 */
+const _v351OrigMakeFish = makeFishInstance;
+makeFishInstance = function (sp, opts) {
+  opts = opts || {};
+  if (opts.spawnId && typeof spawnById === 'function' && spawnById(opts.spawnId)) {
+    return gspWithRand(hashStr32('dsf_gsp_size|' + opts.spawnId), () => _v351OrigMakeFish(sp, opts));
+  }
+  return _v351OrigMakeFish(sp, opts);
+};
+window.GSP_DEBUG = { slotMs: GSP_SLOT_MS, specForSlot: gspSpecForSlot, slotId: gspSlotId, cfg: GSP_CFG };
