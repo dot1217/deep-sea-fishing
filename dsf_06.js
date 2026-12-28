@@ -383,7 +383,7 @@ function getSeaPlayers() {
   if (ph === 'fight' && GAME.fight) depth = (GAME.fight.startDepth || 0) * (1 - clamp(GAME.fight.progress || 0, 0, 1));
   else if (mode === 'boss') depth = BOSS_DEPTH;
   const me = {
-    id: MP.id, name: state.name, color: '#5de4ff', boatLv: state.up.boat, isMe: true, isAI: false,
+    id: MP.id, name: state.name, color: '#5de4ff', boat: curBoatIdx(), rod: curRodIdx(), isMe: true, isAI: false,
     mode, depth, tension: mode === 'boss' ? (GAME.boss.tension || 0) : (GAME.fight ? GAME.fight.tension || 0 : 0),
     progress: GAME.fight ? GAME.fight.progress || 0 : 0, dash: !!(GAME.fight && GAME.fight.dash),
     fishId: (GAME.fish && GAME.fish.sp) ? GAME.fish.sp.id : ((GAME.pendingFish && (ph === 'waiting' || ph === 'bite')) ? GAME.pendingFish.sp.id : null),
@@ -395,11 +395,11 @@ function getSeaPlayers() {
   if (isOnline()) {
     Object.values(ROOM.players || {}).forEach((p) => {
       if (!p || p.id === MP.id) return;
-      out.push({ id: p.id, name: p.name, color: p.color, boatLv: p.boatLv, isMe: false, isAI: false, mode: p.mode, depth: p.depth, tension: p.tension, progress: p.progress, dash: p.dash, fishId: p.fishId, fishRarity: p.fishRarity, emoji: p.emoji, emojiUntil: p.emojiUntil, lureFx: p.lureFx });
+      out.push({ id: p.id, name: p.name, color: p.color, boat: p.boat, rod: p.rod, isMe: false, isAI: false, mode: p.mode, depth: p.depth, tension: p.tension, progress: p.progress, dash: p.dash, fishId: p.fishId, fishRarity: p.fishRarity, emoji: p.emoji, emojiUntil: p.emojiUntil, lureFx: p.lureFx });
     });
   } else if (AI_STATE.enabled) {
     AI_STATE.players.forEach((p) => {
-      out.push({ id: p.id, name: p.name, color: p.color, boatLv: p.boatLv, isMe: false, isAI: true, mode: p.mode === 'boss' ? 'boss' : p.mode, depth: p.depth, tension: p.tension, progress: p.progress, dash: p.dash, fishId: p.fishId, fishRarity: p.fishRarity, emoji: p.emoji, emojiUntil: p.emojiUntil });
+      out.push({ id: p.id, name: p.name, color: p.color, boat: p.boat, rod: p.rod, isMe: false, isAI: true, mode: p.mode === 'boss' ? 'boss' : p.mode, depth: p.depth, tension: p.tension, progress: p.progress, dash: p.dash, fishId: p.fishId, fishRarity: p.fishRarity, emoji: p.emoji, emojiUntil: p.emojiUntil });
     });
   }
   out.forEach((p, i) => { p.index = i; });
@@ -618,7 +618,7 @@ function upgradeEffectText(key, lv) {
   if (key === 'bait') return '희귀 확률 ×' + cur.luck.toFixed(2) + ' · 입질 속도 ×' + cur.bite.toFixed(2);
   return '';
 }
-function renderShop() {
+function renderShopV31() {
   const list = $('shopList'); if (!list) return;
   setText('shopCoins', coinText());
   list.innerHTML = UPG_ORDER.map((key) => {

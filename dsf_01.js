@@ -5,7 +5,7 @@
    ============================================================ */
 'use strict';
 
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.2.0';
 const SAVE_KEY = 'dsf_save_v1';
 const ADMIN_KEY = 'dsf_admin_v1';
 const START_COINS = 180;
@@ -151,64 +151,7 @@ function depthFrac(d) {
   return 1;
 }
 
-/* ---------------- 장비 업그레이드 ---------------- */
-const UPG_ORDER = ['rod', 'reel', 'line', 'boat', 'bait'];
-const UPG = {
-  rod: {
-    key: 'rod', name: '낚싯대', icon: '🎣', color: '#ffce5c', desc: '텐션 내성 ↑ · 감는 힘 ↑',
-    levels: [
-      { name: '대나무 낚싯대', cost: 0, tens: 1.0, power: 1.0 },
-      { name: '카본 로드', cost: 180, tens: 0.9, power: 1.06 },
-      { name: '딥씨 그립', cost: 520, tens: 0.81, power: 1.12 },
-      { name: '티타늄 마스터', cost: 1400, tens: 0.72, power: 1.18 },
-      { name: '심연의 작살', cost: 3600, tens: 0.63, power: 1.25 },
-      { name: '용왕의 황금봉', cost: 8500, tens: 0.54, power: 1.34 }
-    ]
-  },
-  reel: {
-    key: 'reel', name: '릴', icon: '⚙️', color: '#6ee7ff', desc: '감는 속도 ↑ · 한 번에 더 멀리',
-    levels: [
-      { name: '손돌이 릴', cost: 0, speed: 1.0 },
-      { name: '스피닝 릴', cost: 160, speed: 1.12 },
-      { name: '마그네틱 릴', cost: 460, speed: 1.26 },
-      { name: '심해 크랭크', cost: 1250, speed: 1.42 },
-      { name: '쌍둥이 터보릴', cost: 3200, speed: 1.6 },
-      { name: '시간의 감개', cost: 7600, speed: 1.82 }
-    ]
-  },
-  line: {
-    key: 'line', name: '낚싯줄', icon: '🧵', color: '#73f7be', desc: '최대 수심 ↑ · 줄 장력 ↑',
-    levels: [
-      { name: '면사줄 120m', cost: 0, depth: 120, strength: 1.0 },
-      { name: '나일론줄 220m', cost: 240, depth: 220, strength: 0.95 },
-      { name: 'DX 450m', cost: 700, depth: 450, strength: 0.9 },
-      { name: '탄소섬유 800m', cost: 1800, depth: 800, strength: 0.85 },
-      { name: '심연의 황금줄 1200m', cost: 4200, depth: 1200, strength: 0.8 }
-    ]
-  },
-  boat: {
-    key: 'boat', name: '배', icon: '⛵', color: '#ff9d76', desc: '보스 데미지 · 판매 보너스 · 외형 진화',
-    levels: [
-      { name: '나무 뗏목', cost: 0, boss: 1.0, sell: 1.0, sink: 1.0 },
-      { name: '행복한 어선', cost: 320, boss: 1.25, sell: 1.04, sink: 1.08 },
-      { name: '탐험선 블루웨일', cost: 900, boss: 1.55, sell: 1.08, sink: 1.16 },
-      { name: '딥씨 잠수함', cost: 2400, boss: 1.9, sell: 1.12, sink: 1.25 },
-      { name: '전설의 모함', cost: 6000, boss: 2.35, sell: 1.18, sink: 1.35 },
-      { name: '심연의 요새', cost: 14000, boss: 3.0, sell: 1.25, sink: 1.5 }
-    ]
-  },
-  bait: {
-    key: 'bait', name: '미끼', icon: '🪱', color: '#ff84c8', desc: '희귀 확률 ↑ · 입질이 더 빨라짐',
-    levels: [
-      { name: '생새우', cost: 0, luck: 1.0, bite: 1.0 },
-      { name: '반짝 미끼', cost: 140, luck: 1.35, bite: 1.1 },
-      { name: '발광 오징어', cost: 420, luck: 1.75, bite: 1.2 },
-      { name: '심해 페로몬', cost: 1100, luck: 2.25, bite: 1.32 },
-      { name: '별빛 루어', cost: 2800, luck: 2.9, bite: 1.45 },
-      { name: '용왕의 미끼', cost: 6500, luck: 3.8, bite: 1.6 }
-    ]
-  }
-};
+/* v3.2 상점 데이터(BOATS·RODS·UPG)는 dsf_00.js에서 먼저 불러옵니다 */
 
 /* ---------------- 어종 도감 34종 ---------------- */
 const FISH = [
@@ -340,7 +283,12 @@ const CHEST_SP = { id: 'treasurechest', name: '황금 보물상자', shape: 'che
 function defaultSave() {
   return {
     v: 1, coins: START_COINS,
+    /* legacy v3.1 이하 업그레이드 기록(참고용 보존) */
     up: { rod: 0, reel: 0, line: 0, boat: 0, bait: 0 },
+    /* v3.2 상점 — 보유/장착 배·낚싯대 + 영구 업그레이드 */
+    shopV: 2, boat: 'paper', rod: 'branch', boats: ['paper'], rods: ['branch'],
+    upg: { luck: 0, reel: 0, size: 0, sell: 0, bite: 0, raid: 0, chest: 0, hold: 0 },
+    depthBonus: 0,
     codex: {}, hold: [],
     stats: { catches: 0, totalIncome: 0, maxKg: 0, bestName: '', perfects: 0, snaps: 0, bossKills: 0 },
     name: '시온', muted: false, aiFriends: false, createdAt: Date.now()
@@ -349,8 +297,9 @@ function defaultSave() {
 function defaultAdmin() {
   return {
     pin: '1217',
-    version: 'v3.0.0 · ☢ MEGA HACK',
+    version: 'v3.2.0 · 🛍 상점 대개편',
     logs: [
+      { id: 'log-v3.2', date: '2026.12.28', title: 'v3.2 🛍 배·낚싯대 상점 · 업그레이드 대개편!', text: '🚤 배 상점 11종(종이배→오메가 노아) · 🎣 낚싯대 상점 12종(나뭇가지→오메가 심연 로드) · ⬆ 영구 업그레이드 8종(Lv.25~30) · 📈 물가 대폭 상향 · 📱 모든 화면 크기에 맞춘 반응형 최적화!' },
       { id: 'log-v3', date: '2026.12.28', title: 'v3.0 ☢ MEGA HACK · 어뷰즈 순서 · 디바인 대확장!', text: '⚡ 어뷰즈 순서 빌더, ☢ 핵 관리자 패널(코인 6번), 🛠 라이트 패널(제목 5번), 디바인 12종 포함 85종 대도감, 코스믹·셀레스티얼·이터널·오메가 등급, 전섭 10종 모드(디스코·무중력·매트릭스 등), 2초 일반 공지가 열렸어요!' },
       { id: 'log-v2', date: '2026.12.27', title: 'v2.0 전섭 라이브 · BGM · 물고기 유영 대수술!', text: '출현어가 진짜 바다 속을 헤엄쳐 다니고, 찌 쪽으로 순간이동 없이 헤엄쳐 와요! 🎵 전섭 BGM 플레이어와 🌐 모든 접속자에게 동시에 터지는 전섭 어드밴즈·공지·코인 선물·출현어·보스 소환이 열렸어요.' },
       { id: 'log-initial', date: '2026.12.26', title: '전설의 심해 낚시 오픈!', text: '수심 1,200m 심연 해구와 34종 어종 도감이 열렸어요. 친구와 같은 바다에서 협동 보스 레이드도 즐겨 보세요!' }
@@ -361,6 +310,41 @@ function defaultAdmin() {
     rarityPriceMuls: { ...DEFAULT_RARITY_PRICE }
   };
 }
+function normalizeShopSave(s) {
+  const okBoat = (id) => BOATS.some((b) => b.id === id);
+  const okRod = (id) => RODS.some((r) => r.id === id);
+  s.boats = Array.isArray(s.boats) ? s.boats.filter(okBoat) : [];
+  s.rods = Array.isArray(s.rods) ? s.rods.filter(okRod) : [];
+  if (!s.boats.includes('paper')) s.boats.unshift('paper');
+  if (!s.rods.includes('branch')) s.rods.unshift('branch');
+  if (!okBoat(s.boat) || !s.boats.includes(s.boat)) s.boat = s.boats[0];
+  if (!okRod(s.rod) || !s.rods.includes(s.rod)) s.rod = s.rods[0];
+  s.upg = Object.assign({}, s.upg || {});
+  UPG_ORDER.forEach((k) => { s.upg[k] = clamp(Math.round(Number(s.upg[k]) || 0), 0, UPG[k].max); });
+  s.depthBonus = clamp(Math.round(Number(s.depthBonus) || 0), 0, 1200);
+  s.shopV = 2;
+  return s;
+}
+/* v3.1 이하 구버전 세이브 → v3.2 상점 마이그레이션 (코인·도감·보관함·설정 100% 보존) */
+function migrateShopSave(s, oldUp) {
+  const lv = (v, mx) => clamp(parseInt(v, 10) || 0, 0, mx);
+  const ob = lv(oldUp.boat, 5), or = lv(oldUp.rod, 5), ore = lv(oldUp.reel, 5), ol = lv(oldUp.line, 4), oba = lv(oldUp.bait, 5);
+  const boatMap = [1, 3, 5, 7, 9, 10];   /* 뗏목→나무뗏목 · 어선→고무보트 · 탐험선→모터보트 · 잠수함→탐사선 · 모함→우주전함 · 요새→오메가노아 */
+  const rodMap = [0, 2, 4, 6, 8, 10];    /* 대나무→나뭇가지 · 카본→카본 · 딥씨→네온 · 티타늄→빙하 · 작살→코스믹 · 용왕→이터널 */
+  const bObj = BOATS[boatMap[ob]], rObj = RODS[rodMap[or]];
+  const lineDepth = [120, 220, 450, 800, 1200][ol] || 120;
+  s.boat = bObj.id; s.rod = rObj.id;
+  s.boats = ['paper', bObj.id].filter((v, i, a) => a.indexOf(v) === i);
+  s.rods = ['branch', rObj.id].filter((v, i, a) => a.indexOf(v) === i);
+  s.depthBonus = Math.max(0, lineDepth - (bObj.depth + rObj.depth));
+  s.upg = {
+    luck: Math.min(UPG.luck.max, oba * 2), reel: Math.min(UPG.reel.max, ore * 2), size: 0,
+    sell: Math.min(UPG.sell.max, ob * 2), bite: Math.min(UPG.bite.max, oba * 2),
+    raid: Math.min(UPG.raid.max, or * 2), chest: 0, hold: 0
+  };
+  s.shopV = 2; s.migratedV32 = true;
+  return normalizeShopSave(s);
+}
 function loadSave() {
   const base = defaultSave();
   try {
@@ -370,14 +354,15 @@ function loadSave() {
     if (!data || typeof data !== 'object') return base;
     const s = Object.assign(base, data);
     s.up = Object.assign({}, base.up, data.up || {});
-    UPG_ORDER.forEach((k) => { s.up[k] = clamp(parseInt(s.up[k], 10) || 0, 0, UPG[k].levels.length - 1); });
+    Object.keys(LEGACY_UPG_MAX).forEach((k) => { s.up[k] = clamp(parseInt(s.up[k], 10) || 0, 0, LEGACY_UPG_MAX[k]); });
     s.stats = Object.assign({}, base.stats, data.stats || {});
     s.codex = (data.codex && typeof data.codex === 'object') ? data.codex : {};
     s.hold = Array.isArray(data.hold) ? data.hold.filter((c) => c && FISH_MAP[c.sid]) : [];
     s.coins = Math.max(0, Number(s.coins) || 0);
     s.name = String(s.name || '시온').slice(0, 10);
     s.muted = !!s.muted; s.aiFriends = !!s.aiFriends;
-    return s;
+    if (!data.shopV || Number(data.shopV) < 2) return migrateShopSave(s, data.up || {});
+    return normalizeShopSave(s);
   } catch (e) { return base; }
 }
 function loadAdmin() {
@@ -401,12 +386,13 @@ function loadAdmin() {
     }
     a.rarityWeights.boss = 0;
     if (!a.logs.some((l) => l && l.id === 'log-v3')) { const v3 = baseLogs.find((l) => l.id === 'log-v3'); if (v3) { a.logs.unshift(v3); a.logs = a.logs.slice(0, 30); } }
+    if (!a.logs.some((l) => l && l.id === 'log-v3.2')) { const v32 = baseLogs.find((l) => l.id === 'log-v3.2'); if (v32) { a.logs.unshift(v32); a.logs = a.logs.slice(0, 30); } }
     a.modes = normalizeModes(data.modes);
     a.sellMult = [1, 2, 3, 5, 10, 50, 100].includes(Number(a.sellMult)) ? Number(a.sellMult) : 1;
     a.fever = ['', 'neon', 'storm', 'gold'].includes(a.fever) ? a.fever : '';
     a.luckMax = !!a.luckMax; a.godLine = !!a.godLine; a.infiniteCoins = !!a.infiniteCoins;
     a.noticeEnabled = !!a.noticeEnabled; a.noticeText = String(a.noticeText || '');
-    a.version = String(a.version || baseVersion); if (/^v[12]\./.test(a.version)) a.version = baseVersion; a.noticeEnabled = !!a.noticeEnabled;
+    a.version = String(a.version || baseVersion); if (/^v[123]\.[01]\./.test(a.version)) a.version = baseVersion; a.noticeEnabled = !!a.noticeEnabled;
     return a;
   } catch (e) { return base; }
 }
@@ -419,10 +405,40 @@ let ABUSE = {
 function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
 function saveAdmin() { try { localStorage.setItem(ADMIN_KEY, JSON.stringify(ADMIN)); } catch (e) {} }
 
-function upCur(key) { return UPG[key].levels[clamp(state.up[key], 0, UPG[key].levels.length - 1)]; }
-function upNext(key) { const lv = state.up[key]; return lv < UPG[key].levels.length - 1 ? UPG[key].levels[lv + 1] : null; }
-function maxDepth() { return upCur('line').depth; }
-function boatSellMul() { return upCur('boat').sell; }
+/* ---------------- v3.2 상점 스탯 헬퍼 ---------------- */
+function curBoatIdx() { const i = BOATS.findIndex((b) => b.id === state.boat); return i >= 0 ? i : 0; }
+function curRodIdx() { const i = RODS.findIndex((r) => r.id === state.rod); return i >= 0 ? i : 0; }
+function equippedBoat() { return BOATS[curBoatIdx()]; }
+function equippedRod() { return RODS[curRodIdx()]; }
+function legacyBoatIdx(lv) { const map = [1, 3, 5, 7, 9, 10]; return map[clamp(parseInt(lv, 10) || 0, 0, 5)]; }
+function legacyRodIdx(lv) { const map = [0, 2, 4, 6, 8, 10]; return map[clamp(parseInt(lv, 10) || 0, 0, 5)]; }
+function upgLv(key) { return clamp(Math.round(Number(state.upg && state.upg[key]) || 0), 0, UPG[key].max); }
+function upgCost(key, lv) { return Math.round(UPG[key].base * Math.pow(UPG[key].growth, clamp(lv, 0, UPG[key].max - 1))); }
+function upgLuckMul() { return 1 + upgLv('luck') * 0.05; }
+function upgReelMul() { return 1 + upgLv('reel') * 0.035; }
+function upgSizeMul() { return 1 + upgLv('size') * 0.03; }
+function upgSellMul() { return 1 + upgLv('sell') * 0.04; }
+function upgBiteMul() { return 1 + upgLv('bite') * 0.05; }
+function upgRaidMul() { return 1 + upgLv('raid') * 0.05; }
+function upgChestChanceMul() { return 1 + upgLv('chest') * 0.04; }
+function upgChestCoinMul() { return 1 + upgLv('chest') * 0.05; }
+function upgHoldMul() { return 1 + upgLv('hold') * 0.025; }
+function maxDepth() { return clamp(Math.round(equippedBoat().depth + equippedRod().depth + (Number(state.depthBonus) || 0)), 20, 1200); }
+function boatSellMul() { return equippedBoat().sell * upgSellMul(); }
+function boatSink() { return equippedBoat().sink; }
+function boatBossMul() { return equippedBoat().boss; }
+function boatLuckMul() { return equippedBoat().luck; }
+function boatSizeMul() { return equippedBoat().size; }
+function rodPower() { return equippedRod().power; }
+function rodTens() { return equippedRod().tens; }
+function rodBiteMul() { return equippedRod().bite; }
+function rodLuckMul() { return equippedRod().luck; }
+function rodSizeMul() { return equippedRod().size; }
+function rodRaidMul() { return equippedRod().raid; }
+function totalLuckMul() { return rodLuckMul() * boatLuckMul() * upgLuckMul(); }
+function fishSizeMul() { return rodSizeMul() * boatSizeMul() * upgSizeMul(); }
+function ownsBoat(id) { return (state.boats || []).includes(id); }
+function ownsRod(id) { return (state.rods || []).includes(id); }
 function rarityPriceRatio(r) {
   const cur = ADMIN.rarityPriceMuls[r] != null ? ADMIN.rarityPriceMuls[r] : RARITY[r].priceMul;
   return cur / DEFAULT_RARITY_PRICE[r];
@@ -434,7 +450,7 @@ function catchPrice(c) {
   const rainMul = modeOn('goldenrain') ? 2 : 1;
   return Math.max(1, Math.round(base * rarityPriceRatio(c.rarity) * boatSellMul() * ABUSE.sellMult * buffMul * rainMul));
 }
-function holdTotalValue() { return state.hold.reduce((a, c) => a + catchPrice(c), 0); }
+function holdTotalValue() { return Math.round(state.hold.reduce((a, c) => a + catchPrice(c), 0) * upgHoldMul()); }
 function getAbuseSnapshot() {
   return { luckMax: !!ADMIN.luckMax, sellMult: ADMIN.sellMult || 1, godLine: !!ADMIN.godLine, fever: ADMIN.fever || '', infiniteCoins: !!ADMIN.infiniteCoins, modes: normalizeModes(ADMIN.modes), sched: (typeof normalizeEventSched === 'function' ? normalizeEventSched(ADMIN.sched) : null) };
 }

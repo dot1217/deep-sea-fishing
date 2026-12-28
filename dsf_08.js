@@ -515,12 +515,12 @@ function createChestSpec(opts) {
 function rollChestReward() {
   const r = Math.random();
   if (r < 0.55) {
-    const tier = Math.random();
+    const tier = Math.random(), cMul = upgChestCoinMul();
     let amt;
-    if (tier < 0.55) amt = rint(2000, 6000);
-    else if (tier < 0.80) amt = rint(8000, 15000);
-    else if (tier < 0.95) amt = rint(20000, 35000);
-    else amt = 50000;
+    if (tier < 0.55) amt = Math.round(rint(2000, 6000) * cMul);
+    else if (tier < 0.80) amt = Math.round(rint(8000, 15000) * cMul);
+    else if (tier < 0.95) amt = Math.round(rint(20000, 35000) * cMul);
+    else amt = Math.round(50000 * cMul);
     return { kind: 'coin', icon: '💰', title: amt >= 20000 ? '초대박 코인!!' : amt >= 8000 ? '대박 코인!' : '보물 코인!', desc: '상자 속에서 황금 동전 ' + fmt(amt) + '개가 쏟아져 나왔어요!' };
   } else if (r < 0.70) return { kind: 'luck', buff: 'luck', icon: '🍀', title: '행운 버프 획득!', desc: BUFF_DEFS.luck.desc };
   else if (r < 0.85) return { kind: 'gold', buff: 'gold', icon: '⚡', title: '황금 손 버프 획득!', desc: BUFF_DEFS.gold.desc };
@@ -813,7 +813,7 @@ function raidAttack() {
   const crit = Math.random() < (def.crit || 0.12);
   let dmg = RAID.maxHp * (def.tapFrac || 0.0062) * rnd(0.82, 1.22) * comboMul * (crit ? 2.4 : 1);
   /* 장비 보너스 + ⚔️ 레이드 파워 버프(×2) */
-  dmg *= 1 + ((state.up.rod || 0) + (state.up.reel || 0)) * 0.02;
+  dmg *= rodRaidMul() * upgRaidMul();
   if (buffActive('raid', now)) dmg *= 2;
   dmg = Math.max(1, Math.round(dmg));
   RAID.lastHitAt = now;

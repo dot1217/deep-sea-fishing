@@ -73,3 +73,181 @@ label.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:
   .event-countdown,.event-countdown.soon,.ecd-num.pop,.event-cd-fx .ecd-box{animation:none !important}
   .notice-banner.normal{transition:opacity .3s linear !important}
 }
+
+/* ============================================================
+   v3.2 — 🛍 상점(업그레이드 · 🚤 배 · 🎣 낚싯대) + 📱 반응형 최적화
+   ============================================================ */
+#shopModal .sheet{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+#shopModal .sheet-head{align-items:center;margin-bottom:6px;flex:none}
+#shopModal .sheet-head>div:first-child{min-width:0;flex:1 1 auto}
+#shopModal .sheet-head h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shopModal .sheet-head .sheet-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;flex:none;scrollbar-width:none}
+.shop-tabs::-webkit-scrollbar{display:none}
+.shop-tabs .codex-tab{flex:1 1 0;min-width:0;justify-content:center;font-size:12.5px;height:36px;padding:0 6px;white-space:nowrap}
+.shop-equip-bar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;flex:none}
+.eq-chip{display:inline-flex;align-items:center;gap:4px;height:25px;padding:0 9px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(125,220,250,.2);font-size:10.5px;color:#bfe6f5;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.eq-chip b{font-family:var(--font-display);font-weight:400;color:#fff}
+.eq-chip.dim{color:#9ec4d5}
+.shop-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 2px calc(16px + var(--safe-bottom))}
+.shop-scroll .hold-section{margin-top:14px}
+.shop-progress{height:5px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}
+.shop-progress i{display:block;height:100%;border-radius:99px;opacity:.9}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:9px}
+.shop-card{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;padding:10px;border-radius:17px;background:rgba(255,255,255,.04);border:1px solid rgba(130,225,255,.13);min-width:0}
+.shop-card.on{border-color:rgba(255,215,120,.6);background:linear-gradient(135deg,rgba(255,210,100,.1),rgba(255,255,255,.03));box-shadow:0 0 0 1px rgba(255,215,120,.15)}
+.shop-card.owned{border-color:rgba(120,235,200,.35)}
+.shop-card.top-tier{border-color:rgba(255,170,220,.45);background:linear-gradient(135deg,rgba(180,120,255,.12),rgba(255,150,210,.05) 55%,rgba(255,255,255,.03))}
+.shop-thumb{width:100px;height:78px;border-radius:12px;overflow:hidden;border:1px solid rgba(130,225,255,.2);background:#082339;flex:none}
+.shop-thumb canvas{width:100%;height:100%;display:block}
+.shop-card-body{min-width:0;display:flex;flex-direction:column;gap:4px}
+.shop-card-head{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.shop-card-head b{font-family:var(--font-display);font-weight:400;font-size:14px;color:#fff;line-height:1.2}
+.own-tag{font-size:9px;padding:1px 5px;border-radius:99px;border:1px solid rgba(120,235,200,.45);color:#9df3d2;background:rgba(60,200,160,.12);white-space:nowrap}
+.own-tag.on{border-color:rgba(255,215,120,.6);color:#ffe08a;background:rgba(255,190,60,.14)}
+.shop-card-desc{font-size:10.5px;color:#8fb3c6;line-height:1.36;margin:0}
+.st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 6px}
+.st-chip{font-size:9.5px;color:#9cc2d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+.st-chip b{font-family:var(--font-display);font-weight:400;color:#eafaff;font-size:10.5px}
+.shop-card-foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:2px}
+.shop-card-foot .btn{min-height:34px;padding:5px 10px;font-size:12px;border-radius:10px;flex:none}
+.shop-card-foot .shop-cost{margin:0;text-align:left;font-size:10px}
+.shop-list .shop-item .shop-level{white-space:nowrap}
+.shop-list .shop-item .shop-effect{font-size:11px}
+
+/* ── 반응형: 기본 안전장치 (모든 화면) ── */
+html,body{height:100%;height:100dvh;max-width:100vw;overflow-x:hidden}
+#app{height:100%;height:100dvh}
+.brand{min-width:0;flex:0 1 auto}
+.brand-text{min-width:0;overflow:hidden}
+.brand-text b{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.subbar{min-width:0}
+.quick-row{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.quick-row::-webkit-scrollbar{display:none}
+.quick-btn{flex:none}
+.zone-chip{flex:0 0 auto}
+.sheet{align-items:stretch}
+.sheet-head{min-width:0}
+.sheet-head>div:first-child{min-width:0}
+.sheet-head-right{flex:none}
+.hack-head-actions,.admin-head-actions{flex:none}
+.sheet input,.sheet select,.sheet textarea{max-width:100%}
+.admin-inline>*{min-width:0}
+
+/* ── 폰 세로 (≤440): 상단 HUD 압축으로 제목·코인·버튼 겹침 제거 ── */
+@media (max-width:440px){
+  .topbar{padding:calc(8px + var(--safe-top) + var(--ticker-h)) 8px 0;gap:6px}
+  .brand{padding:2px 5px 2px 2px;gap:5px}
+  .brand-mark{width:32px;height:32px;border-radius:11px}
+  .brand-mark svg{width:26px;height:26px}
+  .brand-text b{font-size:15.5px;letter-spacing:-.01em}
+  .brand-text small{font-size:8.5px;max-width:112px}
+  .top-actions{gap:4px}
+  .coin-pill{height:34px;padding:0 8px;font-size:13.5px;gap:3px;max-width:40vw;overflow:hidden;flex:0 1 auto;min-width:0}
+  .coin-pill b{overflow:hidden;text-overflow:ellipsis;display:block;min-width:0}
+  .icon-btn{width:34px;height:34px;border-radius:11px;font-size:15px}
+  .subbar{top:calc(44px + var(--safe-top) + var(--ticker-h));padding:2px 7px;gap:4px}
+  .quick-row{gap:3px}
+  .quick-btn{height:30px;padding:0 6px;font-size:10.5px;gap:2px}
+  .quick-btn b{font-size:9.5px}
+  .zone-chip{height:30px;padding:0 6px;font-size:9.5px;gap:3px}
+  .zone-chip b{font-size:11px}
+  .zone-chip #curZoneLabel{max-width:56px}
+  /* 모달 */
+  .sheet-head h2{font-size:19px}
+  .sheet-head .sheet-sub{font-size:11px}
+  #shopModal .sheet{padding:13px 11px 0}
+  #shopModal .sheet-head{margin-bottom:4px}
+  .shop-tabs .codex-tab{font-size:11.5px;height:34px;padding:0 4px}
+  .shop-card{grid-template-columns:88px minmax(0,1fr);gap:8px;padding:8px;border-radius:15px}
+  .shop-thumb{width:88px;height:70px;border-radius:11px}
+  .shop-card-head b{font-size:13px}
+  .shop-card-desc{font-size:10px}
+  .st-grid{gap:2px 5px}
+  .st-chip{font-size:9px}
+  .st-chip b{font-size:10px}
+  .shop-card-foot .btn{min-height:32px;padding:4px 8px;font-size:11.5px}
+  /* 업그레이드 카드 */
+  .shop-item .shop-name-line b{font-size:14px}
+  .shop-item .shop-desc{font-size:10.5px}
+  .shop-item .shop-effect{font-size:10.5px}
+  .shop-buy{min-width:76px}
+  .shop-buy .btn{font-size:11.5px;padding:5px 6px;min-height:36px}
+  .shop-cost{font-size:9.5px}
+  /* 하단 BGM 배지: 피드·토스트와 겹치지 않게 위로 */
+  .bgm-player{bottom:calc(180px + var(--safe-bottom))}
+  .hold-head h3{font-size:15px}
+  .hold-item .hi-name{font-size:12.5px}
+  .hold-item .hi-meta{font-size:9.5px}
+  .hold-item .hi-price{font-size:12px}
+}
+@media (max-width:380px){
+  .brand-text b{font-size:14px}
+  .brand-mark{width:30px;height:30px}
+  .brand-mark svg{width:24px;height:24px}
+  .brand-text small{display:none}
+  .coin-pill{font-size:12.5px;padding:0 7px}
+  .icon-btn{width:32px;height:32px;font-size:14px}
+  .quick-btn{padding:0 5px;font-size:10px}
+  .zone-chip{padding:0 5px;font-size:9px}
+  .shop-card{grid-template-columns:80px minmax(0,1fr);gap:7px}
+  .shop-thumb{width:80px;height:64px}
+  .shop-tabs .codex-tab{font-size:11px}
+}
+
+/* ── 태블릿·데스크톱: 상점 2열 그리드 · 모달 여유 ── */
+@media (min-width:720px){
+  .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shop-card{grid-template-columns:112px minmax(0,1fr);padding:11px}
+  .shop-thumb{width:112px;height:86px}
+  .shop-card-head b{font-size:15px}
+  .st-chip{font-size:10.5px}
+  .st-chip b{font-size:11.5px}
+}
+@media (min-width:1100px){
+  .shop-grid{gap:11px}
+}
+
+/* ── 낮은 높이(폰 가로 등 ≤520px): 도크·간격 압축으로 바다 영역 확보 ── */
+@media (max-height:520px){
+  .topbar{padding-top:calc(5px + var(--safe-top) + var(--ticker-h))}
+  .brand-mark{width:32px;height:32px}
+  .brand-text b{font-size:17px}
+  .coin-pill{height:34px}
+  .icon-btn{width:34px;height:34px}
+  .subbar{top:calc(42px + var(--safe-top) + var(--ticker-h))}
+  .quick-btn,.zone-chip{height:28px}
+  .buff-strip{top:calc(78px + var(--safe-top) + var(--ticker-h))!important}
+  .event-countdown{top:calc(78px + var(--safe-top) + var(--ticker-h))!important;height:26px}
+  body.has-eventcd .buff-strip{top:calc(108px + var(--safe-top) + var(--ticker-h))!important}
+  body.has-eventcd .boss-banner,body.has-eventcd .spawn-banner,body.has-eventcd .raid-banner{top:calc(108px + var(--safe-top) + var(--ticker-h) + var(--buff-h))!important}
+  .boss-banner,.spawn-banner{top:calc(78px + var(--safe-top) + var(--ticker-h) + var(--buff-h))!important}
+  .action-dock{bottom:max(4px,var(--safe-bottom));width:min(600px,calc(100vw - 30px))}
+  .dock-card{padding:6px 8px 6px 11px;border-radius:18px;gap:7px}
+  .dock-title{font-size:15px}
+  .dock-sub{font-size:10px}
+  .dock-topline{font-size:8.5px}
+  .action-btn{min-height:54px;width:150px;border-radius:16px;padding:4px 8px}
+  .action-label{font-size:17px}
+  .action-icon{font-size:15px}
+  .action-sub{font-size:8.5px}
+  .bar-label{width:22px;font-size:8.5px}
+  .feed-line{bottom:calc(78px + var(--safe-bottom))}
+  .toast-stack{bottom:calc(104px + var(--safe-bottom))}
+  .bgm-player{bottom:calc(104px + var(--safe-bottom));left:8px;max-width:min(270px,calc(100vw - 16px))}
+  .overlay-top{padding:6px}
+  .overlay-top .sheet{max-height:94dvh}
+  .sheet{max-height:93dvh}
+  .admin-head,.hack-head{padding:8px 12px 7px}
+  .admin-head h2,.hack-head h2{font-size:17px}
+  .admin-tabs{top:54px;padding:5px 12px}
+  .hack-tabs{top:52px;padding:5px 12px}
+}
+@media (max-height:400px){
+  .dock-sub{display:none}
+  .action-btn{min-height:48px}
+  .brand-text small{display:none}
+}
+@media (min-width:760px) and (max-height:520px){
+  .action-dock{width:min(600px,calc(100vw - 30px))}
+}

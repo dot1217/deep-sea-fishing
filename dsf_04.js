@@ -415,7 +415,7 @@ function myNetState() {
   if (ph === 'fight') depth = (GAME.fight.startDepth || 0) * (1 - clamp(GAME.fight.progress || 0, 0, 1));
   else if (ph === 'bossFight' || ph === 'bossDown') depth = BOSS_DEPTH;
   return {
-    name: state.name, color: '#5de4ff', boatLv: state.up.boat,
+    name: state.name, color: '#5de4ff', boatLv: state.up.boat, boat: curBoatIdx(), rod: curRodIdx(),
     mode, depth: Math.round(depth), tension: Math.round(ph === 'bossFight' || ph === 'bossDown' ? (GAME.boss.tension || 0) : (GAME.fight ? GAME.fight.tension || 0 : 0)),
     progress: Math.round((GAME.fight ? GAME.fight.progress || 0 : 0) * 100) / 100,
     dash: !!(GAME.fight && GAME.fight.dash) || false,
@@ -439,6 +439,7 @@ function normalizeRoomPlayer(id, src) {
   src = src || {};
   return {
     id, name: cleanName(src.name, '어부'), color: src.color || '#8fd7ea', boatLv: clamp(parseInt(src.boatLv, 10) || 0, 0, 5),
+    boat: src.boat != null ? clamp(parseInt(src.boat, 10) || 0, 0, BOATS.length - 1) : legacyBoatIdx(src.boatLv), rod: src.rod != null ? clamp(parseInt(src.rod, 10) || 0, 0, RODS.length - 1) : 0,
     mode: ['idle', 'sinking', 'waiting', 'bite', 'fight', 'boss'].includes(src.mode) ? src.mode : 'idle',
     depth: clamp(Number(src.depth) || 0, 0, 1200), tension: clamp(Number(src.tension) || 0, 0, 100), progress: clamp(Number(src.progress) || 0, 0, 1),
     dash: !!src.dash, fishId: src.fishId && FISH_MAP[src.fishId] ? src.fishId : null, fishRarity: RARITY[src.fishRarity] ? src.fishRarity : null,

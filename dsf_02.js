@@ -369,8 +369,8 @@ function resizeSea() {
   const W = Math.max(320, r.width || window.innerWidth), H = Math.max(420, r.height || window.innerHeight);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   VIEW.W = W; VIEW.H = H; VIEW.DPR = dpr;
-  VIEW.SURF = clamp(H * 0.19, 116, 170);
-  VIEW.BOTTOM = W < 640 ? 140 : 154;
+  if (H < 520) { VIEW.SURF = clamp(H * 0.24, 78, 116); VIEW.BOTTOM = 102; }
+  else { VIEW.SURF = clamp(H * 0.19, 116, 170); VIEW.BOTTOM = W < 640 ? 140 : 154; }
   seaCanvas.width = Math.round(W * dpr); seaCanvas.height = Math.round(H * dpr);
   seaCtx = seaCanvas.getContext('2d');
   seaCtx.setTransform(dpr, 0, 0, dpr, 0, 0);

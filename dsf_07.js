@@ -99,16 +99,22 @@ function requestRarityChange(cfg) {
 }
 
 function adminAddCoins(amount) {
-  amount = clamp(Math.round(Number(amount) || 0), 1, 1000000000000);
+  amount = clamp(Math.round(Number(amount) || 0), 1, 1000000000000000);
   addCoins(amount, 'admin'); Sound.coin(); bumpCoinsUI();
   showToast('🪙 코인 +' + fmt(amount) + ' 추가!', 'good');
   updateAllUI(); renderAdminPanel();
 }
 function adminMaxUpgrade(key) {
-  if (key === 'all') { UPG_ORDER.forEach((k) => { state.up[k] = UPG[k].levels.length - 1; }); }
-  else if (UPG[key]) state.up[key] = UPG[key].levels.length - 1;
+  const allB = () => { state.boats = BOATS.map((b) => b.id); state.boat = BOATS[BOATS.length - 1].id; };
+  const allR = () => { state.rods = RODS.map((r) => r.id); state.rod = RODS[RODS.length - 1].id; };
+  let label;
+  if (key === 'all') { allB(); allR(); UPG_ORDER.forEach((k) => { state.upg[k] = UPG[k].max; }); label = '모든 배·낚싯대 해금 + 업그레이드 MAX'; }
+  else if (key === 'boat') { allB(); label = '배 상점 전체 해금·장착 (' + equippedBoat().name + ')'; }
+  else if (key === 'rod') { allR(); label = '낚싯대 상점 전체 해금·장착 (' + equippedRod().name + ')'; }
+  else if (UPG[key]) { state.upg[key] = UPG[key].max; label = UPG[key].name + ' Lv.' + UPG[key].max + ' MAX'; }
+  else return;
   saveGame(); Sound.adminHit();
-  showToast(key === 'all' ? '⚡ 모든 장비 MAX 레벨 달성!' : '⚡ ' + UPG[key].name + ' MAX 레벨 달성!', 'good');
+  showToast('⚡ ' + label + ' 달성!', 'good');
   updateAllUI(); renderAdminPanel();
   if ($('shopModal') && $('shopModal').classList.contains('show')) renderShop();
 }

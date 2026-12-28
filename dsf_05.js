@@ -150,7 +150,7 @@ function sellAllHold() {
 function baitLuckMul(r) {
   if (r === 'common' || r === 'boss') return 1;
   const m = RARITY[r].luckPow || 0;
-  return Math.pow(upCur('bait').luck || 1, m);
+  return Math.pow(totalLuckMul(), m);
 }
 function pickSpeciesForDepth(depth) {
   let candidates, weights = {};
@@ -191,8 +191,9 @@ function sizeFactor(sp, kg, cm) {
 function makeFishInstance(sp, opts) {
   opts = opts || {};
   const wr = opts.large ? rnd(0.65, 1.0) : Math.pow(Math.random(), 1.7);
-  const kg = Math.round((sp.kg[0] + (sp.kg[1] - sp.kg[0]) * wr) * 100) / 100;
-  const cm = Math.round(sp.cm[0] + (sp.cm[1] - sp.cm[0]) * clamp(wr * 0.78 + rnd(0, 0.28), 0, 1));
+  const sm = (opts.sizeMul != null ? opts.sizeMul : fishSizeMul());
+  const kg = Math.round((sp.kg[0] + (sp.kg[1] - sp.kg[0]) * wr) * sm * 100) / 100;
+  const cm = Math.round((sp.cm[0] + (sp.cm[1] - sp.cm[0]) * clamp(wr * 0.78 + rnd(0, 0.28), 0, 1)) * sm);
   const sf = sizeFactor(sp, kg, cm);
   let rawPrice = sp.price * (0.8 + 0.55 * sf);
   if (opts.spawnBonus) rawPrice *= 1.5;
@@ -287,7 +288,7 @@ function autoSpawnTick(now) {
   const tier = rollAutoSpawnRarity();
   if (!tier) { scheduleNextAutoSpawn(20000); return; }
   /* 🎁 가끔(약 16%) 황금 보물상자가 둥둥 떠다녀요 */
-  const spec = Math.random() < 0.16 ? createChestSpec({ source: 'auto' }) : createSpawnSpec({ rarity: tier, source: 'auto' });
+  const spec = Math.random() < 0.16 * upgChestChanceMul() ? createChestSpec({ source: 'auto' }) : createSpawnSpec({ rarity: tier, source: 'auto' });
   hostSetSpawn(spec);
 }
 /* 출현어 1마리를 바다 목록에 추가(또는 같은 id 갱신) — 기존 출현어들은 그대로 유지 */
@@ -397,7 +398,7 @@ function startCharging() {
   GAME.phase = 'charging'; GAME.charging = true; GAME.charge = 0; GAME.chargeStart = Date.now();
   GAME.aimedSpawnId = null; Sound.ui(); updateAllUI();
 }
-function chargeDurationMs() { return 1050 / upCur('boat').sink; }
+function chargeDurationMs() { return 1050 / boatSink(); }
 function currentChargeDepth() { return 8 + GAME.charge * Math.max(0, maxDepth() - 8); }
 function releaseCast() {
   if (!GAME.charging) return;
@@ -437,7 +438,7 @@ function castToDepth(depth, spawn) {
   GAME.pendingFish = spec;
   GAME.castTargetDepth = clamp(depth, 5, 1200);
   GAME.aimedSpawnId = null;
-  const durMs = spawn ? (550 + depthFrac(GAME.castTargetDepth) * 1250) / upCur('boat').sink : (850 + depthFrac(GAME.castTargetDepth) * 1900) / upCur('boat').sink;
+  const durMs = spawn ? (550 + depthFrac(GAME.castTargetDepth) * 1250) / boatSink() : (850 + depthFrac(GAME.castTargetDepth) * 1900) / boatSink();
   GAME.sink = { from: 0, to: GAME.castTargetDepth, start: now, dur: durMs };
   GAME.phase = 'sinking'; GAME.lureDepth = 0; GAME.approach = 0;
   GAME.bite.at = 0; GAME.bite.start = 0; GAME.fight = null; GAME.fish = null;
@@ -478,7 +479,7 @@ function onLureArrived(now) {
   addBurst(laneX, y, 10, ['#bff4ff', '#ffffff'], { minSpeed: 20, maxSpeed: 80, gravity: -30, minLife: 0.35, maxLife: 0.8, minSize: 1.2, maxSize: 3, type: 'circle' });
   vibrate(8);
   const isSpawn = !!GAME.pendingFish && GAME.pendingFish.isSpawn;
-  const biteMs = (isSpawn ? rnd(480, 850) : rnd(780, 1450)) / upCur('bait').bite;
+  const biteMs = (isSpawn ? rnd(480, 850) : rnd(780, 1450)) / (rodBiteMul() * upgBiteMul());
   GAME.approachStart = now;
   GAME.approachDur = Math.max(220, biteMs * 0.86);
   GAME.bite.at = now + biteMs;
@@ -538,8 +539,8 @@ function startFight(perfect) {
   fish.perfect = perfect;
   GAME.fish = fish; GAME.fight = {
     tension: perfect ? 18 : 10, progress: 0, reel: false, dash: false, dashUntil: 0, nextDashAt: now + rnd(1650, 2400) / Math.max(0.8, fish.sp.speed),
-    startDepth: GAME.castTargetDepth, tensionRate: 24 * fish.sp.strength * upCur('rod').tens * upCur('line').strength,
-    reelSpeed: 0.132 * upCur('reel').speed * upCur('rod').power, sweetTime: 0, combo: 0, perfect
+    startDepth: GAME.castTargetDepth, tensionRate: 24 * fish.sp.strength * rodTens(),
+    reelSpeed: 0.132 * upgReelMul() * rodPower(), sweetTime: 0, combo: 0, perfect
   };
   GAME.phase = 'fight';
   GAME.lureDepth = GAME.castTargetDepth;
@@ -636,8 +637,8 @@ function hostHandleCatch(pid, info) {
   if (!info || !FISH_MAP[info.fishId]) return;
   const sp = FISH_MAP[info.fishId];
   if (sp.castable === false && !sp.golden) return;
-  const kg = clamp(Number(info.kg) || sp.kg[0], 0.05, sp.kg[1] * 1.2);
-  const cm = clamp(Number(info.cm) || sp.cm[0], 1, sp.cm[1] * 1.2);
+  const kg = clamp(Number(info.kg) || sp.kg[0], 0.05, sp.kg[1] * 4);
+  const cm = clamp(Number(info.cm) || sp.cm[0], 1, sp.cm[1] * 4);
   const rawPrice = clamp(Number(info.rawPrice) || sp.price, 1, sp.price * 40);
   let name = pid === MP.id ? state.name : ((ROOM.players[pid] && ROOM.players[pid].name) || '어부');
   const spw = info && info.spawnId ? roomSpawnById(info.spawnId) : null;
@@ -794,11 +795,11 @@ function updateBossPlayer(now, dt) {
   const enraged = bossEnraged(now);
   const b = GAME.boss;
   if (b.reeling) {
-    b.tension += 25 * upCur('rod').tens * (enraged ? 1.7 : 1) * dt;
+    b.tension += 25 * rodTens() * (enraged ? 1.7 : 1) * dt;
     if (ABUSE.godLine) b.tension = Math.min(b.tension, 96);
     if (b.tension >= 100 && !ABUSE.godLine) { bossKnockout(now); return; }
     const sweet = b.tension >= 30 && b.tension <= 86;
-    const dps = 72 * upCur('boat').boss * (sweet ? 1.32 : 1);
+    const dps = 72 * boatBossMul() * upgRaidMul() * (sweet ? 1.32 : 1);
     b.pendingDmg += dps * dt;
     Sound.reelClick();
     if (now - GAME.lastBubbleAt > 100) {
@@ -897,8 +898,8 @@ function requestBossSummonFromUI() {
 
 /* ---------------- AI 낚시 친구 ---------------- */
 const AI_TEMPLATES = [
-  { id: 'ai_luna', name: '루나', color: '#ff9bd2', boatLv: 1 },
-  { id: 'ai_pado', name: '대장 문어', color: '#8dffb4', boatLv: 2 }
+  { id: 'ai_luna', name: '루나', color: '#ff9bd2', boatLv: 1, boat: 2, rod: 2 },
+  { id: 'ai_pado', name: '대장 문어', color: '#8dffb4', boatLv: 2, boat: 4, rod: 3 }
 ];
 function setAIFriends(enabled, silent) {
   if (enabled && isOnline()) {
@@ -919,7 +920,7 @@ function setAIFriends(enabled, silent) {
 }
 function buildAIPlayers() {
   AI_STATE.players = AI_TEMPLATES.map((t, i) => ({
-    id: t.id, name: t.name, color: t.color, boatLv: t.boatLv, isAI: true,
+    id: t.id, name: t.name, color: t.color, boatLv: t.boatLv, boat: t.boat, rod: t.rod, isAI: true,
     mode: 'idle', phaseT: rnd(0.5, 1.6), depth: 0, targetDepth: 0, startDepth: 0, progress: 0, tension: 0, dash: false,
     fightDur: 2.6, fishId: null, fishRarity: null, currentSp: null,
     emoji: '', emojiUntil: 0, catches: [2, 1][i], income: [280, 190][i], maxKg: [3.8, 12.4][i], bestName: ['참돔', '귀상어'][i],
