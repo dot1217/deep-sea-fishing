@@ -111,6 +111,7 @@ function applyAbuseToAdmin(abuse, persist) {
   ADMIN.luckMax = a.luckMax; ADMIN.sellMult = a.sellMult; ADMIN.godLine = a.godLine; ADMIN.fever = a.fever; ADMIN.infiniteCoins = a.infiniteCoins;
   ADMIN.modes = normalizeModes(a.modes);
   ADMIN.sched = a.sched || null;
+  ADMIN.eventEndAt = Number(a.eventEndAt) || 0; ADMIN.eventName = a.eventName || ''; ADMIN.boostEndAt = Number(a.boostEndAt) || 0; ADMIN.modeEndAt = Number(a.modeEndAt) || 0;
   ABUSE = getAbuseSnapshot();
   document.body.dataset.fever = ABUSE.fever || '';
   Sound.setFever(ABUSE.fever);
@@ -914,7 +915,7 @@ function openHackModal() {
   try { Sound.adminHit(); } catch (e) {}
 }
 function switchHackTab(tab) {
-  if (!['seq', 'bomb', 'modes', 'power', 'global', 'event', 'bgm', 'prob'].includes(tab)) tab = 'seq';
+  if (!['seq', 'bomb', 'modes', 'power', 'global', 'event', 'bgm', 'prob', 'light'].includes(tab)) tab = 'seq';
   HACK.tab = tab;
   document.querySelectorAll('.hack-tab').forEach((b) => {
     const on = b.dataset.htab === tab; b.classList.toggle('on', on);

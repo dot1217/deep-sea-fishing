@@ -310,8 +310,11 @@ function updateHackPanel() {
   const activeN = MODE_KEYS.filter((k) => ms[k]).length;
   setText('hackModeCount', '활성 모드 ' + activeN + '개');
   const setOn = (id, on) => { const el = $(id); if (el) el.classList.toggle('on', !!on); };
-  setOn('hackLuckMax', ABUSE.luckMax); setOn('hackGodLine', ABUSE.godLine); setOn('hackInfiniteCoins', ABUSE.infiniteCoins);
+  setOn('hackLuckMax', ABUSE.luckMax); setOn('hackGodLine', ABUSE.godLine); setOn('hackInfiniteCoins', ABUSE.infiniteCoins); setOn('hackFever', !!ABUSE.fever);
   document.querySelectorAll('#hackSellPresets button').forEach((b) => b.classList.toggle('on', Number(b.dataset.hacksell) === Number(ABUSE.sellMult)));
+  const hfSt = $('hackFeverState'), hfSub = $('hackFeverSub');
+  if (hfSt) hfSt.textContent = ABUSE.fever ? ABUSE.fever.toUpperCase() : 'OFF';
+  if (hfSub) hfSub.textContent = ABUSE.fever === 'neon' ? '네온 파티 바다 · 신스 BGM' : ABUSE.fever === 'storm' ? '폭풍우 바다 · 천둥 번개' : ABUSE.fever === 'gold' ? '황금빛 바다 · 벨 BGM' : '바다 조명·파티클·BGM 변신';
   const ps = $('hackPowerStatus');
   if (ps) ps.textContent = '🪙 내 코인 ' + coinText() + ' · 💰 판매 ×' + ABUSE.sellMult + (ABUSE.fever ? ' · 🌊 피버 ' + ABUSE.fever.toUpperCase() : '') + ' · ' + (isOnline() ? '방 ' + onlineCount() + '명' : '솔로 모드') + ' · 활성 모드 ' + activeN + '개';
   updateHackGlobalUI();
@@ -406,18 +409,27 @@ function bindHackEvents() {
   $('hackUnlockCodex').addEventListener('click', () => { adminUnlockCodex(); updateHackPanel(); });
   $('hackResetCodex').addEventListener('click', () => { adminResetCodex(); updateHackPanel(); });
   $('hackClearFish').addEventListener('click', () => { adminClearSpawnsFromPanel(); updateHackPanel(); });
-  $('hackSellPresets').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-hacksell]'); if (!b) return;
-    const mult = Number(b.dataset.hacksell);
-    requestAbuseChange({ sellMult: mult });
-    try { Sound.adminHit(); } catch (e2) {}
-    showToast(mult === 1 ? '💰 판매 배율 ×1 (기본)' : '💰 판매 배율 ×' + mult + ' 적용!!', mult > 1 ? 'good' : 'info');
-    updateHackPanel();
+  /* ⚡ 어드민 어드밴즈 카드(라이트 패널과 1:1 연동) — 카드는 dsf_15가 주입하므로 클릭을 위임으로 처리 */
+  document.addEventListener('click', (e) => {
+    const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    const sell = t.closest('#hackSellPresets [data-hacksell]');
+    if (sell) {
+      const mult = Number(sell.dataset.hacksell);
+      requestAbuseChange({ sellMult: mult });
+      try { Sound.adminHit(); } catch (e2) {}
+      showToast(mult === 1 ? '💰 판매 수익 배율 ×1 (기본으로 복구)' : '💰 판매 수익 배율 ×' + mult + ' 적용!! (라이트 패널과 공유)', mult > 1 ? 'good' : 'info');
+      updateHackPanel(); return;
+    }
+    const btn = t.closest('#hackLuckMax,#hackGodLine,#hackFever,#hackInfiniteCoins,#hackAllClearBtn,#hackEndEventBtn');
+    if (!btn) return;
+    const bid = btn.id;
+    if (bid === 'hackEndEventBtn') { try { endEventAll(); } catch (e2) {} return; }
+    if (bid === 'hackLuckMax') { const on = !ABUSE.luckMax; requestAbuseChange({ luckMax: on }); try { Sound.adminHit(); } catch (e2) {} showToast(on ? '⚡ 전설·신화 100% 확률 폭증 ON! (전설~디바인)' : '⚡ 전설·신화 100% 확률 폭증 OFF', on ? 'good' : 'info'); updateHackPanel(); }
+    else if (bid === 'hackGodLine') { const on = !ABUSE.godLine; requestAbuseChange({ godLine: on }); try { Sound.adminHit(); } catch (e2) {} showToast(on ? '🧵 갓라인 ON! 줄이 절대 안 터져요' : '🧵 갓라인 OFF', on ? 'good' : 'info'); updateHackPanel(); }
+    else if (bid === 'hackFever') { try { adminFeverCycle(); } catch (e2) {} updateHackPanel(); }
+    else if (bid === 'hackInfiniteCoins') { const on = !ABUSE.infiniteCoins; requestAbuseChange({ infiniteCoins: on }); try { Sound.adminHit(); } catch (e2) {} showToast(on ? '♾️ 무한 코인 ON!' : '♾️ 무한 코인 OFF', on ? 'good' : 'info'); updateHackPanel(); }
+    else if (bid === 'hackAllClearBtn') { adminAllClear(); updateHackPanel(); }
   });
-  $('hackLuckMax').addEventListener('click', () => { const on = !ABUSE.luckMax; requestAbuseChange({ luckMax: on }); try { Sound.adminHit(); } catch (e) {} showToast(on ? '⚡ 확률 폭증 100% ON! (전설~오메가)' : '확률 폭증 OFF', on ? 'good' : 'info'); updateHackPanel(); });
-  $('hackGodLine').addEventListener('click', () => { const on = !ABUSE.godLine; requestAbuseChange({ godLine: on }); try { Sound.adminHit(); } catch (e) {} showToast(on ? '🧵 갓라인 ON! 줄 무적' : '갓라인 OFF', on ? 'good' : 'info'); updateHackPanel(); });
-  $('hackInfiniteCoins').addEventListener('click', () => { const on = !ABUSE.infiniteCoins; requestAbuseChange({ infiniteCoins: on }); try { Sound.adminHit(); } catch (e) {} showToast(on ? '♾️ 무한 코인 ON!' : '무한 코인 OFF', on ? 'good' : 'info'); updateHackPanel(); });
-  $('hackAllClearBtn').addEventListener('click', () => { adminAllClear(); updateHackPanel(); });
   /* 🌐 전섭 */
   $('hackGlobalToggle2').addEventListener('click', () => {
     UI.globalBroadcast = !UI.globalBroadcast;

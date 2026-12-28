@@ -751,11 +751,158 @@ function injectHackBoatRodReset() {
   row.appendChild(b);
 }
 
+/* ============================================================
+   v3.4 ⏳ 이벤트 지속 시간 · 📅 날짜·시각 예약 · 남은 시간 HUD · 자동 종료
+   ============================================================ */
+const SCHED_DUR_PRESETS = [[60, '1분'], [180, '3분'], [300, '5분'], [600, '10분'], [1800, '30분'], [0, '무제한']];
+function fmtDurLabel(sec) {
+  sec = Math.max(0, Math.round(Number(sec) || 0));
+  if (!sec) return '무제한';
+  if (sec < 60) return sec + '초';
+  const m = Math.floor(sec / 60), s = sec % 60;
+  if (m < 60) return m + '분' + (s ? ' ' + s + '초' : '');
+  return Math.floor(m / 60) + '시간 ' + (m % 60) + '분';
+}
+function fmtMDHM(ms) {
+  const d = new Date(Number(ms) || 0);
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function fmtDaysHMS(ms) {
+  const total = Math.max(0, Math.ceil(Number(ms) / 1000));
+  const d = Math.floor(total / 86400), h = Math.floor((total % 86400) / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  const hms = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  return d > 0 ? d + '일 ' + hms : hms;
+}
+function fmtRemain(ms) {
+  const total = Math.max(0, Math.ceil(Number(ms) / 1000));
+  if (total >= 3600) return String(Math.floor(total / 3600)).padStart(2, '0') + ':' + String(Math.floor((total % 3600) / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+  return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+}
+
+/* sched.durSec 보존 (기존 normalizeEventSched는 모르는 필드를 버리므로 래핑) */
+const _v14OrigNormSched = window.normalizeEventSched;
+window.normalizeEventSched = function (s) {
+  const out = _v14OrigNormSched.apply(this, arguments);
+  if (out) out.durSec = clamp(Math.round(Number(s && s.durSec) || 0), 0, 86400);
+  return out;
+};
+
+/* HUD: 이벤트 진행 중 남은 시간(eventEndAt) + 다음 이벤트(날짜·시각)까지 남은 시간 */
+function updateEventHudV34(srv, s) {
+  const hud = $('eventCountdown'); if (!hud) return;
+  const ab = (typeof getAbuseSnapshot === 'function') ? getAbuseSnapshot() : null;
+  const endAt = ab ? (Number(ab.eventEndAt) || 0) : 0;
+  const live = endAt > 0 && srv < endAt + 300;
+  let show = false, rem = 0;
+  if (live) { show = true; rem = Math.max(0, endAt - srv); }
+  else if (s && s.at) {
+    if (!s.everyMin) { if (srv <= s.at + 300) { show = true; rem = Math.max(0, s.at - srv); } }
+    else { const occ = schedOccurrenceFor(s, srv); if (occ) { show = true; rem = Math.max(0, occ - srv); } }
+  }
+  if (!show) {
+    if (!hud.hidden) { hud.hidden = true; document.body.classList.remove('has-eventcd'); hud.classList.remove('live'); SCHED.lastHudSec = -1; SCHED.lastHudKey = ''; }
+    return;
+  }
+  if (hud.hidden) { hud.hidden = false; document.body.classList.add('has-eventcd'); SCHED.lastHudSec = -1; SCHED.lastHudKey = ''; }
+  hud.classList.toggle('live', live);
+  const tag = hud.querySelector('.ec-tag');
+  const key = live ? ('live|' + (ab.eventName || '') + '|' + endAt) : ('next|' + String(s.name || '') + '|' + String(s.everyMin || 0) + '|' + (s.everyMin ? '' : String(s.at)) + '|' + (s.durSec || 0));
+  if (key !== SCHED.lastHudKey) {
+    SCHED.lastHudKey = key;
+    if (tag) tag.textContent = live ? '⏳ 이벤트 진행 중 · 남은 시간' : ('⏱ 다음 이벤트' + (!s.everyMin && s.at ? ' (' + fmtMDHM(s.at) + ')' : '') + '까지');
+    setText('ecName', live ? (ab.eventName || '이벤트') : (s.name || '이벤트'));
+    setText('ecEvery', live ? ('⏹ ' + fmtMDHM(endAt) + ' 자동 종료') : ((s.everyMin ? '🔁 ' + s.everyMin + '분마다 · ' : '') + '⏳ ' + fmtDurLabel(s.durSec || 0)));
+  }
+  const sec = Math.max(0, Math.ceil(rem / 1000));
+  if (sec !== SCHED.lastHudSec) {
+    SCHED.lastHudSec = sec;
+    setText('ecTime', live ? fmtRemain(sec * 1000) : fmtDaysHMS(sec * 1000));
+    hud.classList.toggle('soon', sec <= 10 && sec > 0);
+    updateSchedNowChip(srv, s);
+  }
+}
+window.updateEventHud = updateEventHudV34;
+
+/* 이벤트 시작 시 종료 시각(eventEndAt) 전섭 동기화 */
+function setEventWindow(endAt, name) {
+  const cur = getAbuseSnapshot();
+  const patch = { eventEndAt: Math.max(0, Math.round(Number(endAt) || 0)), eventName: String(name || '').slice(0, 40) };
+  if ((Number(cur.eventEndAt) || 0) === patch.eventEndAt && String(cur.eventName || '') === patch.eventName) return;
+  if (UI.adminUnlocked) requestAbuseChange(patch);
+  else {
+    const nxt = normalizeAbuse(Object.assign({}, cur, patch));
+    applyAbuseToAdmin(nxt, true);
+    if (MP.status === 'host') { ROOM.abuse = nxt; broadcastEvent({ type: 'abuse', abuse: nxt }); }
+    else if (MP.status === 'offline') ROOM.abuse = nxt;
+    if (typeof updateAllUI === 'function') updateAllUI();
+  }
+}
+const _v14OrigExecSched = window.executeSchedEvent;
+window.executeSchedEvent = function (s, occ) {
+  const ret = _v14OrigExecSched.apply(this, arguments);
+  try {
+    const dsec = clamp(Math.round(Number(s && s.durSec) || 0), 0, 86400);
+    const base = Math.max(serverNow(), Math.round(Number(occ) || 0));
+    setEventWindow(dsec > 0 ? base + dsec * 1000 : 0, s && s.name);
+    if (dsec > 0) showToast('⏳ 「' + (s.name || '이벤트') + '」 ' + fmtDurLabel(dsec) + ' 진행 후 ⏹ 자동 종료돼요!', 'info');
+  } catch (e) {}
+  return ret;
+};
+
+/* 스케줄러(☢ 핵 패널)에 ⏳ 이벤트 지속 시간 · 📅 날짜·시각 예약 UI 주입 */
+function syncSchedDurUI(root) {
+  if (!root) return;
+  const dm = root.querySelector('[data-sched="dmin"]'), ds = root.querySelector('[data-sched="dsec"]');
+  const total = Math.max(0, Math.round((Number(dm ? dm.value : 0) || 0) * 60 + (Number(ds ? ds.value : 0) || 0)));
+  root.querySelectorAll('[data-scheddur]').forEach((b) => b.classList.toggle('on', Number(b.dataset.scheddur) === total));
+}
+function injectSchedDurUI() {
+  document.querySelectorAll('[data-sched-scope]').forEach((root) => {
+    if (root.querySelector('[data-sched="dt"]')) return;
+    const anchor = root.querySelector('[data-sched="every"]');
+    const row = anchor && anchor.closest ? anchor.closest('.hack-row') : null;
+    if (!row) return;
+    const chips = SCHED_DUR_PRESETS.map((p) => '<button type="button" class="seq-chip" data-scheddur="' + p[0] + '">' + p[1] + '</button>').join('');
+    row.insertAdjacentHTML('afterend',
+      '<div class="hack-row">'
+      + '<span class="hack-note">📅 날짜·시각 예약</span>'
+      + '<input class="hack-input" data-sched="dt" type="datetime-local" aria-label="이벤트 날짜와 시각">'
+      + '<span class="hack-note">채우면 그 날짜·시각에 시작 (비우면 위 N분/초 뒤) · 예: 12/31 20:00</span>'
+      + '</div>'
+      + '<div class="hack-row">'
+      + '<span class="hack-note">⏳ 이벤트 지속 시간</span>'
+      + '<div class="seq-chips" data-sched="durChips">' + chips + '</div>'
+      + '<input class="hack-input sched-num" data-sched="dmin" type="number" min="0" max="1440" value="0" aria-label="지속 분"><span class="hack-note">분</span>'
+      + '<input class="hack-input sched-num" data-sched="dsec" type="number" min="0" max="59" value="0" aria-label="지속 초"><span class="hack-note">초 (0 = 무제한 · 0초가 되면 자동 종료)</span>'
+      + '</div>');
+    syncSchedDurUI(root);
+  });
+}
+document.addEventListener('click', (e) => {
+  const chip = e.target && e.target.closest ? e.target.closest('[data-scheddur]') : null;
+  if (!chip) return;
+  const root = chip.closest('[data-sched-scope]'); if (!root) return;
+  e.preventDefault();
+  const total = Math.max(0, Number(chip.dataset.scheddur) || 0);
+  const dm = root.querySelector('[data-sched="dmin"]'), ds = root.querySelector('[data-sched="dsec"]');
+  if (dm) dm.value = Math.floor(total / 60);
+  if (ds) ds.value = total % 60;
+  syncSchedDurUI(root);
+  try { Sound.ui(); } catch (err) {}
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (!t || !t.dataset || (t.dataset.sched !== 'dmin' && t.dataset.sched !== 'dsec')) return;
+  const root = t.closest ? t.closest('[data-sched-scope]') : null;
+  if (root) syncSchedDurUI(root);
+});
+
 /* ---------------- 초기 주입 ---------------- */
 function initHackV33UI() {
   try { injectHackProbUI(); } catch (e) { console.warn('[PROB] init', e); }
   try { injectHackWipeUI(); } catch (e) { console.warn('[WIPE] init', e); }
   try { injectHackBoatRodReset(); } catch (e) {}
+  try { injectSchedDurUI(); } catch (e) { console.warn('[SCHED] dur init', e); }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHackV33UI);
 else initHackV33UI();

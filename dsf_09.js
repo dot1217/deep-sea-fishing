@@ -403,7 +403,7 @@ const GLOBAL = {
     try {
       const ab = row.abuse || {};
       const modesAny = MODE_KEYS.some((k) => ab.modes && ab.modes[k]);
-      const active = !!(ab.luckMax || ab.godLine || ab.infiniteCoins || ab.fever || Number(ab.sellMult) > 1 || modesAny || (ab.sched && ab.sched.at));
+      const active = !!(ab.luckMax || ab.godLine || ab.infiniteCoins || ab.fever || Number(ab.sellMult) > 1 || modesAny || (ab.sched && ab.sched.at) || ab.eventEndAt);
       if (active) {
         applyAbuseFromRemote(ab, true);
         if (typeof updateBuffStripIfNeeded === 'function') updateBuffStripIfNeeded();

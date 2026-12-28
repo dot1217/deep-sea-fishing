@@ -432,3 +432,103 @@ function mainLoop(ts) {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
 else initApp();
 
+
+/* ============================================================
+   v3.4 운영 확장 A — 💾 이벤트 상태 미러 · 🛠️ 핵 패널 라이트 전체 탭
+   ============================================================ */
+const EVENT_STATE_LS = 'dsf_event_state_v1';
+/* 💾 이벤트 상태 localStorage 미러 — 새로고침 즉시 복원 */
+function saveEventMirror() {
+  try {
+    const ab = getAbuseSnapshot(); const s = ab.sched || null;
+    localStorage.setItem(EVENT_STATE_LS, JSON.stringify({
+      at: Date.now(), sched: s, targetAt: s && s.at ? s.at : 0,
+      eventEndAt: Number(ab.eventEndAt) || 0, eventTitle: ab.eventName || (s ? s.name : ''),
+      durationSec: s ? (Number(s.durSec) || 0) : 0, kind: s ? s.type : '',
+      boostEndAt: Number(ab.boostEndAt) || 0, modeEndAt: Number(ab.modeEndAt) || 0
+    }));
+  } catch (e) {}
+}
+function restoreEventMirror() {
+  try {
+    const raw = localStorage.getItem(EVENT_STATE_LS); if (!raw) return;
+    const o = JSON.parse(raw); if (!o || typeof o !== 'object') return;
+    const nowS = serverNow(); const cur = getAbuseSnapshot(); const patch = {};
+    if (o.sched && o.sched.at && o.sched.at > nowS - 500 && !(cur.sched && cur.sched.at === o.sched.at)) patch.sched = o.sched;
+    const endAt = Number(o.eventEndAt) || 0;
+    if (endAt > nowS + 300) { if ((Number(cur.eventEndAt) || 0) !== endAt) { patch.eventEndAt = endAt; patch.eventName = o.eventTitle || ''; } }
+    else if ((Number(cur.eventEndAt) || 0) > 0 && (Number(cur.eventEndAt) || 0) <= nowS + 300) { patch.eventEndAt = 0; patch.eventName = ''; }
+    const bEnd = Number(o.boostEndAt) || 0;
+    if (bEnd > nowS + 300 && !((Number(cur.boostEndAt) || 0) > nowS)) patch.boostEndAt = bEnd;
+    const mEnd = Number(o.modeEndAt) || 0;
+    if (mEnd > nowS + 300 && !((Number(cur.modeEndAt) || 0) > nowS)) patch.modeEndAt = mEnd;
+    if (Object.keys(patch).length) {
+      applyAbuseToAdmin(normalizeAbuse(Object.assign({}, cur, patch)), true);
+      if (typeof updateBuffStripIfNeeded === 'function') updateBuffStripIfNeeded();
+      if (typeof updateAllUI === 'function') updateAllUI();
+    }
+  } catch (e) {}
+}
+const _v34OrigApplyAbuse = window.applyAbuseToAdmin;
+window.applyAbuseToAdmin = function (abuse, persist) {
+  const ret = _v34OrigApplyAbuse.apply(this, arguments);
+  try { saveEventMirror(); } catch (e) {}
+  return ret;
+};
+
+/* ---------------- 🛠️ 라이트 전체 탭 (라이트 패널 기능을 핵 패널에서 그대로 사용) ---------------- */
+let _v34LightHome = null;
+function v34AdminPanes() { return Array.from(document.querySelectorAll('#adminModal .admin-pane')); }
+function mountLightPanesInHack() {
+  const host = $('htabLightBody'); if (!host) return;
+  const panes = v34AdminPanes(); if (!panes.length) return;
+  if (!_v34LightHome) _v34LightHome = { parent: panes[0].parentNode, after: panes[panes.length - 1].nextSibling };
+  panes.forEach((p) => { p.classList.add('on'); host.appendChild(p); });
+  try { renderAdminPanel(); } catch (e) {}
+  try { if (typeof renderAdminAuctionForm === 'function') renderAdminAuctionForm(); } catch (e) {}
+  try { if (typeof renderAdminBgmForm === 'function') renderAdminBgmForm(false); } catch (e) {}
+}
+function restoreLightPanesToAdmin() {
+  const host = $('htabLightBody'); if (!host) return;
+  const moved = Array.from(host.children).filter((el) => el.classList && el.classList.contains('admin-pane'));
+  if (!moved.length) return;
+  const home = _v34LightHome || { parent: document.querySelector('#adminModal .admin-sheet'), after: null };
+  moved.forEach((p) => { p.classList.remove('on'); if (home.parent) home.parent.insertBefore(p, home.after || null); });
+  const first = document.querySelector('#adminModal .admin-pane'); if (first) first.classList.add('on');
+}
+function injectHackLightTab() {
+  const tabs = document.querySelector('#hackModal .hack-tabs');
+  const sheet = document.querySelector('#hackModal .hack-sheet');
+  if (!tabs || !sheet || $('htab-light')) return;
+  const b = document.createElement('button');
+  b.className = 'hack-tab'; b.type = 'button'; b.dataset.htab = 'light'; b.textContent = '🛠️ 라이트 전체';
+  b.addEventListener('click', () => { try { Sound.ui(); } catch (e) {} switchHackTab('light'); });
+  tabs.appendChild(b);
+  const sec = document.createElement('section');
+  sec.className = 'hack-pane'; sec.id = 'htab-light';
+  sec.innerHTML = '<div class="hack-title">🛠️ 라이트 패널 전체 기능 <small>어드밴즈 · 자원·등급 · 공지·업데이트 · BGM · 경매 · 설정 JSON을 핵 패널 안에서 그대로 사용 (라이트 패널과 1:1 연동)</small></div><div id="htabLightBody" class="hack-light-body"></div>';
+  sheet.appendChild(sec);
+}
+const _v34OrigSwitchHackTab = window.switchHackTab;
+window.switchHackTab = function (tab) {
+  const ret = _v34OrigSwitchHackTab.apply(this, arguments);
+  try { if (HACK.tab === 'light') mountLightPanesInHack(); else restoreLightPanesToAdmin(); } catch (e) {}
+  return ret;
+};
+const _v34OrigOpenAdmin = window.openAdminModal;
+window.openAdminModal = function () {
+  try { restoreLightPanesToAdmin(); } catch (e) {}
+  return _v34OrigOpenAdmin.apply(this, arguments);
+};
+const _v34OrigCloseModal = window.closeModal;
+window.closeModal = function (id) {
+  if (id === 'hackModal') { try { restoreLightPanesToAdmin(); } catch (e) {} }
+  return _v34OrigCloseModal.apply(this, arguments);
+};
+const _v34OrigUpdateAllUI = window.updateAllUI;
+window.updateAllUI = function () {
+  const ret = _v34OrigUpdateAllUI.apply(this, arguments);
+  try { if (isHackOpen() && HACK.tab === 'light') renderAdminPanel(); } catch (e) {}
+  return ret;
+};
+

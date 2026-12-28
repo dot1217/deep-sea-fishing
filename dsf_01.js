@@ -306,7 +306,7 @@ function defaultAdmin() {
       { id: 'log-initial', date: '2026.12.26', title: '전설의 심해 낚시 오픈!', text: '수심 1,200m 심연 해구와 34종 어종 도감이 열렸어요. 친구와 같은 바다에서 협동 보스 레이드도 즐겨 보세요!' }
     ],
     noticeEnabled: false, noticeText: '', modes: normalizeModes({}),
-    sellMult: 1, luckMax: false, godLine: false, fever: '', infiniteCoins: false,
+    sellMult: 1, luckMax: false, godLine: false, fever: '', infiniteCoins: false, sched: null, eventEndAt: 0, eventName: '', boostEndAt: 0, modeEndAt: 0,
     rarityWeights: { ...DEFAULT_RARITY_WEIGHTS },
     rarityPriceMuls: { ...DEFAULT_RARITY_PRICE }
   };
@@ -455,7 +455,7 @@ function catchPrice(c) {
 }
 function holdTotalValue() { return Math.round(state.hold.reduce((a, c) => a + catchPrice(c), 0) * upgHoldMul()); }
 function getAbuseSnapshot() {
-  return { luckMax: !!ADMIN.luckMax, sellMult: ADMIN.sellMult || 1, godLine: !!ADMIN.godLine, fever: ADMIN.fever || '', infiniteCoins: !!ADMIN.infiniteCoins, modes: normalizeModes(ADMIN.modes), sched: (typeof normalizeEventSched === 'function' ? normalizeEventSched(ADMIN.sched) : null) };
+  return { luckMax: !!ADMIN.luckMax, sellMult: ADMIN.sellMult || 1, godLine: !!ADMIN.godLine, fever: ADMIN.fever || '', infiniteCoins: !!ADMIN.infiniteCoins, modes: normalizeModes(ADMIN.modes), sched: (typeof normalizeEventSched === 'function' ? normalizeEventSched(ADMIN.sched) : null), eventEndAt: Number(ADMIN.eventEndAt) || 0, eventName: ADMIN.eventName || '', boostEndAt: Number(ADMIN.boostEndAt) || 0, modeEndAt: Number(ADMIN.modeEndAt) || 0 };
 }
 function coinText() { return ABUSE.infiniteCoins ? '∞' : fmt(state.coins); }
 

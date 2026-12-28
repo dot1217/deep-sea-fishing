@@ -662,3 +662,152 @@ function coinShortText(n) {
   };
   updateHUD.__v32fit = true;
 })();
+
+/* ============================================================
+   v3.4 운영 확장 (☢ 핵 패널 전용)
+   - 🛠️ 라이트 전체 탭: 라이트 패널 기능을 핵 패널 안에서 그대로 사용
+   - ⏱ 부스트 지속 시간 / 모드 지속 시간 (타이머·자동 OFF·남은 시간 배지)
+   - 💾 이벤트 상태 localStorage 미러(dsf_event_state_v1) — 새로고침 즉시 복원
+   - ⏹ 이벤트 종료 시각이 되면 자동 종료 · 남은 시간 HUD 갱신
+   ============================================================ */
+const V34_DURS = [[0, '무제한'], [60, '1분'], [180, '3분'], [300, '5분'], [600, '10분'], [1800, '30분']];
+function v34DurText(sec) {
+  sec = Math.max(0, Math.round(Number(sec) || 0));
+  if (!sec) return '무제한';
+  if (sec < 60) return sec + '초';
+  const m = Math.floor(sec / 60), s = sec % 60;
+  if (m < 60) return m + '분' + (s ? ' ' + s + '초' : '');
+  return Math.floor(m / 60) + '시간 ' + (m % 60) + '분';
+}
+function v34RemainText(ms) {
+  const t = Math.max(0, Math.ceil(Number(ms) / 1000));
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  if (h > 0) return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  return m + ':' + String(s).padStart(2, '0');
+}
+function v34DurSecOf(prefix) {
+  const dm = $(prefix + 'DurMin'), ds = $(prefix + 'DurSec');
+  return clamp(Math.round((Number(dm ? dm.value : 0) || 0) * 60 + (Number(ds ? ds.value : 0) || 0)), 0, 86400);
+}
+function v34ActiveOf(prefix, ab) {
+  if (prefix === 'boost') return !!(ab.luckMax || ab.godLine || Number(ab.sellMult) > 1 || ab.fever);
+  return MODE_KEYS.some((k) => ab.modes && ab.modes[k]);
+}
+function v34SyncDurUI(prefix) {
+  const total = v34DurSecOf(prefix);
+  document.querySelectorAll('[data-v34dur^="' + prefix + ':"]').forEach((b) => b.classList.toggle('on', Number(String(b.dataset.v34dur).split(':')[1]) === total));
+  const badge = $(prefix + 'TimerBadge'); if (!badge) return;
+  const ab = getAbuseSnapshot();
+  const active = v34ActiveOf(prefix, ab);
+  const endAt = Number(ab[prefix + 'EndAt']) || 0;
+  const nowS = serverNow();
+  if (endAt > nowS) { badge.textContent = '⏱ 남은 시간 ' + v34RemainText(endAt - nowS); badge.classList.add('on'); }
+  else if (active && total > 0) { badge.textContent = '⏱ ' + v34DurText(total) + ' 타이머 대기'; badge.classList.remove('on'); }
+  else { badge.textContent = '무제한 (직접 끌 때까지 유지)'; badge.classList.remove('on'); }
+}
+function v34ApplyTimer(prefix) {
+  const ab = getAbuseSnapshot();
+  const on = v34ActiveOf(prefix, ab);
+  const dur = v34DurSecOf(prefix);
+  const key = prefix + 'EndAt';
+  const curEnd = Number(ab[key]) || 0;
+  if (on) {
+    const endAt = dur > 0 ? serverNow() + dur * 1000 : 0;
+    if (curEnd !== endAt) {
+      const p = {}; p[key] = endAt;
+      requestAbuseChange(p);
+      if (dur > 0) showToast('⏱ ' + (prefix === 'boost' ? '부스트' : '모드') + ' 지속 시간 ' + v34DurText(dur) + ' — 0초가 되면 자동 OFF!', 'info');
+    }
+  } else if (curEnd > 0) { const p = {}; p[key] = 0; requestAbuseChange(p); }
+  v34SyncDurUI(prefix);
+}
+function v34DurRowHTML(prefix, label, note) {
+  return '<div class="hack-row" id="' + prefix + 'TimerRow">'
+    + '<span class="hack-note">' + label + '</span>'
+    + '<div class="seq-chips" id="' + prefix + 'DurChips">'
+    + V34_DURS.map((p) => '<button type="button" class="seq-chip" data-v34dur="' + prefix + ':' + p[0] + '">' + p[1] + '</button>').join('')
+    + '</div>'
+    + '<input class="hack-input sched-num" id="' + prefix + 'DurMin" type="number" min="0" max="1440" value="0" aria-label="' + note + ' 분"><span class="hack-note">분</span>'
+    + '<input class="hack-input sched-num" id="' + prefix + 'DurSec" type="number" min="0" max="59" value="0" aria-label="' + note + ' 초"><span class="hack-note">초</span>'
+    + '<span class="hack-chip" id="' + prefix + 'TimerBadge">무제한 (직접 끌 때까지 유지)</span>'
+    + '</div>';
+}
+function injectHackTimersUI() {
+  const card = $('hackAdvCard');
+  if (card && !$('boostTimerRow')) card.insertAdjacentHTML('beforeend', v34DurRowHTML('boost', '⏱ 부스트 지속 시간', '부스트 지속'));
+  const modes = $('htab-modes');
+  if (modes && !$('modeTimerRow')) {
+    const party = $('hackPartyAll');
+    const prow = party && party.closest ? party.closest('.hack-row') : null;
+    const html = '<div class="hack-title">⏱ 모드 지속 시간 <small>모드를 켤 때 선택한 시간이 지나면 자동 OFF · 무제한은 직접 끌 때까지</small></div>' + v34DurRowHTML('mode', '⏱ 모드 지속 시간', '모드 지속');
+    if (prow) prow.insertAdjacentHTML('beforebegin', html);
+    else modes.insertAdjacentHTML('afterbegin', html);
+  }
+  v34SyncDurUI('boost'); v34SyncDurUI('mode');
+}
+document.addEventListener('click', (e) => {
+  const chip = e.target && e.target.closest ? e.target.closest('[data-v34dur]') : null;
+  if (chip) {
+    e.preventDefault();
+    const parts = String(chip.dataset.v34dur).split(':');
+    const prefix = parts[0], total = Math.max(0, Number(parts[1]) || 0);
+    const dm = $(prefix + 'DurMin'), ds = $(prefix + 'DurSec');
+    if (dm) dm.value = Math.floor(total / 60);
+    if (ds) ds.value = total % 60;
+    v34SyncDurUI(prefix);
+    setTimeout(() => { try { v34ApplyTimer(prefix); } catch (err) {} }, 0);
+    try { Sound.ui(); } catch (err) {}
+    return;
+  }
+  const t = e.target && e.target.closest ? e.target.closest('#hackLuckMax,#hackGodLine,#hackFever,#hackSellPresets [data-hacksell],#hackModeGrid [data-hackmode],#hackPartyAll,#hackModesOff') : null;
+  if (t) {
+    const isMode = !!(t.closest && t.closest('#htab-modes'));
+    setTimeout(() => { try { v34ApplyTimer(isMode ? 'mode' : 'boost'); } catch (err) {} }, 0);
+  }
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (!t || !t.id) return;
+  if (t.id === 'boostDurMin' || t.id === 'boostDurSec') v34SyncDurUI('boost');
+  else if (t.id === 'modeDurMin' || t.id === 'modeDurSec') v34SyncDurUI('mode');
+});
+
+/* ⏹ 이벤트 자동 종료 · ⏱ 부스트/모드 타이머 만료 자동 OFF · 배지 틱 (매 프레임) */
+const _v34OrigUpdateSched = window.updateEventSched;
+window.updateEventSched = function (now) {
+  try {
+    if (typeof SCHED !== 'undefined' && SCHED && SCHED.inited) {
+      const ab = getAbuseSnapshot(); const nowS = serverNow();
+      if ((Number(ab.eventEndAt) || 0) > 0 && nowS >= Number(ab.eventEndAt) + 60 && !SCHED._evEndBusy) {
+        SCHED._evEndBusy = true; setTimeout(() => { SCHED._evEndBusy = false; }, 2500);
+        if (typeof endEventAll === 'function') endEventAll({ auto: true });
+      }
+      if ((Number(ab.boostEndAt) || 0) > 0 && nowS >= Number(ab.boostEndAt) + 50 && !SCHED._bEndBusy) {
+        SCHED._bEndBusy = true; setTimeout(() => { SCHED._bEndBusy = false; }, 2000);
+        const on = v34ActiveOf('boost', ab);
+        requestAbuseChange({ luckMax: false, godLine: false, sellMult: 1, fever: '', boostEndAt: 0 });
+        if (on) { showToast('⏱ 부스트 지속 시간이 끝나 자동으로 꺼졌어요! (확률 폭증 · 갓라인 · 판매 배율 · 피버 OFF)', 'info'); addFeed('⏱ <b>부스트 시간 종료</b> — 어드민 어드밴즈 자동 OFF'); }
+      }
+      if ((Number(ab.modeEndAt) || 0) > 0 && nowS >= Number(ab.modeEndAt) + 50 && !SCHED._mEndBusy) {
+        SCHED._mEndBusy = true; setTimeout(() => { SCHED._mEndBusy = false; }, 2000);
+        const on = v34ActiveOf('mode', ab);
+        requestAbuseChange({ modes: normalizeModes({}), modeEndAt: 0 });
+        if (on) { showToast('⏱ 모드 지속 시간이 끝나 자동으로 꺼졌어요!', 'info'); addFeed('⏱ <b>모드 시간 종료</b> — 전섭 모드 자동 OFF'); }
+      }
+      if (isHackOpen() && Date.now() - (SCHED._tmAt || 0) > 480) {
+        SCHED._tmAt = Date.now();
+        if (HACK.tab === 'power' || HACK.tab === 'modes') { v34SyncDurUI('boost'); v34SyncDurUI('mode'); }
+      }
+    }
+  } catch (e) {}
+  return _v34OrigUpdateSched.apply(this, arguments);
+};
+
+function initV34Ops() {
+  try { injectHackLightTab(); } catch (e) { console.warn('[V34] light tab', e); }
+  try { injectHackTimersUI(); } catch (e) { console.warn('[V34] timers', e); }
+  try { restoreEventMirror(); } catch (e) { console.warn('[V34] mirror', e); }
+  try { saveEventMirror(); } catch (e) {}
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV34Ops);
+else initV34Ops();

@@ -397,7 +397,11 @@ function normalizeAbuse(a) {
     fever: ['', 'neon', 'storm', 'gold'].includes(a.fever) ? a.fever : '',
     infiniteCoins: !!a.infiniteCoins,
     modes: normalizeModes(a.modes),
-    sched: (typeof normalizeEventSched === 'function' ? normalizeEventSched(a.sched) : null)
+    sched: (typeof normalizeEventSched === 'function' ? normalizeEventSched(a.sched) : null),
+    eventEndAt: (Number(a.eventEndAt) || 0) > 1000000000000 ? Math.round(Number(a.eventEndAt)) : 0,
+    eventName: String(a.eventName || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40),
+    boostEndAt: (Number(a.boostEndAt) || 0) > 1000000000000 ? Math.round(Number(a.boostEndAt)) : 0,
+    modeEndAt: (Number(a.modeEndAt) || 0) > 1000000000000 ? Math.round(Number(a.modeEndAt)) : 0
   };
 }
 function peerLoaded() { return typeof window.Peer !== 'undefined'; }

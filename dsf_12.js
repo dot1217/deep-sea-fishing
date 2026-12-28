@@ -434,8 +434,16 @@ function schedFromForm(root, scope, isNow) {
     fields.seqId = it.id;
     if (!fields.name) fields.name = '⚡ ' + it.name;
   }
-  let delay, every;
+  let delay, every, target = 0;
+  const dtEl = q('dt');
+  const dtv = dtEl ? String(dtEl.value || '').trim() : '';
   if (isNow) { delay = CD_LEAD; every = 0; }
+  else if (dtv) {
+    const t = new Date(dtv).getTime();
+    if (!isFinite(t) || t < serverNow() + 1500) { showToast('📅 날짜·시각은 지금보다 1초 이상 뒤로 골라 주세요.', 'warn'); schedSetMsg(scope, '⚠️ 날짜·시각은 지금보다 뒤여야 해요.'); return; }
+    if (t > serverNow() + 90 * 86400000) { showToast('📅 날짜 예약은 최대 90일 이내로 해 주세요.', 'warn'); return; }
+    target = Math.round(t); delay = target - serverNow(); every = 0;
+  }
   else {
     const mins = Math.max(0, Number(q('min').value) || 0), secs = Math.max(0, Number(q('sec').value) || 0);
     delay = Math.round((mins * 60 + secs) * 1000);
@@ -443,9 +451,11 @@ function schedFromForm(root, scope, isNow) {
     if (delay < 500) { showToast('⏱ 시작까지 1초 이상 남겨 주세요!', 'warn'); schedSetMsg(scope, '⚠️ 시작 시간은 1초 이상이어야 해요.'); return; }
     if (delay > 24 * 3600 * 1000) { showToast('⏱ 예약은 최대 24시간 이내로 해 주세요.', 'warn'); return; }
   }
+  const dmEl = q('dmin'), dsEl = q('dsec');
+  const durSec = clamp(Math.round((Number(dmEl ? dmEl.value : 0) || 0) * 60 + (Number(dsEl ? dsEl.value : 0) || 0)), 0, 86400);
   const partial = Object.assign({}, fields, {
     id: 'ev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-    at: serverNow() + delay, everyMin: every, by: state.name || '어드민'
+    at: target || (serverNow() + delay), everyMin: every, durSec, by: state.name || '어드민'
   });
   const sched = normalizeEventSched(partial); if (!sched) { showToast('⏱ 예약 정보를 확인해 주세요.', 'warn'); return; }
   requestAbuseChange({ sched: sched });
@@ -457,7 +467,7 @@ function schedFromForm(root, scope, isNow) {
     const when = new Date(sched.at);
     const hh = String(when.getHours()).padStart(2, '0'), mm = String(when.getMinutes()).padStart(2, '0'), ss = String(when.getSeconds()).padStart(2, '0');
     const rep = sched.everyMin ? ' · 🔁 매 ' + sched.everyMin + '분마다 반복' : ' · 한 번만';
-    showToast('⏱ 「' + sched.name + '」 예약 완료! ' + fmtHMS(delay) + ' 후(' + hh + ':' + mm + ':' + ss + ') 시작' + (sched.everyMin ? ' · 매 ' + sched.everyMin + '분마다' : ''), 'good');
+    showToast('⏱ 「' + sched.name + '」 예약 완료! ' + fmtHMS(delay) + ' 후(' + hh + ':' + mm + ':' + ss + ') 시작' + (sched.everyMin ? ' · 매 ' + sched.everyMin + '분마다' : '') + ' · ⏳ ' + (durSec ? durSec + '초 진행' : '무제한'), 'good');
     schedSetMsg(scope, '✅ 「' + sched.name + '」 예약 완료! ' + fmtHMS(delay) + ' 후(' + hh + ':' + mm + ':' + ss + ') 시작' + rep + ' — 접속한 모두에게 「다음 이벤트까지」 카운트다운이 떠요!');
   }
   addFeed('⏱ <b>이벤트 예약</b> ' + esc(sched.name) + ' — ' + fmtHMS(delay) + ' 후 시작' + (sched.everyMin ? ' (매 ' + sched.everyMin + '분마다)' : ''));
@@ -490,19 +500,7 @@ function injectSchedUI() {
     }
   }
   if (!$('atab-event')) {
-    const adminTabs = document.querySelector('#adminModal .admin-tabs');
-    const adminSheet = document.querySelector('#adminModal .admin-sheet');
-    if (adminTabs && adminSheet) {
-      const b = document.createElement('button');
-      b.className = 'admin-tab'; b.type = 'button'; b.dataset.atab = 'event'; b.textContent = '⏱ 이벤트';
-      b.addEventListener('click', () => { try { Sound.ui(); } catch (e) {} switchAdminTab('event'); });
-      adminTabs.appendChild(b);
-      const sec = document.createElement('section');
-      sec.className = 'admin-pane'; sec.id = 'atab-event';
-      sec.innerHTML = '<div class="admin-section-title">⏱ 이벤트 스케줄러 <small>0초가 되면 전섭에 3·2·1 카운트다운과 함께 자동 시작!</small></div>' + schedPanelHTML('a');
-      adminSheet.appendChild(sec);
-      bindSchedScope(sec);
-    }
+    /* v3.4 — 이벤트 스케줄러는 ☢ 핵 관리자 패널에만 표시 (라이트 패널 탭 생성 안 함) */
   }
 }
 function onSchedStateChanged() {
