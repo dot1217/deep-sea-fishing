@@ -497,6 +497,7 @@ function initHostRoom() {
   ROOM.abuse = getAbuseSnapshot();
   ROOM.ticker = { enabled: !!ADMIN.noticeEnabled && !!String(ADMIN.noticeText || '').trim(), text: String(ADMIN.noticeText || '') };
   ROOM.rarity = { weights: Object.assign({}, ADMIN.rarityWeights), prices: Object.assign({}, ADMIN.rarityPriceMuls) };
+  if (typeof hackRaritySnapshot === 'function') ROOM.rarity.hack = hackRaritySnapshot();
   ROOM.players[MP.id] = normalizeRoomPlayer(MP.id, Object.assign(myProfile(), { color: '#5de4ff', name: state.name }));
 }
 function setNetMsgSafe(text, cls) { if (typeof setNetMsg === 'function') setNetMsg(text, cls); }
@@ -754,6 +755,7 @@ function hostSetRoomRarity(cfg) {
     prices[r] = clamp(Number(cfg.prices && cfg.prices[r]) || 0, 0, 9999);
   });
   ROOM.rarity = { weights, prices };
+  if (cfg.hack && typeof normalizeHackRarity === 'function') ROOM.rarity.hack = normalizeHackRarity(cfg.hack);
   if (MP.status === 'host') broadcastEvent({ type: 'rarityConfig', rarity: ROOM.rarity });
   else if (MP.status === 'offline') handleEvent({ type: 'rarityConfig', rarity: ROOM.rarity });
 }
@@ -796,8 +798,8 @@ function applyRoomSnapshot(room, isWelcome) {
     if (JSON.stringify(cur) !== JSON.stringify(nw)) { if (typeof applyAbuseFromRemote === 'function') applyAbuseFromRemote(nw, true); }
   }
   if (room.rarity && !grace) {
-    const curR = JSON.stringify({ weights: ADMIN.rarityWeights, prices: ADMIN.rarityPriceMuls });
-    const nwR = JSON.stringify({ weights: room.rarity.weights, prices: room.rarity.prices });
+    const curR = JSON.stringify({ weights: ADMIN.rarityWeights, prices: ADMIN.rarityPriceMuls, hack: typeof hackRaritySnapshot === 'function' ? hackRaritySnapshot() : null });
+    const nwR = JSON.stringify({ weights: room.rarity.weights, prices: room.rarity.prices, hack: typeof normalizeHackRarity === 'function' ? normalizeHackRarity(room.rarity.hack) : null });
     if (curR !== nwR && typeof applyRarityConfigToAdmin === 'function') {
       applyRarityConfigToAdmin(room.rarity, true);
       if (typeof updateAllUI === 'function') updateAllUI();

@@ -5,7 +5,7 @@
    ============================================================ */
 'use strict';
 
-const APP_VERSION = '3.2.0';
+const APP_VERSION = '3.3.0';
 const SAVE_KEY = 'dsf_save_v1';
 const ADMIN_KEY = 'dsf_admin_v1';
 const START_COINS = 180;
@@ -297,8 +297,9 @@ function defaultSave() {
 function defaultAdmin() {
   return {
     pin: '1217',
-    version: 'v3.2.0 · 🛍 상점 대개편',
+    version: 'v3.3.0 · 🎰 핵 확률 조작',
     logs: [
+      { id: 'log-v3.3', date: '2026.12.28', title: 'v3.3 🎰 핵 확률 조작 · 📕 전섭 도감 삭제 · 💥 전섭 모든 기록 초기화!', text: '☢ 핵 패널 🎰 확률 조작 탭(등급 배율 ×0~×1000·실시간 최종 확률 미리보기·프리셋 6종·특정 물고기 확정/부스트·보물상자 확률·전섭 동기화), 🌐 전섭 탭 📕 도감 삭제(코드 인증)·💥 모든 기록 초기화(4단계 관문), 🔄 내 배·낚싯대만 기본으로, 그리고 구버전 세이브는 종이배·나뭇가지로 시작해요!' },
       { id: 'log-v3.2', date: '2026.12.28', title: 'v3.2 🛍 배·낚싯대 상점 · 업그레이드 대개편!', text: '🚤 배 상점 11종(종이배→오메가 노아) · 🎣 낚싯대 상점 12종(나뭇가지→오메가 심연 로드) · ⬆ 영구 업그레이드 8종(Lv.25~30) · 📈 물가 대폭 상향 · 📱 모든 화면 크기에 맞춘 반응형 최적화!' },
       { id: 'log-v3', date: '2026.12.28', title: 'v3.0 ☢ MEGA HACK · 어뷰즈 순서 · 디바인 대확장!', text: '⚡ 어뷰즈 순서 빌더, ☢ 핵 관리자 패널(코인 6번), 🛠 라이트 패널(제목 5번), 디바인 12종 포함 85종 대도감, 코스믹·셀레스티얼·이터널·오메가 등급, 전섭 10종 모드(디스코·무중력·매트릭스 등), 2초 일반 공지가 열렸어요!' },
       { id: 'log-v2', date: '2026.12.27', title: 'v2.0 전섭 라이브 · BGM · 물고기 유영 대수술!', text: '출현어가 진짜 바다 속을 헤엄쳐 다니고, 찌 쪽으로 순간이동 없이 헤엄쳐 와요! 🎵 전섭 BGM 플레이어와 🌐 모든 접속자에게 동시에 터지는 전섭 어드밴즈·공지·코인 선물·출현어·보스 소환이 열렸어요.' },
@@ -331,11 +332,12 @@ function migrateShopSave(s, oldUp) {
   const ob = lv(oldUp.boat, 5), or = lv(oldUp.rod, 5), ore = lv(oldUp.reel, 5), ol = lv(oldUp.line, 4), oba = lv(oldUp.bait, 5);
   const boatMap = [1, 3, 5, 7, 9, 10];   /* 뗏목→나무뗏목 · 어선→고무보트 · 탐험선→모터보트 · 잠수함→탐사선 · 모함→우주전함 · 요새→오메가노아 */
   const rodMap = [0, 2, 4, 6, 8, 10];    /* 대나무→나뭇가지 · 카본→카본 · 딥씨→네온 · 티타늄→빙하 · 작살→코스믹 · 용왕→이터널 */
-  const bObj = BOATS[boatMap[ob]], rObj = RODS[rodMap[or]];
+  /* v3.3: 구버전 만렙이라도 배·낚싯대는 기본 무료 템(종이배·나뭇가지)으로 시작 — 직접 사서 모으게 한다! */
+  const bObj = BOATS[0], rObj = RODS[0];
   const lineDepth = [120, 220, 450, 800, 1200][ol] || 120;
   s.boat = bObj.id; s.rod = rObj.id;
-  s.boats = ['paper', bObj.id].filter((v, i, a) => a.indexOf(v) === i);
-  s.rods = ['branch', rObj.id].filter((v, i, a) => a.indexOf(v) === i);
+  s.boats = [bObj.id];
+  s.rods = [rObj.id];
   s.depthBonus = Math.max(0, lineDepth - (bObj.depth + rObj.depth));
   s.upg = {
     luck: Math.min(UPG.luck.max, oba * 2), reel: Math.min(UPG.reel.max, ore * 2), size: 0,
@@ -387,12 +389,13 @@ function loadAdmin() {
     a.rarityWeights.boss = 0;
     if (!a.logs.some((l) => l && l.id === 'log-v3')) { const v3 = baseLogs.find((l) => l.id === 'log-v3'); if (v3) { a.logs.unshift(v3); a.logs = a.logs.slice(0, 30); } }
     if (!a.logs.some((l) => l && l.id === 'log-v3.2')) { const v32 = baseLogs.find((l) => l.id === 'log-v3.2'); if (v32) { a.logs.unshift(v32); a.logs = a.logs.slice(0, 30); } }
+    if (!a.logs.some((l) => l && l.id === 'log-v3.3')) { const v33 = baseLogs.find((l) => l.id === 'log-v3.3'); if (v33) { a.logs.unshift(v33); a.logs = a.logs.slice(0, 30); } }
     a.modes = normalizeModes(data.modes);
     a.sellMult = [1, 2, 3, 5, 10, 50, 100].includes(Number(a.sellMult)) ? Number(a.sellMult) : 1;
     a.fever = ['', 'neon', 'storm', 'gold'].includes(a.fever) ? a.fever : '';
     a.luckMax = !!a.luckMax; a.godLine = !!a.godLine; a.infiniteCoins = !!a.infiniteCoins;
     a.noticeEnabled = !!a.noticeEnabled; a.noticeText = String(a.noticeText || '');
-    a.version = String(a.version || baseVersion); if (/^v[123]\.[01]\./.test(a.version)) a.version = baseVersion; a.noticeEnabled = !!a.noticeEnabled;
+    a.version = String(a.version || baseVersion); if (/^v[123]\.[012]\./.test(a.version)) a.version = baseVersion; a.noticeEnabled = !!a.noticeEnabled;
     return a;
   } catch (e) { return base; }
 }

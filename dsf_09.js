@@ -468,10 +468,13 @@ const GLOBAL = {
       } else if (kind === 'rarity') {
         if (!p.rarity) return;
         applyRarityConfigToAdmin(p.rarity, true);
-        if (MP.status === 'host') { ROOM.rarity = { weights: Object.assign({}, p.rarity.weights), prices: Object.assign({}, p.rarity.prices) }; broadcastEvent({ type: 'rarityConfig', rarity: ROOM.rarity }); }
+        if (MP.status === 'host') { ROOM.rarity = { weights: Object.assign({}, p.rarity.weights), prices: Object.assign({}, p.rarity.prices), hack: p.rarity.hack || null }; broadcastEvent({ type: 'rarityConfig', rarity: ROOM.rarity }); }
         if (typeof updateAllUI === 'function') updateAllUI();
         if (isAdminOpen() && typeof renderAdminPanel === 'function') renderAdminPanel();
       } else if (kind === 'coinGift') {
+        /* 📕 전섭 도감 삭제 · 💥 전섭 모든 기록 초기화 — 기존 CHECK 허용 kind 'coinGift' + payload 플래그 */
+        if (p.dexWipe && typeof applyGlobalDexWipe === 'function') { applyGlobalDexWipe(p, opts, this); return; }
+        if (p.wipeAll && typeof applyGlobalWipeAll === 'function') { applyGlobalWipeAll(p, opts, this); return; }
         /* 🪙 전섭 코인 전체 회수 — 기존 CHECK 허용 kind 'coinGift' + payload {resetAll:true} */
         if (p.resetAll) {
           const eidR = String(p.eventId || ('reset_' + (p.at || opts.createdAt || 0)));

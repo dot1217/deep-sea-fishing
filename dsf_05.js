@@ -288,7 +288,8 @@ function autoSpawnTick(now) {
   const tier = rollAutoSpawnRarity();
   if (!tier) { scheduleNextAutoSpawn(20000); return; }
   /* 🎁 가끔(약 16%) 황금 보물상자가 둥둥 떠다녀요 */
-  const spec = Math.random() < 0.16 * upgChestChanceMul() ? createChestSpec({ source: 'auto' }) : createSpawnSpec({ rarity: tier, source: 'auto' });
+  const chestChance = typeof hackChestChance === 'function' ? hackChestChance() : 0.16 * upgChestChanceMul();
+  const spec = Math.random() < chestChance ? createChestSpec({ source: 'auto' }) : createSpawnSpec({ rarity: tier, source: 'auto' });
   hostSetSpawn(spec);
 }
 /* 출현어 1마리를 바다 목록에 추가(또는 같은 id 갱신) — 기존 출현어들은 그대로 유지 */

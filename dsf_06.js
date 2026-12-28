@@ -92,8 +92,8 @@ function handleEvent(event) {
       break;
     case 'rarityConfig':
       if (event.rarity) {
-        const cur = JSON.stringify({ weights: ADMIN.rarityWeights, prices: ADMIN.rarityPriceMuls });
-        const nw = JSON.stringify({ weights: event.rarity.weights, prices: event.rarity.prices });
+        const cur = typeof rarityCfgSig === 'function' ? rarityCfgSig({ weights: ADMIN.rarityWeights, prices: ADMIN.rarityPriceMuls, hack: ADMIN.hackRarity }) : JSON.stringify({ weights: ADMIN.rarityWeights, prices: ADMIN.rarityPriceMuls });
+        const nw = typeof rarityCfgSig === 'function' ? rarityCfgSig(event.rarity) : JSON.stringify({ weights: event.rarity.weights, prices: event.rarity.prices });
         if (cur !== nw) {
           if (typeof applyRarityConfigToAdmin === 'function') applyRarityConfigToAdmin(event.rarity, true);
           if (typeof updateAllUI === 'function') updateAllUI();
@@ -914,7 +914,7 @@ function openHackModal() {
   try { Sound.adminHit(); } catch (e) {}
 }
 function switchHackTab(tab) {
-  if (!['seq', 'bomb', 'modes', 'power', 'global', 'event', 'bgm'].includes(tab)) tab = 'seq';
+  if (!['seq', 'bomb', 'modes', 'power', 'global', 'event', 'bgm', 'prob'].includes(tab)) tab = 'seq';
   HACK.tab = tab;
   document.querySelectorAll('.hack-tab').forEach((b) => {
     const on = b.dataset.htab === tab; b.classList.toggle('on', on);
@@ -927,6 +927,7 @@ function switchHackTab(tab) {
   if (tab === 'global') updateHackGlobalUI();
   if (tab === 'event' && typeof renderSchedPanel === 'function') renderSchedPanel();
   if (tab === 'bgm' && typeof renderHackBgmForm === 'function') renderHackBgmForm(true);
+  if (tab === 'prob' && typeof renderHackProbPanel === 'function') renderHackProbPanel();
 }
 function switchAdminTab(tab) {
   if (!['abuse', 'resource', 'notice', 'bgm', 'auction', 'json', 'event'].includes(tab)) tab = 'abuse';

@@ -86,11 +86,13 @@ function applyRarityConfigToAdmin(cfg, persist) {
     if (cfg.prices && isFinite(cfg.prices[r])) ADMIN.rarityPriceMuls[r] = clamp(Number(cfg.prices[r]), 0, 9999);
   });
   ADMIN.rarityWeights.boss = 0;
+  if (cfg.hack && typeof applyHackRarityConfig === 'function') applyHackRarityConfig(cfg.hack, persist);
   if (persist) saveAdmin();
 }
 function requestRarityChange(cfg) {
   applyRarityConfigToAdmin(cfg, true); MP.lastLocalAdminAt = Date.now();
   const payload = { weights: Object.assign({}, ADMIN.rarityWeights), prices: Object.assign({}, ADMIN.rarityPriceMuls) };
+  if (typeof hackRaritySnapshot === 'function') payload.hack = hackRaritySnapshot();
   if (MP.status === 'host') { ROOM.rarity = payload; broadcastEvent({ type: 'rarityConfig', rarity: payload }); }
   else if (MP.status === 'client') sendToHost({ t: 'adminRelay', payload: { kind: 'rarity', rarity: payload } });
   else ROOM.rarity = payload;
