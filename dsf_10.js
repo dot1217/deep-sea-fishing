@@ -293,7 +293,7 @@ function updateHackGlobalUI() {
   const g = (typeof GLOBAL !== 'undefined') ? GLOBAL : null;
   const mode = $('hackGlobalMode'), pin = $('hackGlobalPin'), msg = $('hackGlobalMsg');
   if (mode) mode.textContent = g ? (g.mode === 'cloud' ? '🌐 전섭 실시간 연결됨 (Supabase)' : g.sqlNeeded ? '⚠️ SQL 미실행 — 로컬 모드' : g.mode === 'init' ? '연결 확인 중…' : '📴 오프라인 — 로컬 모드') : 'GLOBAL 없음';
-  if (pin) pin.textContent = 'PIN: ' + (g && g.verified ? '✅ 인증됨' : '대기 (' + (UI.adminPin || ADMIN.pin) + ')');
+  if (pin) pin.textContent = '☢ 핵 PIN: ' + (g && g.pins && g.pins.hack ? '✅ 인증됨' : '대기 — 핵 패널 인증 필요');
   if (msg) msg.textContent = (g ? g.statusText() : '') + ' · 전섭 적용: ' + (UI.globalBroadcast !== false ? 'ON' : 'OFF');
   const tg = $('hackGlobalToggle2'); if (tg) tg.classList.toggle('on', UI.globalBroadcast !== false);
   const badge = $('hackSyncBadge');
@@ -335,7 +335,7 @@ function bindHackEvents() {
   if (!$('hackModal')) return;
   document.querySelectorAll('.hack-tab').forEach((b) => b.addEventListener('click', () => { try { Sound.ui(); } catch (e) {} switchHackTab(b.dataset.htab); }));
   $('hackToLight').addEventListener('click', () => { try { Sound.ui(); } catch (e) {} openAdminModal(); });
-  $('hackLockBtn').addEventListener('click', () => { UI.adminUnlocked = false; closeModal('hackModal'); showToast('🔒 핵 관리자 패널을 잠갔어요.', 'info'); });
+  $('hackLockBtn').addEventListener('click', () => { UI.adminUnlocked = false; UI.adminPin = ''; UI.hackPin = ''; try { GLOBAL.pins = { light: '', hack: '' }; GLOBAL.verified = false; GLOBAL.refreshAdminStatus(); } catch (e) {} closeModal('hackModal'); showToast('🔒 핵 관리자 패널을 잠갔어요.', 'info'); });
   /* ⚡ 어뷰즈 순서 */
   $('seqStepType').addEventListener('change', () => { try { Sound.ui(); } catch (e) {} syncSeqBuilder(); });
   $('seqAddStep').addEventListener('click', addSeqStepFromBuilder);
@@ -438,7 +438,8 @@ function bindHackEvents() {
     showToast(UI.globalBroadcast ? '🌐 전섭 전체에 함께 적용 ON' : '📴 전섭 적용 OFF — 내 화면에만 적용', UI.globalBroadcast ? 'good' : 'info');
     updateHackPanel();
   });
-  $('hackGlobalVerify').addEventListener('click', () => { try { GLOBAL.verifyAdmin(UI.adminPin || ADMIN.pin); showToast('🔐 전섭 PIN 확인 중…', 'info'); setTimeout(updateHackGlobalUI, 900); } catch (e) {} });
+  $('hackGlobalVerify').addEventListener('click', () => { try { PIN_AUTH.reverifyHack(); } catch (e) {} });
+  if ($('hackPinApply') && typeof PIN_AUTH !== 'undefined') PIN_AUTH.bindHackPinUI();
   $('hackGlobalPing').addEventListener('click', () => { try { if (GLOBAL.mode !== 'cloud') { GLOBAL.connecting = false; GLOBAL.connect(); } showToast('📡 전섭 연결 상태를 새로고침했어요.', 'info'); } catch (e) {} setTimeout(updateHackGlobalUI, 900); });
   $('hackNoticeUrgent').addEventListener('click', () => sendHackNotice('urgent'));
   $('hackNoticeNormal').addEventListener('click', () => sendHackNotice('normal'));

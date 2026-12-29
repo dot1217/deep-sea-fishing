@@ -200,7 +200,7 @@ function adminImportJSON() {
   const prevSave = localStorage.getItem(SAVE_KEY), prevAdmin = localStorage.getItem(ADMIN_KEY);
   try {
     if (data.save && typeof data.save === 'object') localStorage.setItem(SAVE_KEY, JSON.stringify(data.save));
-    if (data.admin && typeof data.admin === 'object') localStorage.setItem(ADMIN_KEY, JSON.stringify(data.admin));
+    if (data.admin && typeof data.admin === 'object') { const adm = Object.assign({}, data.admin); delete adm.pin; localStorage.setItem(ADMIN_KEY, JSON.stringify(adm)); }
     state = loadSave(); ADMIN = loadAdmin(); ABUSE = getAbuseSnapshot();
   } catch (e) {
     try { if (prevSave != null) localStorage.setItem(SAVE_KEY, prevSave); else localStorage.removeItem(SAVE_KEY); if (prevAdmin != null) localStorage.setItem(ADMIN_KEY, prevAdmin); else localStorage.removeItem(ADMIN_KEY); } catch (e2) {}
@@ -589,7 +589,7 @@ function bindCoreEvents() {
 
   /* 관리자 탭 */
   document.querySelectorAll('.admin-tab').forEach((tab) => tab.addEventListener('click', () => { Sound.ui(); switchAdminTab(tab.dataset.atab); }));
-  $('adminLockBtn').addEventListener('click', () => { UI.adminUnlocked = false; closeModal('adminModal'); showToast('🔒 관리자 패널을 잠갔어요.', 'info'); });
+  $('adminLockBtn').addEventListener('click', () => { UI.adminUnlocked = false; UI.adminPin = ''; UI.hackPin = ''; try { GLOBAL.pins = { light: '', hack: '' }; GLOBAL.verified = false; GLOBAL.refreshAdminStatus(); } catch (e) {} closeModal('adminModal'); showToast('🔒 관리자 패널을 잠갔어요.', 'info'); });
 
   /* 어드민 어드밴즈 */
   $('admLuckMax').addEventListener('click', () => {
@@ -676,34 +676,36 @@ function bindCoreEvents() {
     requestTickerChange({ enabled: UI.tickerDraftOn, text });
     Sound.ui(); showToast(UI.tickerDraftOn ? '📢 상단 전광판 공지를 켰어요!' : '📢 상단 전광판 공지를 껐어요.', UI.tickerDraftOn ? 'good' : 'info');
   });
-  $('admPinApply').addEventListener('click', () => {
-    const inp = $('admNewPin'); const v = String(inp.value || '').trim();
-    if (!/^\d{4,8}$/.test(v)) { setText('admPinMsg', '4~8자리 숫자로 입력해 주세요.'); showToast('PIN은 4~8자리 숫자여야 해요.', 'warn'); return; }
-    const oldPin = UI.adminPin || ADMIN.pin;
-    ADMIN.pin = v; UI.adminPin = v; saveAdmin(); inp.value = '';
-    setText('admPinMsg', 'PIN이 변경됐어요. 다음부터 새 PIN을 사용하세요.'); showToast('🔐 관리자 PIN을 변경했어요.', 'good'); Sound.ui();
-    if (GLOBAL && GLOBAL.mode === 'cloud' && GLOBAL.db) {
-      GLOBAL.changePin(oldPin, v).then((r) => {
-        if (r && r.ok) { GLOBAL.verified = true; setText('admPinMsg', 'PIN이 변경됐어요 · 전섭 관리자 PIN도 함께 바뀜!'); }
-        else {
-          ADMIN.pin = oldPin; UI.adminPin = oldPin; saveAdmin();
-          setText('admPinMsg', '전섭 PIN 변경 실패(' + ((r && r.error) || '?') + ') — 내 PIN을 이전 값으로 되돌렸어요.');
-          showToast('🌐 전섭 PIN 변경에 실패해 이전 PIN을 유지했어요.', 'warn');
-        }
-        GLOBAL.refreshAdminStatus();
-      });
+  $('admPinApply').addEventListener('click', async () => {
+    const oldInp = $('admPinOld'), inp = $('admNewPin');
+    const oldV = String((oldInp && oldInp.value) || '').trim();
+    const v = String((inp && inp.value) || '').trim();
+    if (!/^\d{4,8}$/.test(v)) { setText('admPinMsg', '새 라이트 PIN은 4~8자리 숫자로 입력해 주세요.'); showToast('새 PIN은 4~8자리 숫자여야 해요.', 'warn'); return; }
+    if (!/^\d{4,8}$/.test(oldV)) { setText('admPinMsg', '현재 라이트 PIN을 입력해 주세요.'); showToast('현재 라이트 PIN을 입력해 주세요.', 'warn'); return; }
+    if (oldV === v) { setText('admPinMsg', '지금 쓰는 PIN과 다른 새 PIN을 입력해 주세요.'); showToast('새 PIN이 현재 PIN과 같아요.', 'warn'); return; }
+    setText('admPinMsg', '라이트 PIN 변경 중…');
+    const r = await GLOBAL.changePin(oldV, v);
+    if (r && r.ok) {
+      UI.adminPin = v; inp.value = ''; if (oldInp) oldInp.value = '';
+      setText('admPinMsg', '✅ 라이트 PIN이 변경됐어요 — 모든 기기에 바로 적용되고 핵 PIN은 그대로예요.');
+      showToast('🔐 라이트 PIN을 변경했어요. 다음부터 새 라이트 PIN을 사용하세요.', 'good'); Sound.ui();
+    } else {
+      const code = (r && r.error) || '?';
+      const msg = code === 'bad_pin' ? '현재 라이트 PIN이 올바르지 않아요.' : code === 'locked' ? '5회 실패로 60초 잠겼어요. 잠시 후 다시 해 주세요.' : code === 'local' ? '📴 오프라인 — 인터넷 연결 후 변경할 수 있어요.' : '변경 실패 (' + code + ')';
+      setText('admPinMsg', msg); showToast('🔐 ' + msg, 'warn');
     }
   });
 
   /* JSON 탭 */
   $('admJsonExport').addEventListener('click', () => {
-    const data = { app: 'deep-sea-fishing', exportedAt: new Date().toISOString(), save: state, admin: ADMIN };
+    const adm = Object.assign({}, ADMIN); delete adm.pin;
+    const data = { app: 'deep-sea-fishing', exportedAt: new Date().toISOString(), save: state, admin: adm };
     $('admJsonText').value = JSON.stringify(data, null, 2);
     setText('admJsonMsg', '내보내기 완료! 복사해서 안전한 곳에 보관하세요.');
     showToast('📄 설정 JSON을 만들었어요.', 'good'); Sound.ui();
   });
   $('admJsonCopy').addEventListener('click', async () => {
-    const ta = $('admJsonText'); if (!ta.value) ta.value = JSON.stringify({ app: 'deep-sea-fishing', exportedAt: new Date().toISOString(), save: state, admin: ADMIN }, null, 2);
+    const ta = $('admJsonText'); if (!ta.value) { const adm = Object.assign({}, ADMIN); delete adm.pin; ta.value = JSON.stringify({ app: 'deep-sea-fishing', exportedAt: new Date().toISOString(), save: state, admin: adm }, null, 2); }
     const ok = await copyText(ta.value);
     setText('admJsonMsg', ok ? '복사 완료!' : '복사가 안 됐어요. 직접 선택해서 복사해 주세요.');
     showToast(ok ? '📋 설정 JSON을 복사했어요.' : '복사 실패 — 직접 선택해 주세요.', ok ? 'good' : 'warn');

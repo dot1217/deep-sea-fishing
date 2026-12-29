@@ -254,7 +254,7 @@ const UI = {
   pinTarget: 'light', coinTapCount: 0, coinTapAt: 0,
   detailFromCodex: false,
   maxUpMsgTimer: null,
-  adminPin: '', globalBroadcast: true, bgmFormSig: ''
+  adminPin: '', hackPin: '', pinScope: 'light', globalBroadcast: true, bgmFormSig: ''
 };
 const feedItems = [];
 let lastFrameTs = 0;
@@ -864,36 +864,13 @@ function handleCoinGift(amount, from) {
   updateAllUI();
 }
 
-/* ---------------- 관리자 PIN / 패널 ---------------- */
-function openPinModal(target) {
-  Sound.unlock();
-  const modal = $('pinModal'); if (!modal) return;
-  UI.pinTarget = target === 'hack' ? 'hack' : 'light';
-  const hack = UI.pinTarget === 'hack';
-  setText('pinTitle', hack ? '☢ 핵 관리자 인증' : '🛠️ 라이트 관리자 인증');
-  setText('pinTargetSub', hack ? '☢ MEGA HACK 패널 진입 — PIN을 입력해 주세요.' : '관리자 패널 라이트 진입 — PIN을 입력해 주세요.');
-  const sheet = document.querySelector('#pinModal .pin-sheet'); if (sheet) sheet.classList.toggle('hack-pin', hack);
-  $('pinInput').value = ''; $('pinError').textContent = '';
-  modal.classList.add('show');
-  setTimeout(() => { try { $('pinInput').focus(); } catch (e) {} }, 60);
-}
-function closePinModal() { const m = $('pinModal'); if (m) m.classList.remove('show'); }
-function submitPin() {
-  const inp = $('pinInput'), err = $('pinError'); if (!inp) return;
-  if (String(inp.value) === String(ADMIN.pin)) {
-    UI.adminUnlocked = true; UI.adminPin = String(inp.value); closePinModal(); err.textContent = '';
-    Sound.adminHit();
-    try { GLOBAL.verifyAdmin(UI.adminPin); } catch (e) {}
-    if (UI.pinTarget === 'hack') openHackModal(); else openAdminModal();
-  } else {
-    err.textContent = 'PIN이 올바르지 않아요.';
-    const sheet = document.querySelector('#pinModal .pin-sheet');
-    if (sheet) { sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake'); }
-    inp.value = ''; setTimeout(() => { try { inp.focus(); } catch (e) {} }, 80);
-    Sound.deny();
-  }
-}
+/* ---------------- 🔐 관리자 PIN / 패널 ---------------- */
+/* PIN 검증·해시·오프라인 폴백은 dsf_21.js(PIN_AUTH)가 담당한다. */
+function openPinModal(target) { try { PIN_AUTH.open(target); } catch (e) {} }
+function closePinModal() { try { PIN_AUTH.close(); } catch (e) {} }
+async function submitPin() { try { return await PIN_AUTH.submit(); } catch (e) {} }
 function openAdminModal() {
+  try { UI.pinScope = (GLOBAL.pins && GLOBAL.pins.light) ? 'light' : ((GLOBAL.pins && GLOBAL.pins.hack) ? 'hack' : (UI.pinScope || 'light')); GLOBAL.scope = UI.pinScope; } catch (e) {}
   closePanelsExcept('adminModal');
   const m = $('adminModal'); if (!m) return;
   m.classList.add('show');
@@ -905,6 +882,7 @@ function openAdminModal() {
   switchAdminTab(UI.adminTab || 'abuse');
 }
 function openHackModal() {
+  try { UI.pinScope = 'hack'; GLOBAL.scope = 'hack'; } catch (e) {}
   closePanelsExcept('hackModal');
   const m = $('hackModal'); if (!m) return;
   m.classList.add('show');

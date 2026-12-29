@@ -297,8 +297,8 @@ function defaultSave() {
 }
 function defaultAdmin() {
   return {
-    pin: '1217',
-    version: 'v3.3.0 · 🎰 핵 확률 조작',
+    /* 🔐 PIN 평문은 저장하지 않는다 — 라이트/핵 PIN은 Supabase 서버 RPC로만 검증하고 세션 메모리에만 둔다 */
+    version: 'v3.6.0 · 🔐 라이트·핵 PIN 분리',
     logs: [
       { id: 'log-v3.3', date: '2026.12.28', title: 'v3.3 🎰 핵 확률 조작 · 📕 전섭 도감 삭제 · 💥 전섭 모든 기록 초기화!', text: '☢ 핵 패널 🎰 확률 조작 탭(등급 배율 ×0~×1000·실시간 최종 확률 미리보기·프리셋 6종·특정 물고기 확정/부스트·보물상자 확률·전섭 동기화), 🌐 전섭 탭 📕 도감 삭제(코드 인증)·💥 모든 기록 초기화(4단계 관문), 🔄 내 배·낚싯대만 기본으로, 그리고 구버전 세이브는 종이배·나뭇가지로 시작해요!' },
       { id: 'log-v3.2', date: '2026.12.28', title: 'v3.2 🛍 배·낚싯대 상점 · 업그레이드 대개편!', text: '🚤 배 상점 11종(종이배→오메가 노아) · 🎣 낚싯대 상점 12종(나뭇가지→오메가 심연 로드) · ⬆ 영구 업그레이드 8종(Lv.25~30) · 📈 물가 대폭 상향 · 📱 모든 화면 크기에 맞춘 반응형 최적화!' },
@@ -378,7 +378,9 @@ function loadAdmin() {
     const data = JSON.parse(raw);
     if (!data || typeof data !== 'object') return base;
     const a = Object.assign(base, data);
-    a.pin = /^\d{4,8}$/.test(String(data.pin || '')) ? String(data.pin) : '1217';
+    /* 🔐 예전 버전이 저장해 둔 평문 pin은 즉시 지운다 (이후 검증은 서버 RPC) */
+    delete a.pin;
+    if (data.pin != null) { try { const cleaned = Object.assign({}, data); delete cleaned.pin; localStorage.setItem(ADMIN_KEY, JSON.stringify(cleaned)); } catch (e) {} }
     a.logs = Array.isArray(data.logs) ? data.logs.filter((x) => x && typeof x === 'object').slice(0, 30) : baseLogs.slice();
     if (!a.logs.some((l) => l && l.id === 'log-v2')) { const v2 = baseLogs.find((l) => l.id === 'log-v2'); if (v2) { a.logs.unshift(v2); a.logs = a.logs.slice(0, 30); } }
     a.rarityWeights = Object.assign({}, DEFAULT_RARITY_WEIGHTS);
@@ -407,7 +409,7 @@ let ABUSE = {
   fever: ADMIN.fever || '', infiniteCoins: !!ADMIN.infiniteCoins, modes: normalizeModes(ADMIN.modes)
 };
 function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
-function saveAdmin() { try { localStorage.setItem(ADMIN_KEY, JSON.stringify(ADMIN)); } catch (e) {} }
+function saveAdmin() { try { const clean = Object.assign({}, ADMIN); delete clean.pin; localStorage.setItem(ADMIN_KEY, JSON.stringify(clean)); } catch (e) {} }
 
 /* ---------------- v3.2 상점 스탯 헬퍼 ---------------- */
 function curBoatIdx() { const i = BOATS.findIndex((b) => b.id === state.boat); return i >= 0 ? i : 0; }

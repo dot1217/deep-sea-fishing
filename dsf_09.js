@@ -315,7 +315,8 @@ function drawGlobalRaid(c, now) {
 
 /* ---------------- 전섭(글로벌) 실시간 동기화 ---------------- */
 const GLOBAL = {
-  db: null, mode: 'init', sqlNeeded: false, verified: false, pin: '',
+  db: null, mode: 'init', sqlNeeded: false, verified: false,
+  pins: { light: '', hack: '' }, scope: 'light',
   channel: null, seen: new Set(), gifts: new Set(), revision: 0,
   connecting: false, retryTimer: null, lastPublishAt: 0, _lastFailToast: 0, _lastFail: '',
   init() {
@@ -525,14 +526,20 @@ const GLOBAL = {
     }
     /* 내가 보낸 이벤트가 Realtime으로 되돌아와 두 번 적용되지 않게 미리 기록 */
     this.seen.add(eid); this.saveSeen();
-    const pin = this.pin || UI.adminPin || ADMIN.pin;
+    /* 🔐 현재 패널의 PIN(라이트/핵)으로만 발행 — 검증된 세션 PIN만 사용 */
+    const scope = this.scope === 'hack' ? 'hack' : 'light';
+    const pin = this.pins ? (this.pins[scope] || '') : '';
+    if (!pin) {
+      this.publishFail('🔐 ' + (scope === 'hack' ? '핵' : '라이트') + ' PIN 인증이 필요해요 — 패널을 다시 열어 인증해 주세요.');
+      return { ok: false, error: 'no_pin' };
+    }
     try {
-      const { data, error } = await this.db.rpc('fishing_admin_publish', { p_pin: String(pin), p_kind: kind, p_payload: p, p_sender: state.name || '어드민' });
+      const { data, error } = await this.db.rpc('fishing_admin_publish', { p_pin: String(pin), p_kind: kind, p_payload: p, p_sender: state.name || '어드민', p_scope: scope });
       if (error) { this.publishFail('전섭 발행 실패: ' + (error.message || error.code)); return { ok: false, error: error.message || error.code }; }
       if (data && data.ok) { this.verified = true; this.lastPublishAt = Date.now(); this.refreshAdminStatus(); return { ok: true, eventId: eid }; }
       const err = (data && data.error) || 'unknown';
-      if (err === 'locked') this.publishFail('전섭 관리자 PIN이 5회 틀려 60초 잠겼어요.');
-      else if (err === 'bad_pin') this.publishFail('전섭 관리자 PIN이 서버와 달라요 — 기본 1217, 바꿨다면 새 PIN으로 관리자 인증을 다시 해 주세요.');
+      if (err === 'locked') this.publishFail((scope === 'hack' ? '핵' : '라이트') + ' PIN이 5회 틀려 60초 잠겼어요.');
+      else if (err === 'bad_pin') this.publishFail((scope === 'hack' ? '핵' : '라이트') + ' PIN이 서버와 달라요 — 패널을 다시 인증해 주세요.');
       else this.publishFail('전섭 발행 실패: ' + err);
       return { ok: false, error: err };
     } catch (e) { this.publishFail('전섭 네트워크 오류로 이 화면/방에만 적용됐어요.'); return { ok: false, error: 'network' }; }
@@ -544,29 +551,11 @@ const GLOBAL = {
     showToast('🌐 ' + msg, 'warn');
     this.refreshAdminStatus();
   },
-  async verifyAdmin(pin) {
-    this.pin = String(pin || '').trim();
-    if (this.mode !== 'cloud' || !this.db) { this.verified = false; this.refreshAdminStatus(); return false; }
-    try {
-      const { data, error } = await this.db.rpc('fishing_admin_verify', { p_pin: this.pin });
-      this.verified = !error && !!data;
-    } catch (e) { this.verified = false; }
-    this.refreshAdminStatus();
-    return this.verified;
-  },
-  async changePin(oldPin, newPin) {
-    if (this.mode !== 'cloud' || !this.db) return { ok: false, error: 'local' };
-    try {
-      const { data, error } = await this.db.rpc('fishing_admin_set_pin', { p_old: String(oldPin), p_new: String(newPin) });
-      if (error) return { ok: false, error: error.message || error.code };
-      if (data && data.ok) { this.pin = String(newPin); return { ok: true }; }
-      return { ok: false, error: (data && data.error) || 'unknown' };
-    } catch (e) { return { ok: false, error: 'network' }; }
-  },
+  /* 🔐 PIN 검증·변경 메서드(verifyAdmin·verifyHack·changePin·changeHackPin)는 dsf_21.js에서 연결 */
   refreshAdminStatus() {
     const gm = document.getElementById('admGlobalMsg'); if (gm) gm.textContent = this.statusText();
     const note = document.getElementById('admGlobalNote');
-    if (note) note.textContent = this.mode === 'cloud' ? (this.verified ? '🌐 전섭 인증됨 · 사이트 전체에 적용돼요' : '🌐 전섭 연결됨 · 전섭 PIN은 처음 발행할 때 확인해요') : (this.sqlNeeded ? '⚠️ SQL 미실행 — 내 화면/방에만 적용' : (this.mode === 'init' ? '연결 확인 중…' : '오프라인 — 내 화면/방에만 적용'));
+    if (note) note.textContent = this.mode === 'cloud' ? (this.verified ? '🌐 전섭 인증됨 · 사이트 전체에 적용돼요' : '🌐 전섭 연결됨 · PIN 인증 후 전섭에 적용돼요') : (this.sqlNeeded ? '⚠️ SQL 미실행 — 내 화면/방에만 적용' : (this.mode === 'init' ? '연결 확인 중…' : '오프라인 — 내 화면/방에만 적용'));
   }
 };
 
@@ -644,7 +633,7 @@ function adminBgmStop() {
 
 /* ============================================================
    ☢ v3.0 MEGA HACK 패널 · ⚡ 어뷰즈 순서 · 🎭 전섭 모드 · 🐟 물고기 폭격
-   - 코인 버튼 6번 연속 탭 → PIN 1217 → 핵 관리자 패널
+   - 코인 버튼 6번 연속 탭 → 핵 PIN(서버 검증) → 핵 관리자 패널
    - 모드는 기존 abuse JSONB에 modes 키로 저장되어 Supabase로 전섭 동기화
    ============================================================ */
 const HACK = {
