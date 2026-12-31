@@ -470,8 +470,8 @@ function updateSpawnUI() {
   banner.hidden = false;
   if (isNew) { banner.className = 'spawn-banner r-' + f.rarity + ' pop'; UI.spawnBannerId = f.id; }
   else if (!banner.classList.contains('r-' + f.rarity)) banner.className = 'spawn-banner r-' + f.rarity;
-  const icons = { rare: '✨', epic: '💫', legendary: '✨', mythic: '🚨', divine: '🌈', cosmic: '🌌', celestial: '👼', eternal: '♾️', omega: '☢️', boss: '👑' };
-  const suffix = { rare: '출현!', epic: '출현!', legendary: '출현!', mythic: '스폰!', divine: '강림!', cosmic: '강림!', celestial: '강림!', eternal: '강림!', omega: '강림!', boss: '강림!' };
+  const icons = { rare: '✨', epic: '💫', legendary: '✨', mythic: '🚨', divine: '🌈', cosmic: '🌌', celestial: '👼', eternal: '♾️', omega: '☢️', genesis: '🌟', absolute: '👁️', boss: '👑' };
+  const suffix = { rare: '출현!', epic: '출현!', legendary: '출현!', mythic: '스폰!', divine: '강림!', cosmic: '강림!', celestial: '강림!', eternal: '강림!', omega: '강림!', genesis: '창세 강림!', absolute: '앱솔루트 강림!', boss: '강림!' };
   const label = (f.chest ? '🎁 [황금 보물상자 출현!]' + (liveCount > 1 ? ' · 총 ' + liveCount + '개' : '') : (f.school ? '🪙 [황금 떼 출현!]' : (icons[f.rarity] || '✨') + ' [' + m.label + ' ' + (suffix[f.rarity] || '출현!') + ']') + (liveCount > 1 ? ' · 총 ' + liveCount + '마리' : ''));
   setText('spawnLabel', label);
   setText('spawnName', f.chest ? '🎁 ' + f.name : f.name);
