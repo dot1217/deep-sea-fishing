@@ -1,0 +1,45 @@
+/* ══════════ v3.7 신규 등급 — 제네시스(GENESIS) · 앱솔루트(ABSOLUTE) ══════════ */
+.rbadge.r-genesis{background:linear-gradient(110deg,#021a12,#0b8f6a 28%,#8dffd0 52%,#ffd166 76%,#021a12);background-size:240% 100%;color:#02241a;animation:prismBg 3s linear infinite;border:1px solid rgba(141,255,208,.85);box-shadow:0 0 20px rgba(141,255,208,.8),0 0 34px rgba(255,209,102,.45);letter-spacing:.04em}
+.rbadge.r-absolute{background:linear-gradient(110deg,#000000,#ff4dd2 22%,#ffffff 48%,#7df9ff 74%,#000000);background-size:260% 100%;color:#12001c;animation:prismBg 2.2s linear infinite;border:1px solid #ffffff;box-shadow:0 0 22px rgba(255,77,210,.9),0 0 38px rgba(255,255,255,.55);letter-spacing:.05em}
+.catch-card.rarity-genesis{--rc:#8dffd0;--rc2:#ffd166;background:linear-gradient(130deg,#021a12 0%,#06382a 30%,#082a38 56%,#2a1f06 82%,#021a12 100%);background-size:240% 100%;border-color:#8dffd0;animation:catchIn .42s cubic-bezier(.18,.9,.25,1.25),prismBg 4s linear infinite;box-shadow:0 0 0 1px #8dffd0,0 0 56px -4px #0b8f6a,0 0 90px -12px #ffd166,0 26px 70px rgba(0,0,0,.8)}
+.catch-card.rarity-absolute{--rc:#ffffff;--rc2:#ff4dd2;background:linear-gradient(130deg,#0a0010 0%,#2a0630 28%,#0a1c2a 54%,#300624 78%,#0a0010 100%);background-size:260% 100%;border-color:#ffffff;animation:catchIn .42s cubic-bezier(.18,.9,.25,1.25),prismBg 2.8s linear infinite;box-shadow:0 0 0 2px #ffffff,0 0 66px -4px #ff4dd2,0 0 104px -12px #7df9ff,0 26px 70px rgba(0,0,0,.85)}
+.spawn-banner.r-genesis{--rc:#8dffd0;--rc2:#ffd166;background:linear-gradient(120deg,#021a12 0%,#063a28 30%,#072a34 56%,#2a2006 82%,#021a12 100%);background-size:220% 100%;animation:spawnIn .44s cubic-bezier(.18,.9,.25,1.25),prismBg 3s linear infinite;border-color:#8dffd0;box-shadow:0 0 0 2px #8dffd0,0 0 58px #0b8f6a,0 0 88px -6px #ffd166,0 18px 42px rgba(0,0,0,.7)}
+.spawn-banner.r-genesis::before{background:linear-gradient(110deg,#8dffd0,#ffd166,#ffffff,#8dffd0);background-size:300% 100%;opacity:.3;animation:prismBg 2.4s linear infinite;mix-blend-mode:screen}
+.spawn-banner.r-absolute{--rc:#ffffff;--rc2:#ff4dd2;background:linear-gradient(120deg,#06000a 0%,#2a0630 30%,#071c2a 56%,#320626 80%,#06000a 100%);background-size:240% 100%;animation:spawnIn .44s cubic-bezier(.18,.9,.25,1.25),prismBg 2.2s linear infinite;border-color:#ffffff;box-shadow:0 0 0 2px #ffffff,0 0 64px #ff4dd2,0 0 96px -6px #7df9ff,0 18px 42px rgba(0,0,0,.75)}
+.spawn-banner.r-absolute::before{background:linear-gradient(110deg,#ff4dd2,#ffffff,#7df9ff,#ff4dd2);background-size:300% 100%;opacity:.32;animation:prismBg 1.8s linear infinite;mix-blend-mode:screen}
+.spawn-banner.r-genesis .spawn-label,.spawn-banner.r-absolute .spawn-label{background:linear-gradient(90deg,#8dffd0,#ffe38b,#ffffff,#8deaff,#ff9ce4);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:prismBg 2.4s linear infinite}
+.chance-chip.r-genesis i{background:conic-gradient(#8dffd0,#ffd166,#0b8f6a,#8dffd0)}
+.chance-chip.r-absolute i{background:conic-gradient(#ffffff,#ff4dd2,#7df9ff,#ffffff)}
+.spawn-btn.r-genesis{background:linear-gradient(110deg,#021a12,#0b8f6a,#021a12)!important;background-size:200% 100%!important;color:#eafff6!important;border-color:#8dffd0!important;box-shadow:0 3px 0 #010d09,0 0 26px -4px #8dffd0,0 0 34px -10px #ffd166!important;animation:prismBg 3.4s linear infinite}
+.spawn-btn.r-absolute{background:linear-gradient(110deg,#0a0010,#ff4dd2,#0a0010)!important;background-size:200% 100%!important;color:#ffffff!important;border-color:#ffffff!important;box-shadow:0 3px 0 #04000a,0 0 28px -4px #ff4dd2,0 0 38px -10px #7df9ff!important;animation:prismBg 2.4s linear infinite}
+.fish-card.found.rarity-genesis{box-shadow:0 0 22px -8px #8dffd0,0 0 28px -12px #ffd166}
+.fish-card.found.rarity-absolute{box-shadow:0 0 24px -8px #ffffff,0 0 32px -12px #ff4dd2}
+
+/* ══════════ v3.7 신화 레이드 등장 경보 (핵 전용 4종) ══════════ */
+.raid-alert[data-type="abyssal_basilisk"]{background:linear-gradient(90deg,rgba(4,30,10,0),rgba(6,52,20,.95) 16%,rgba(10,78,28,.97) 50%,rgba(6,52,20,.95) 84%,rgba(4,30,10,0));border-top-color:#9dff57;border-bottom-color:#2ee6a0}
+.raid-alert[data-type="abyssal_phoenix"]{background:linear-gradient(90deg,rgba(40,8,0,0),rgba(84,22,4,.95) 16%,rgba(120,38,6,.97) 50%,rgba(84,22,4,.95) 84%,rgba(40,8,0,0));border-top-color:#ff8a3d;border-bottom-color:#ffe36e}
+.raid-alert[data-type="crystal_whale"]{background:linear-gradient(90deg,rgba(2,26,38,0),rgba(6,52,72,.95) 16%,rgba(10,78,104,.97) 50%,rgba(6,52,72,.95) 84%,rgba(2,26,38,0));border-top-color:#8ff3ff;border-bottom-color:#ffffff}
+.raid-alert[data-type="genesis_hydra"]{background:linear-gradient(90deg,rgba(14,0,26,0),rgba(40,6,70,.95) 16%,rgba(64,10,96,.97) 50%,rgba(40,6,70,.95) 84%,rgba(14,0,26,0));border-top-color:#c78bff;border-bottom-color:#ff4dd2}
+
+/* ══════════ v3.7 핵 전용 동접자 바 · 신화 레이드 탭 ══════════ */
+.hack-presence{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 8px;padding:8px 12px;border-radius:12px;background:linear-gradient(110deg,rgba(10,60,44,.9),rgba(6,30,44,.92));border:1px solid rgba(125,255,180,.5);box-shadow:0 0 18px -6px rgba(110,255,170,.55);font-family:var(--font-display,inherit);font-size:13px;color:#eafff4}
+.hack-presence .hp-dot{width:9px;height:9px;border-radius:50%;background:#5dff8a;box-shadow:0 0 10px #5dff8a;animation:hpPulse 1.4s ease-in-out infinite;flex:none}
+.hack-presence.local .hp-dot{background:#9fb0bd;box-shadow:none;animation:none}
+.hack-presence.warn .hp-dot{background:#ffb84d;box-shadow:0 0 8px #ffb84d}
+.hack-presence b{font-size:15px;color:#9dffbb;letter-spacing:.02em}
+.hack-presence .hp-names{font-size:12px;color:#cdeee0;flex:1;min-width:120px}
+.hack-presence .hp-meta{font-size:11px;color:#8fc7b3;width:100%}
+@keyframes hpPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.65}}
+.hack-raid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.hack-raid-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:11px 13px;border-radius:13px;border:1px solid rgba(180,140,255,.55);background:linear-gradient(120deg,#14082c,#2a0c46 55%,#0a1430);color:#f4eeff;font-family:var(--font-display,inherit);font-size:14px;text-align:left;cursor:pointer;box-shadow:0 0 20px -8px #b06bff;transition:transform .12s ease,box-shadow .12s ease}
+.hack-raid-btn:hover,.hack-raid-btn:active{transform:translateY(-1px);box-shadow:0 0 26px -6px #d08bff}
+.hack-raid-btn small{font-size:11px;color:#b9c8e8;font-family:var(--font-body,inherit)}
+.hack-raid-btn.abyssal_basilisk{border-color:#9dff57;background:linear-gradient(120deg,#062210,#0c3a1c 55%,#062014);box-shadow:0 0 20px -8px #7dff4d}
+.hack-raid-btn.abyssal_phoenix{border-color:#ff8a3d;background:linear-gradient(120deg,#2a0a00,#5a1a04 55%,#2a1200);box-shadow:0 0 20px -8px #ff8a3d}
+.hack-raid-btn.crystal_whale{border-color:#8ff3ff;background:linear-gradient(120deg,#04222e,#0a4a5c 55%,#06202c);box-shadow:0 0 20px -8px #8ff3ff}
+.hack-raid-btn.genesis_hydra{border-color:#c78bff;background:linear-gradient(120deg,#12001f,#3a0a5c 55%,#180630);box-shadow:0 0 20px -8px #c78bff}
+.hack-drop-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px}
+.hack-drop-row{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:11px;background:rgba(255,255,255,.04);font-size:12px;color:#dbe9f5}
+.hack-drop-row b{font-family:var(--font-display,inherit);font-size:12.5px}
+.hack-drop-row small{color:#93a9bc;font-size:10.5px}
+@media (prefers-reduced-motion:reduce){.hack-presence .hp-dot{animation:none!important}}
