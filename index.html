@@ -1,7 +1,21 @@
+<!DOCTYPE html>
 <!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#03121f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>🎣 전설의 심해 낚시</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230b6f94'/%3E%3Cstop offset='1' stop-color='%2302121f'/%3E%3C/linearGradient%3E%3ClinearGradient id='f' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%235de4ff'/%3E%3Cstop offset='1' stop-color='%23ffd166'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M4 30 Q16 24 28 30 T52 30 T64 30 V64 H0 Z' fill='%2302121f' fill-opacity='.45'/%3E%3Cpath d='M15 38 C23 27 36 27 44 38 C36 48 23 48 15 38 Z' fill='url(%23f)'/%3E%3Cpath d='M15 38 L6 29 V47 Z' fill='%235de4ff'/%3E%3Ccircle cx='37' cy='35' r='2.3' fill='%23031524'/%3E%3Cpath d='M45 28 C51 20 57 23 56 31' fill='none' stroke='%23ffd166' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dsf_01.css">
+<link rel="stylesheet" href="dsf_02.css">
+<link rel="stylesheet" href="dsf_03.css">
+<link rel="stylesheet" href="dsf_04.css">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1030">
 <title>전설의 심해 낚시 | 마지막 항해</title>
@@ -26,6 +40,763 @@ article p{margin-bottom:16px}
 .sign{text-align:right;font-size:.9rem}
 </style>
 </head>
+<body data-phase="idle" data-fever="" data-spawn="none" data-online="offline">
+<div id="app">
+<canvas id="sea" aria-hidden="true"></canvas>
+<div class="sea-vignette" aria-hidden="true"></div>
+<div class="fever-tint" aria-hidden="true"></div>
+<div id="screenFlash" class="screen-flash" aria-hidden="true"></div>
+<div id="modeOverlay" class="mode-overlay" aria-hidden="true"><i class="mo-disco"></i><i class="mo-rainbow"></i><i class="mo-crt"></i><i class="mo-flash"></i></div>
+<canvas id="modeCanvas" class="mode-canvas" hidden aria-hidden="true"></canvas>
+<div id="modeBadge" class="mode-badge" hidden aria-hidden="true"></div>
+<div id="ticker" class="ticker" hidden>
+<span class="ticker-tag">📢 공지</span>
+<div class="ticker-view"><div class="ticker-track" id="tickerTrack"></div></div>
+</div>
+<header class="topbar">
+<button class="brand" id="brandTap" type="button" aria-label="전설의 심해 낚시">
+<span class="brand-mark" aria-hidden="true">
+<svg viewBox="0 0 40 40" width="34" height="34"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#62ecff"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs><path d="M20 4 C20 4 12 13 12 21 a8 8 0 0 0 16 0 C28 13 20 4 20 4Z" fill="url(#bm)"/><circle cx="20" cy="21" r="3.2" fill="#06243a"/><path d="M8 32 Q14 27 20 32 T32 32" fill="none" stroke="#7cecff" stroke-width="2.4" stroke-linecap="round"/></svg>
+</span>
+<span class="brand-text"><b>전설의 심해 낚시</b><small id="versionLabel">v2.0.0 · 전섭 라이브</small></span>
+</button>
+<div class="top-actions">
+<div class="coin-pill" id="coinPill" title="소지 코인"><span aria-hidden="true">🪙</span><b id="coinValue">180</b></div>
+<button class="icon-btn" id="soundBtn" type="button" aria-label="소리 끄기" title="소리">🔊</button>
+<button class="icon-btn" id="menuBtn" type="button" aria-label="설정 메뉴" title="메뉴">⚙️</button>
+</div>
+</header>
+<div class="subbar">
+<div class="quick-row">
+<button class="quick-btn" id="openCodex" type="button"><span aria-hidden="true">📖</span> 도감 <b id="codexCount">0/34</b></button>
+<button class="quick-btn" id="openShop" type="button"><span aria-hidden="true">🛍️</span> 상점 <b id="holdCountTag" class="hold-tag"></b></button>
+<button class="quick-btn" id="openMulti" type="button"><span aria-hidden="true">👥</span> 친구 <b id="roomCountTag"></b></button>
+<button class="quick-btn" id="openMarket" type="button"><span aria-hidden="true">🛒</span> 거래소 <b id="marketCountTag"></b></button>
+</div>
+<div class="zone-chip" id="zoneChip" aria-live="polite"><span class="zone-dot" aria-hidden="true"></span><b id="curDepthLabel">0m</b><span id="curZoneLabel">햇살 바다</span></div>
+</div>
+<div id="buffStrip" class="buff-strip" hidden></div>
+<div id="roomBar" class="room-bar" hidden></div>
+<div id="bossBanner" class="boss-banner" hidden>
+<div class="boss-head">
+<span class="boss-crown" aria-hidden="true">👑</span>
+<div class="boss-title-wrap"><b id="bossName">크라켄</b><span class="rbadge r-boss">보스/시크릿</span></div>
+<span class="boss-timer" id="bossTimer">35초</span>
+</div>
+<div class="boss-hpbar"><div id="bossHpFill" class="boss-hpfill"></div></div>
+<div class="boss-meta"><span id="bossHpText">HP 0 / 0</span><span id="bossHint">함께 줄을 걸어 쓰러뜨려요!</span></div>
+</div>
+<div id="raidBanner" class="raid-banner r-kraken" hidden role="status" aria-live="polite">
+<div class="raid-fx" aria-hidden="true"></div>
+<div class="raid-head">
+<span class="raid-tag">🌐 전섭 레이드</span>
+<b id="raidName">🐙 심연의 거대 크라켄</b>
+<span class="raid-timer" id="raidTimer">120초</span>
+</div>
+<div class="raid-hpbar" role="progressbar" aria-label="전섭 보스 공동 HP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="raidHpFill" class="raid-hpfill"></div></div>
+<div class="raid-meta">
+<span id="raidHpText">HP 0 / 0</span>
+<span id="raidPct">100%</span>
+<span id="raidPlayers">참전 0명</span>
+<span id="raidMyDmg">내 딜 0</span>
+</div>
+<div class="raid-sub" id="raidTopLine">💥 바다를 탭하거나 공격 버튼으로 함께 공격!</div>
+</div>
+<div id="raidAlert" class="raid-alert" hidden role="alert" aria-live="assertive" data-type="kraken">
+<div class="raid-alert-stripe" aria-hidden="true"></div>
+<div class="raid-alert-inner">
+<div class="raid-alert-kicker" id="raidAlertKicker">🚨 전섭 경보 🚨</div>
+<div class="raid-alert-text" id="raidAlertText">심연의 거대 크라켄이 강림했다!</div>
+<div class="raid-alert-sub" id="raidAlertSub">모두 바다를 탭해서 함께 공격하세요!</div>
+</div>
+</div>
+<div id="auctionCard" class="auction-card" hidden role="dialog" aria-modal="false" aria-labelledby="auctionFishName">
+<div class="auction-head"><span class="auction-tag">🔨 전섭 경매</span><span class="fine-note" id="auctionSubTag" style="font-size:10.5px;color:#c8b891"></span><span class="auction-timer" id="auctionTimer">60초</span></div>
+<div class="auction-fish"><span class="af-emoji" id="auctionFishEmoji" aria-hidden="true">🐟</span><div><div class="af-name" id="auctionFishName">물고기</div><div class="af-meta" id="auctionFishMeta">0kg · 0cm</div></div></div>
+<div class="auction-topbid"><small>현재 최고가</small><b id="auctionTopBid">0 🪙</b><span id="auctionTopBidder">입찰 없음</span></div>
+<div class="auction-bar"><div id="auctionBarFill"></div></div>
+<div id="auctionBidArea">
+<div class="auction-bids">
+<button class="btn gold" type="button" data-auc-add="500">+500</button>
+<button class="btn gold" type="button" data-auc-add="2000">+2,000</button>
+<button class="btn gold" type="button" data-auc-add="5000">+5,000</button>
+</div>
+<div class="auction-custom"><input id="auctionCustomBid" type="number" inputmode="numeric" min="1" placeholder="직접 입력(총 입찰가)"><button class="btn gold" id="auctionBidBtn" type="button">💰 입찰</button></div>
+<div class="auction-note" id="auctionNote">최소 입찰가보다 높게 입찰하세요!</div>
+</div>
+<div class="auction-result" id="auctionResult" hidden></div>
+</div>
+<div id="spawnBanner" class="spawn-banner" hidden role="status" aria-live="polite">
+<div class="spawn-beam" aria-hidden="true"></div>
+<div class="spawn-top">
+<span id="spawnLabel" class="spawn-label">✨ [전설 출현!]</span>
+<span id="spawnTime" class="spawn-time">30초</span>
+</div>
+<div class="spawn-mid">
+<div class="spawn-title-wrap">
+<b id="spawnName">황금 고래</b>
+<span id="spawnDepth" class="spawn-depth">450m 해역</span>
+</div>
+<button id="spawnAimBtn" class="spawn-aim" type="button">🎯 노려서 캐스팅</button>
+</div>
+<div class="spawn-timerbar"><div id="spawnTimeBar"></div></div>
+<div id="spawnClaimNote" class="spawn-claim-note" hidden></div>
+</div>
+<div id="feedLine" class="feed-line" aria-live="polite"></div>
+<div id="noticeBanner" class="notice-banner" hidden role="alert">
+<div class="notice-stripe" aria-hidden="true"></div>
+<div class="notice-inner">
+<div class="notice-kicker" id="noticeKicker">🚨 긴급 공지 🚨</div>
+<div class="notice-text" id="noticeText"></div>
+<div class="notice-sub" id="noticeSub"></div>
+</div>
+</div>
+<div id="toastStack" class="toast-stack" aria-live="polite"></div>
+<div id="bgmPlayer" class="bgm-player" hidden role="status" aria-live="polite" aria-label="배경 음악">
+<span class="bgm-note" aria-hidden="true">🎵</span>
+<div class="bgm-meta"><b id="bgmTitle">🎵 배경 음악</b><small id="bgmSub">자동 재생 준비 중…</small></div>
+<div id="bgmYtHost" class="bgm-yt-host" aria-hidden="true"></div>
+</div>
+<section class="action-dock" aria-label="낚시 조작">
+<div class="dock-card" id="dockCard">
+<div class="dock-info">
+<div class="dock-topline"><span class="dock-state" id="dockState">READY</span><span class="dock-zone" id="dockZone"></span></div>
+<div class="dock-title" id="dockTitle">낚시 준비 완료</div>
+<div class="dock-sub" id="dockSub">길게 눌러 수심을 정하고 놓으면 캐스팅!</div>
+<div id="castGauge" class="cast-gauge" hidden>
+<div class="cast-gauge-bar"><div id="castGaugeFill"></div><span class="cast-gauge-ticks"></span></div>
+<div class="cast-gauge-labels"><span id="castGaugeDepth">0m</span><span id="castGaugeZone">햇살 바다</span><span id="castGaugeMax">최대 120m</span></div>
+</div>
+<div id="fightWrap" class="fight-wrap" hidden>
+<div id="fischWrap" class="fisch-wrap" hidden><div class="fisch-top"><span class="fisch-title">🎣 릴링</span><span id="fischPct" class="fisch-pct">0%</span><span id="fischHint" class="fisch-hint">누르면 → / 떼면 ←</span></div><div id="fischTrack" class="fisch-track" role="slider" aria-label="릴링 잡기 막대" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fischBar" class="fisch-bar"></div><div id="fischFish" class="fisch-fish" aria-hidden="true">🐟</div></div><div id="fischStatus" class="fisch-status">물고기를 흰색 막대 안에 맞추세요!</div></div>
+<div class="bar-row" id="tensionRow"><span class="bar-label">텐션</span>
+<div class="tension-bar" id="tensionBar" role="progressbar" aria-label="줄 텐션" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+<div class="tension-zone z-slack"></div><div class="tension-zone z-opt"></div><div class="tension-zone z-danger"></div>
+<div id="tensionFill" class="tension-fill"></div><div id="tensionMark" class="tension-mark"></div>
+</div>
+</div>
+<div class="bar-row"><span class="bar-label">거리</span>
+<div class="progress-bar"><div id="progressFill"></div></div>
+</div>
+</div>
+</div>
+<button id="actionBtn" class="action-btn" type="button" aria-label="캐스팅">
+<span class="action-icon" id="actionIcon" aria-hidden="true">🌊</span>
+<span class="action-label" id="actionLabel">캐스팅</span>
+<span class="action-sub" id="actionSub">길게 누르기</span>
+</button>
+</div>
+</section>
+<div class="overlay" id="codexModal" role="dialog" aria-modal="true" aria-labelledby="codexTitle">
+<div class="sheet sheet-lg">
+<div class="sheet-head">
+<div><h2 id="codexTitle">📖 어종 도감</h2><p class="sheet-sub" id="codexSummary">발견 0 / 34</p></div>
+<button class="close-btn" type="button" data-close="codexModal" aria-label="닫기">✕</button>
+</div>
+<div class="codex-progress"><div id="codexProgressFill"></div></div>
+<div class="codex-chance" id="codexChanceStrip"></div>
+<div class="codex-tabs" id="codexTabs" role="tablist"></div>
+<div class="codex-grid" id="codexGrid"></div>
+<div class="codex-empty" id="codexEmpty" hidden>이 등급의 물고기는 아직 발견하지 못했어요.<br>더 깊은 바다로 도전해 보세요!</div>
+</div>
+</div>
+<div class="overlay" id="shopModal" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+<div class="sheet sheet-lg">
+<div class="sheet-head">
+<div><h2 id="shopTitle">🛍️ 장비 &amp; 배 상점</h2><p class="sheet-sub">물고기를 팔아 장비를 업그레이드하세요!</p></div>
+<div class="sheet-head-right"><div class="mini-coin">🪙 <b id="shopCoins">0</b></div><button class="close-btn" type="button" data-close="shopModal" aria-label="닫기">✕</button></div>
+</div>
+<div id="shopList" class="shop-list"></div>
+<div class="hold-section">
+<div class="hold-head"><div><h3>📦 보관함</h3><p class="sheet-sub" id="holdTitle">보관 중인 물고기가 없어요</p></div><button class="btn gold" id="holdSellAll" type="button">전체 판매</button></div>
+<div id="holdList" class="hold-list"></div>
+</div>
+</div>
+</div>
+<div class="overlay" id="multiModal" role="dialog" aria-modal="true" aria-labelledby="multiTitle">
+<div class="sheet sheet-lg">
+<div class="sheet-head">
+<div><h2 id="multiTitle">👥 친구랑 같이하기</h2><p class="sheet-sub">같은 바다에서 겨루고, 협동 보스 레이드에 도전!</p></div>
+<button class="close-btn" type="button" data-close="multiModal" aria-label="닫기">✕</button>
+</div>
+<div class="mp-top">
+<label class="field-label" for="mpNameInput">바다에 표시할 내 이름</label>
+<div class="inline-field"><input id="mpNameInput" type="text" maxlength="8" autocomplete="off" value="" placeholder="닉네임"><button class="btn small" id="mpNameSave" type="button">저장</button></div>
+</div>
+<div id="mpNetMsg" class="net-msg" role="status"></div>
+<div id="mpOfflineArea" class="mp-card">
+<h3>🌐 온라인 방 <span class="tag">PeerJS P2P</span></h3>
+<p class="mp-desc">방을 만들고 코드나 초대 링크를 친구에게 보내면, 같은 바다에 배와 낚싯줄이 실시간으로 나타나요.</p>
+<div class="mp-room-actions">
+<button class="btn primary" id="mpCreateBtn" type="button">✨ 방 만들기</button>
+<div class="join-row"><input id="mpCodeInput" type="text" maxlength="6" placeholder="방 코드(5자리)" autocomplete="off" autocapitalize="characters"><button class="btn" id="mpJoinBtn" type="button">입장</button></div>
+</div>
+<p class="fine-note">무료 P2P 연결이라 학교·회사·일부 공공 Wi-Fi에서는 연결이 막힐 수 있어요. 연결에 실패하면 AI 친구 2명과 바로 이어서 놀 수 있게 전환해 드려요.</p>
+</div>
+<div id="mpOnlineArea" class="mp-card mp-online" hidden>
+<div class="mp-online-head"><div><span class="online-dot"></span><b id="mpConnBadge">방 연결됨</b></div><button class="btn small danger" id="mpLeaveBtn" type="button">나가기</button></div>
+<div class="room-code-row"><div><small>방 코드</small><b id="mpRoomCode">ABC12</b></div><div class="invite-link-wrap"><small>초대 링크</small><input id="mpInviteLink" type="text" readonly><button class="btn small primary" id="mpCopyInvite" type="button">복사</button></div></div>
+<div class="mp-online-sub"><span id="mpOnlineCount">1명 접속 중</span><span>최대 4명</span></div>
+</div>
+<div class="mp-card ai-card">
+<div class="ai-row"><div><h3>🤖 AI 낚시 친구</h3><p class="mp-desc" id="aiStatus">친구가 없어도 AI 친구 2명과 경쟁하고 협동 보스 레이드에 도전할 수 있어요.</p></div><button class="btn small" id="aiToggleBtn" type="button">AI 친구와 함께하기</button></div>
+</div>
+<div class="mp-grid">
+<div class="mp-card">
+<h3>🏆 실시간 랭킹</h3>
+<div id="mpRanking" class="ranking"></div>
+</div>
+<div class="mp-card">
+<h3>🔱 협동 보스 레이드</h3>
+<div class="boss-charge-row"><span>레이드 게이지</span><b id="mpBossChargeText">0%</b></div>
+<div class="boss-charge"><div id="mpBossChargeFill"></div></div>
+<div id="mpBossBox" class="mp-boss-box">물고기를 잡아 게이지를 100%까지 채우면 보스를 소환할 수 있어요!</div>
+<button class="btn gold full" id="mpBossSummonBtn" type="button" disabled>🔱 보스 소환</button>
+</div>
+</div>
+<div class="mp-card">
+<h3>💬 짧은 리액션</h3>
+<div class="reaction-row" id="mpReactions">
+<button type="button" class="react-btn" data-emoji="👏">👏</button>
+<button type="button" class="react-btn" data-emoji="🔥">🔥</button>
+<button type="button" class="react-btn" data-emoji="😱">😱</button>
+<button type="button" class="react-btn" data-emoji="🤣">🤣</button>
+<button type="button" class="react-btn" data-emoji="👑">👑</button>
+</div>
+<p class="fine-note" id="mpReactionNote">같은 방 친구들의 배 위에 리액션이 둥둥 떠올라요.</p>
+</div>
+<div class="mp-card">
+<div class="share-head"><h3>🏆 기록 공유 / 도전장</h3><button class="btn small" id="mpShareBtn" type="button">도전장 만들기</button></div>
+<div id="mpShareBox" class="share-box" hidden>
+<textarea id="mpShareText" readonly rows="4"></textarea>
+<div class="share-actions"><button class="btn small primary" id="mpShareCopy" type="button">📋 복사</button><button class="btn small" id="mpShareClose" type="button">닫기</button></div>
+</div>
+</div>
+<div class="mp-card">
+<h3>📡 같은 바다 소식</h3>
+<div id="mpFeed" class="mp-feed"></div>
+</div>
+</div>
+</div>
+<div class="overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+<div class="sheet sheet-sm">
+<div class="sheet-head">
+<div><h2 id="settingsTitle">⚙️ 설정</h2><p class="sheet-sub">내 선장 정보와 게임 설정</p></div>
+<button class="close-btn" type="button" data-close="settingsModal" aria-label="닫기">✕</button>
+</div>
+<div class="settings-body">
+<div class="setting-row"><label for="setNameInput">선장 이름</label><div class="inline-field"><input id="setNameInput" type="text" maxlength="8" autocomplete="off"><button class="btn small" id="setNameSave" type="button">저장</button></div></div>
+<div class="setting-row"><span>사운드</span><button class="btn small" id="setSoundBtn" type="button">🔊 소리 켜짐</button></div>
+<div class="setting-row"><span>업데이트 노트</span><button class="btn small" id="setUpdatesBtn" type="button">📜 보기</button></div>
+<div class="howto">
+<h3>🎮 조작법</h3>
+<ol>
+<li><b>캐스팅</b> 버튼을 길게 눌러 원하는 수심을 채운 뒤 놓으세요.</li>
+<li>찌가 흔들리며 <b>챔질!</b> 이 뜨면 재빨리 누르세요. 타이밍이 딱 맞으면 <b>퍼펙트!</b></li>
+<li>물고기가 날뛸 때(빨간 경고)는 손을 떼고, 차분할 때 누르고 감아 <b>텐션</b>을 조절하세요.</li>
+<li>바다에 출현한 반짝이는 <b>출현어</b>를 노려 캐스팅하면 특별한 보상을 얻어요!</li>
+</ol>
+</div>
+<div class="setting-row danger-row"><span>세이브 초기화</span><button class="btn small danger" id="setResetBtn" type="button">초기화</button></div>
+<p class="fine-note center" id="settingsFooter">전설의 심해 낚시 · 무료 PeerJS P2P 멀티 플레이</p>
+</div>
+</div>
+</div>
+<div class="overlay" id="updatesModal" role="dialog" aria-modal="true" aria-labelledby="updatesTitle">
+<div class="sheet sheet-sm">
+<div class="sheet-head">
+<div><h2 id="updatesTitle">📜 업데이트 노트</h2><p class="sheet-sub" id="updatesVersion">v2.0.0</p></div>
+<button class="close-btn" type="button" data-close="updatesModal" aria-label="닫기">✕</button>
+</div>
+<div id="updatesList" class="updates-list"></div>
+</div>
+</div>
+<div class="overlay overlay-top" id="fishDetailModal" role="dialog" aria-modal="true" aria-labelledby="fishDetailName">
+<div class="sheet sheet-sm fish-detail-sheet">
+<button class="close-btn floating" type="button" data-close="fishDetailModal" aria-label="닫기">✕</button>
+<div id="fishDetailBody"></div>
+</div>
+</div>
+<div class="overlay catch-overlay" id="catchModal" role="dialog" aria-modal="true" aria-labelledby="catchName">
+<div class="catch-card" id="catchCard">
+<div class="catch-rays" id="catchRays" aria-hidden="true"></div>
+<div class="catch-top"><span id="catchKicker" class="catch-kicker">포획 성공!</span><span id="catchRarityLabel" class="rbadge r-common">일반</span></div>
+<div class="catch-art-wrap">
+<canvas id="catchCanvas" width="560" height="360" aria-hidden="true"></canvas>
+<div class="catch-new" id="catchNewBadge" hidden>NEW!</div>
+</div>
+<div class="catch-name-row"><h2 id="catchName">고등어</h2><span id="catchRecordBadge" class="record-badge" hidden>🏅 신기록!</span></div>
+<p class="catch-desc" id="catchDesc"></p>
+<div class="catch-stats">
+<div><small>길이</small><b id="catchCm">0cm</b></div>
+<div><small>무게</small><b id="catchKg">0kg</b></div>
+<div><small>서식 수심</small><b id="catchZone">0m</b></div>
+<div><small>등급</small><b id="catchRarity">일반</b></div>
+</div>
+<div class="catch-spawn-note" id="catchSpawnNote" hidden>✨ 출현어 보너스 적용!</div>
+<div class="catch-price-row"><span>판매하면</span><b id="catchPrice">0 🪙</b></div>
+<div class="catch-actions">
+<button class="btn gold big" id="sellCatchBtn" type="button">💰 팔기</button>
+<button class="btn big" id="keepCatchBtn" type="button">📦 보관하기</button>
+<button class="btn big" id="releaseCatchBtn" type="button">🫧 놓아주기</button>
+</div>
+</div>
+</div>
+<div class="overlay overlay-top" id="sellChoiceModal" role="dialog" aria-modal="true" aria-labelledby="sellChoiceTitle">
+<div class="sheet sheet-sm">
+<div class="sheet-head">
+<div><h2 id="sellChoiceTitle">💰 어떻게 팔까요?</h2><p class="sheet-sub" id="sellChoiceSub">물고기를 파는 방법을 골라 주세요.</p></div>
+<button class="close-btn" type="button" data-close="sellChoiceModal" aria-label="닫기">✕</button>
+</div>
+<div class="sell-fish-line" id="sellChoiceFish"></div>
+<div class="sell-pop">
+<button class="sell-opt gold-opt" id="sellChoiceNpc" type="button"><span class="so-ic" aria-hidden="true">🪙</span><div><b>가상에 팔기</b><small id="sellChoiceNpcSub">NPC에게 바로 팔고 코인을 받아요.</small></div></button>
+<button class="sell-opt online-opt" id="sellChoiceOnline" type="button"><span class="so-ic" aria-hidden="true">🌐</span><div><b>온라인에 팔기</b><small>원하는 가격을 정해 온라인 거래소에 올려요. 다른 어부가 사 가면 코인이 자동 입금돼요!</small></div></button>
+</div>
+</div>
+</div>
+<div class="overlay overlay-top" id="sellPriceModal" role="dialog" aria-modal="true" aria-labelledby="sellPriceTitle">
+<div class="sheet sheet-sm">
+<div class="sheet-head">
+<div><h2 id="sellPriceTitle">🌐 온라인에 팔기</h2><p class="sheet-sub" id="sellPriceSub">원하는 판매 가격을 정해 주세요.</p></div>
+<button class="close-btn" type="button" data-close="sellPriceModal" aria-label="닫기">✕</button>
+</div>
+<div class="sell-fish-line" id="sellPriceFish"></div>
+<div class="price-presets" id="sellPricePresets"></div>
+<div class="price-input-row"><input id="sellPriceInput" type="number" inputmode="numeric" min="1" step="1" placeholder="판매 가격"><span>🪙</span></div>
+<p class="price-note" id="sellPriceNote"></p>
+<button class="btn gold full big" id="sellPriceSubmit" type="button">🛒 거래소에 올리기</button>
+</div>
+</div>
+<div class="overlay" id="marketModal" role="dialog" aria-modal="true" aria-labelledby="marketTitle">
+<div class="sheet sheet-lg">
+<div class="sheet-head">
+<div><h2 id="marketTitle">🛒 온라인 거래소</h2><p class="sheet-sub">접속한 모든 어부가 올린 물고기를 실시간으로 사고팔아요!</p></div>
+<div class="sheet-head-right"><div class="mini-coin">🪙 <b id="marketCoins">0</b></div><button class="close-btn" type="button" data-close="marketModal" aria-label="닫기">✕</button></div>
+</div>
+<div class="market-toolbar">
+<input id="marketSearch" type="search" placeholder="🔍 물고기·어부 이름 검색" autocomplete="off">
+<select id="marketRarity" aria-label="등급 필터"><option value="">전체 등급</option><option value="common">일반</option><option value="rare">레어</option><option value="epic">에픽</option><option value="legendary">전설</option><option value="mythic">신화</option><option value="divine">디바인</option><option value="cosmic">코스믹</option><option value="celestial">셀레스티얼</option><option value="eternal">이터널</option><option value="omega">오메가</option><option value="boss">보스·시크릿</option></select>
+<button class="btn small" id="marketRefresh" type="button">🔄 새로고침</button>
+</div>
+<p class="mk-status" id="marketStatus" role="status">불러오는 중…</p>
+<div class="mk-section-title"><span>🧺 내가 올린 매물</span><small id="marketMineCount"></small></div>
+<div class="mk-list" id="marketMineList"></div>
+<div class="mk-section-title"><span>🌐 다른 어부들의 매물</span><small id="marketAllCount"></small></div>
+<div class="mk-list" id="marketList"></div>
+</div>
+</div>
+<div class="overlay overlay-top" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+<div class="sheet pin-sheet">
+<div class="pin-lock" aria-hidden="true">🔐</div>
+<h2 id="pinTitle">관리자 인증</h2>
+<p class="sheet-sub" id="pinTargetSub">비밀번호(PIN)를 입력해 주세요.</p>
+<form id="pinForm" autocomplete="off">
+<input id="pinInput" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="• • • •" aria-label="관리자 PIN" autocomplete="off">
+<div id="pinError" class="pin-error" role="alert"></div>
+<div class="pin-actions"><button class="btn" type="button" id="pinCancel">취소</button><button class="btn primary" type="submit">확인</button></div>
+</form>
+</div>
+</div>
+<div class="overlay overlay-top" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+<div class="sheet admin-sheet">
+<div class="admin-head">
+<div class="admin-title-wrap"><span class="admin-glyph" aria-hidden="true">🛠️</span><div><h2 id="adminTitle">관리자 패널 라이트</h2><p class="sheet-sub">심플 운영 콘솔 · 공지·선물·기본 소환 · 라이트 PIN 인증</p></div></div>
+<div class="admin-head-actions"><span class="admin-live" id="adminSyncBadge">● 솔로 모드</span><button class="btn small" id="adminLockBtn" type="button">🔒 잠금</button><button class="close-btn" type="button" data-close="adminModal" aria-label="닫기">✕</button></div>
+</div>
+<div class="admin-tabs" role="tablist">
+<button class="admin-tab on" type="button" data-atab="abuse">⚡ 어드밴즈</button>
+<button class="admin-tab" type="button" data-atab="resource">💰 자원·등급</button>
+<button class="admin-tab" type="button" data-atab="notice">📢 공지·업데이트</button>
+<button class="admin-tab" type="button" data-atab="bgm">🎵 BGM</button>
+<button class="admin-tab" type="button" data-atab="auction">🔨 경매</button>
+<button class="admin-tab" type="button" data-atab="json">💾 설정 JSON</button>
+</div>
+<section class="admin-pane on" id="atab-abuse">
+<div class="admin-inline wrap"><button class="admin-toggle on" id="admGlobalToggle" type="button"><i class="switch"></i> 🌐 전섭 전체에 함께 적용</button><span class="fine-note" id="admGlobalNote">연결 확인 중…</span></div>
+<div class="admin-status" id="adminActiveBadges"></div>
+<div class="admin-section-title">⚡ 어드민 어드밴즈 <small>누르면 같은 방 친구 화면에도 즉시 발동!</small></div>
+<div class="admin-grid">
+<button class="admin-act" id="admLuckMax" type="button"><span class="ai">⚡</span><div><b>전설·신화 100% 확률 폭증</b><small>캐스팅하면 전설~디바인만!</small></div><i class="switch"></i></button>
+<button class="admin-act" id="admGodLine" type="button"><span class="ai">🧵</span><div><b>갓라인</b><small>줄이 절대로 터지지 않아요</small></div><i class="switch"></i></button>
+<div class="admin-act static">
+<span class="ai">💰</span><div><b>판매 수익 배율</b><small>모든 물고기 판매가에 적용</small></div>
+<div class="seg-mini" id="admSellGroup"><button type="button" data-mult="1">×1</button><button type="button" data-mult="3">×3</button><button type="button" data-mult="5">×5</button><button type="button" data-mult="10">×10</button><button type="button" data-mult="50">×50</button><button type="button" data-mult="100">×100</button></div>
+</div>
+<button class="admin-act" id="admFever" type="button"><span class="ai">🌊</span><div><b>네온·폭풍/황금 바다 피버</b><small id="admFeverSub">바다 조명·파티클·BGM 변신</small></div><span class="fever-state" id="admFeverState">OFF</span></button>
+</div>
+<div class="admin-section-title">🐙 보스 즉시 소환 <small>친구들과 함께 협동 레이드!</small></div>
+<div class="admin-inline">
+<select id="admBossType" aria-label="소환할 보스">
+<option value="kraken">🐙 크라켄</option>
+<option value="megalodon">🦈 메갈로돈</option>
+<option value="leviathan">🐉 레비아탄</option>
+<option value="goldenwhale">🐋 황금 고래</option>
+<option value="cosmickraken">🌌 코스믹 크라켄</option>
+<option value="chronoswhale">⏳ 시간의 고래 크로노스</option>
+</select>
+<button class="btn gold" id="admBossSummon" type="button">🐙 보스 즉시 소환</button>
+</div>
+<div class="admin-section-title">🌐 전섭 거대 보스 레이드 <small>접속자 전원의 바다에 동시 강림 · 실시간 공동 HP!</small></div>
+<div class="admin-raid-grid">
+<button class="btn admin-raid-btn kraken" id="admRaidKraken" type="button">🐙 심연의 거대 크라켄 레이드 시작<small>HP 52,000 · 120초 · 전섭 동시 등장</small></button>
+<button class="btn admin-raid-btn megalodon" id="admRaidMegalodon" type="button">🦈 전설의 메갈로돈 레이드 시작<small>HP 44,000 · 90초 · 전섭 동시 등장</small></button>
+</div>
+<div class="admin-inline wrap">
+<button class="btn danger" id="admRaidAbort" type="button">⏹ 전섭 레이드 중단</button>
+<span class="fine-note admin-raid-note" id="admRaidMsg" role="status" aria-live="polite">지금 전섭 레이드: 진행 중 아님</span>
+</div>
+<div class="admin-section-title">🌟 즉시 스폰 <small>계훔처럼 바다에 빵빵 터지는 출현어!</small></div>
+<div class="admin-spawn-grid">
+<button class="btn spawn-btn r-legendary" id="admSpawnLegend" type="button">✨ 전설 랜덤 스폰</button>
+<button class="btn spawn-btn r-mythic" id="admSpawnMythic" type="button">💗 신화 스폰</button>
+<button class="btn spawn-btn r-divine" id="admSpawnDivine" type="button">🌈 디바인/보스 즉시 스폰</button>
+<button class="btn spawn-btn r-boss" id="admSpawnBoss" type="button">👑 보스/시크릿 출현</button>
+<button class="btn spawn-btn r-golden" id="admSpawnGolden" type="button">🪙 황금 물고기 떼 동시 출현</button>
+<button class="btn spawn-btn r-legendary" id="admSpawnChest" type="button">🎁 황금 보물상자 즉시 소환</button>
+</div>
+<div class="admin-inline wrap">
+<button class="btn danger" id="admClearSpawns" type="button">🗑 소환 물고기 전체 삭제</button>
+<span class="fine-note" id="admSpawnCount" role="status" aria-live="polite">🐟 지금 바다에 출현어 없음</span>
+</div>
+<p class="fine-note admin-spawn-note" id="admSpawnMsg" role="status" aria-live="polite">마지막 소환: 아직 이 패널에서 소환한 출현어·보스가 없어요.</p>
+<div class="admin-section-title">🎁 선물 <small>방 안 전원에게!</small></div>
+<div class="admin-inline wrap">
+<select id="admGiftAmount" aria-label="선물 코인 금액"><option value="1000">1,000 🪙</option><option value="5000">5,000 🪙</option><option value="10000" selected>10,000 🪙</option><option value="100000">100,000 🪙</option></select>
+<button class="btn gold" id="admCoinGift" type="button">🎁 전원 코인 폭탄 선물</button>
+</div>
+<button class="btn danger full big" id="admAllClear" type="button">🛑 모든 어드밴즈 원클릭 해제</button>
+</section>
+<section class="admin-pane" id="atab-resource">
+<div class="admin-section-title">💰 코인 관리</div>
+<div class="admin-inline wrap">
+<button class="btn gold" data-coin-add="1000" type="button">+1,000</button>
+<button class="btn gold" data-coin-add="10000" type="button">+10,000</button>
+<button class="btn gold" data-coin-add="100000" type="button">+100,000</button>
+<input id="admCoinCustom" type="number" inputmode="numeric" placeholder="직접 입력" min="1">
+<button class="btn" id="admCoinAddCustom" type="button">추가</button>
+</div>
+<div class="admin-inline wrap">
+<button class="btn danger" id="admCoinResetAll" type="button">🪙 전섭 코인 전체 회수 (0원 초기화)</button>
+<span class="fine-note" id="admCoinResetMsg">누르면 확인 후 내 코인과 전섭 접속자 전원의 코인을 0원으로 회수해요.</span>
+</div>
+<div class="admin-inline"><button class="admin-toggle" id="admInfiniteCoins" type="button"><i class="switch"></i> 무한 코인</button><span class="fine-note">켜면 업그레이드 비용이 0이 되고 코인이 ∞로 표시돼요.</span></div>
+<div class="admin-section-title">🚀 즉시 MAX 업그레이드</div>
+<div class="admin-chip-grid" id="admMaxButtons">
+<button class="btn" data-max-up="rod" type="button">🎣 낚싯대 MAX</button>
+<button class="btn" data-max-up="reel" type="button">⚙️ 릴 MAX</button>
+<button class="btn" data-max-up="line" type="button">🧵 줄 MAX</button>
+<button class="btn" data-max-up="boat" type="button">⛵ 배 MAX</button>
+<button class="btn" data-max-up="bait" type="button">🪱 미끼 MAX</button>
+<button class="btn gold" data-max-up="all" type="button">⚡ 전체 MAX</button>
+</div>
+<div class="admin-section-title">📖 도감 관리</div>
+<div class="admin-inline wrap"><button class="btn" id="admUnlockCodex" type="button">📖 도감 전체 해금</button><button class="btn danger" id="admResetCodex" type="button">도감 초기화</button><button class="btn danger" id="admResetSave" type="button">세이브 초기화</button><span id="admSaveMsg" class="fine-note"></span></div>
+<div class="admin-section-title">🎲 등급 확률 · 가격 배율 <small>입력 후 적용하면 즉시 반영!</small></div>
+<div class="rarity-table" id="admRarityRows"></div>
+<div class="admin-inline wrap"><button class="btn primary" id="admRarityApply" type="button">등급 설정 적용</button><button class="btn" id="admRarityReset" type="button">기본값으로 되돌리기</button><span class="fine-note" id="admRarityMsg"></span></div>
+</section>
+<section class="admin-pane" id="atab-notice">
+<div class="admin-section-title">📢 긴급 · 일반 공지 <small>접속한 모든 어부 화면에 바로 표시!</small></div>
+<div class="admin-inline wrap">
+<input id="admNoticeText" type="text" maxlength="80" placeholder="전체 화면 긴급 공지 문구 (Enter 전송)" value="🚨 전설의 심해 낚시 대축제 시작! 지금 바로 출항하세요! 🎣">
+<button class="btn danger" id="admNoticeSend" type="button">🚨 긴급 공지 보내기</button>
+</div>
+<div class="admin-inline wrap">
+<input id="admGeneralNoticeText" type="text" maxlength="80" placeholder="일반 공지 문구 — 사용자 화면에 2초 동안 표시 (Enter 전송)" value="📢 잠시 후 전설의 심해 낚시 파티가 시작됩니다!">
+<button class="btn primary" id="admGeneralNoticeSend" type="button">📣 일반 공지 보내기 (2초)</button>
+</div>
+<label class="notice-autoclear"><input type="checkbox" id="admNoticeAutoClear" checked><span>🧹 전송 후 자동 삭제</span></label><p class="fine-note" id="admNoticeMsg" role="status" aria-live="polite">체크하면 보낸 뒤 입력 칸이 비워져요 · Enter 전송</p>
+<div class="admin-section-title">🏷️ 버전 · 업데이트 로그</div>
+<div class="admin-inline wrap"><input id="admVersionInput" type="text" maxlength="40" placeholder="예: v1.4.0 · 여름 축제"><button class="btn primary" id="admVersionApply" type="button">버전 적용</button></div>
+<div class="admin-inline wrap"><input id="admLogTitle" type="text" maxlength="50" placeholder="업데이트 제목"><input id="admLogText" type="text" maxlength="180" placeholder="업데이트 내용"><button class="btn" id="admLogAdd" type="button">로그 추가</button></div>
+<div id="admLogList" class="admin-log-list"></div>
+<div class="admin-section-title">📢 상단 전광판 공지</div>
+<div class="admin-inline wrap"><button class="admin-toggle" id="admTickerToggle" type="button"><i class="switch"></i> 전광판 켜기</button><input id="admTickerText" type="text" maxlength="100" placeholder="전광판에 흐를 문구"><button class="btn primary" id="admTickerApply" type="button">전광판 적용</button></div>
+<div class="admin-section-title">🔐 라이트 관리자 PIN 변경 <small>모든 기기에 바로 적용 · 핵 PIN과 별개</small></div>
+<div class="admin-inline wrap"><input id="admPinOld" type="password" inputmode="numeric" maxlength="8" placeholder="현재 라이트 PIN" autocomplete="current-password"><input id="admNewPin" type="password" inputmode="numeric" maxlength="8" placeholder="새 라이트 PIN (4~8자리 숫자)" autocomplete="new-password"><button class="btn primary" id="admPinApply" type="button">라이트 PIN 변경</button><span class="fine-note" id="admPinMsg"></span></div>
+</section>
+<section class="admin-pane" id="atab-bgm">
+<div class="admin-section-title">🎵 전섭 BGM (노래) <small>적용하면 접속한 모든 사람 화면에 같은 노래가 흘러요</small></div>
+<p class="admin-bgm-note">직접 오디오 URL(MP3·OGG·WAV 등 <b>https://…</b>)을 넣거나 YouTube 링크/영상 ID를 넣으세요. 파일 용량 제한 없이 URL로 바로 재생해요. <b>플레이어 화면에는 곡 제목 배지만 보이고 끄기·음소거·볼륨 조절은 없어요</b> — ON/OFF와 기본 볼륨은 이 탭에서만 바꿀 수 있고, 게임 화면은 첫 터치·키 입력에서 자동으로 재생을 시작해요.</p>
+<div class="admin-inline wrap">
+<button class="admin-toggle" id="admBgmOn" type="button"><i class="switch"></i> BGM 켜기</button>
+<button class="admin-toggle on" id="admgLoop" type="button"><i class="switch"></i> 한 곡 반복</button>
+</div>
+<div class="admin-inline wrap"><input id="admBgmTitle" type="text" maxlength="60" placeholder="곡 제목 (예: 여름 바다의 왈츠)"><input id="admBgmArtist" type="text" maxlength="40" placeholder="아티스트 (선택)"></div>
+<div class="admin-inline wrap"><input id="admBgmUrl" type="url" maxlength="500" placeholder="직접 오디오 URL — https://…mp3 / .ogg / .wav" autocomplete="off"></div>
+<div class="admin-inline wrap"><input id="admBgmYoutube" type="text" maxlength="300" placeholder="YouTube 링크 또는 영상 ID (선택)" autocomplete="off"></div>
+<div class="admin-inline wrap"><span class="fine-note">기본 볼륨 <b id="admBgmVolumeVal">55%</b></span><input id="admBgmVolume" type="range" min="0" max="100" value="55" aria-label="기본 볼륨"></div>
+<div class="admin-inline wrap">
+<button class="btn" id="admBgmPreview" type="button">🎧 미리듣기</button>
+<button class="btn primary" id="admBgmApply" type="button">🎵 즉시 전체 적용</button>
+<button class="btn danger" id="admBgmStop" type="button">⏹ 전체 중지</button>
+</div>
+<p class="fine-note" id="admBgmMsg">지금 전섭 BGM: ⏹ 꺼짐</p>
+<div class="admin-section-title">🌐 전섭 연결 상태 <small>Supabase Realtime</small></div>
+<p class="fine-note" id="admGlobalMsg">연결 확인 중…</p>
+<p class="admin-bgm-note">⚠️ 라이트·핵 패널은 PIN이 서로 달라요. 전섭 발행은 Supabase RPC PIN 검증(5회 실패 시 60초 잠금)을 거쳐요. 라이트 PIN은 「📢 공지·업데이트」 탭, 핵 PIN은 핵 패널 「🌐 전섭」 탭에서 따로 바꿔요.</p>
+</section>
+<section class="admin-pane" id="atab-auction">
+<div class="admin-section-title">🔨 전섭 실시간 경매 <small>접속한 모든 어부의 화면에 경매 카드가 뜨고, 실시간으로 입찰해요!</small></div>
+<div class="admin-inline wrap"><select id="admAucFish" aria-label="경매에 올릴 물고기"></select></div>
+<div class="admin-auction-grid">
+<div class="admin-inline wrap"><span class="fine-note">무게(kg)</span><input id="admAucKg" type="number" min="0" step="0.1" value="12.5" aria-label="경매 물고기 무게"></div>
+<div class="admin-inline wrap"><span class="fine-note">시작가(🪙)</span><input id="admAucStart" type="number" min="1" step="100" value="1000" aria-label="경매 시작가"></div>
+</div>
+<div class="admin-inline wrap">
+<span class="fine-note">제한 시간</span>
+<div class="seg-mini" id="admAucDuration"><button type="button" data-sec="30">30초</button><button type="button" data-sec="60" class="on">60초</button><button type="button" data-sec="120">120초</button></div>
+<span class="fine-note">접속자 전원이 +500 / +2,000 / +5,000 / 직접 입력으로 입찰!</span>
+</div>
+<div class="admin-inline wrap">
+<button class="btn gold" id="admAucStartBtn" type="button">🔨 전섭 경매 시작</button>
+<button class="btn danger" id="admAucStopBtn" type="button">⏹ 경매 중단</button>
+</div>
+<p class="fine-note" id="admAucMsg" role="status" aria-live="polite">지금 전섭 경매: 진행 중 아님</p>
+<p class="admin-bgm-note">마감 시 최고가 입찰자가 낙찰 — 코인이 차감되고 물고기는 보관함으로 들어와요. 입찰자가 없으면 유찰! 경매 시작/중단을 눌러도 이 패널은 그대로 열려 있어요.</p>
+</section>
+<section class="admin-pane" id="atab-json">
+<div class="admin-section-title">💾 설정 JSON 내보내기 / 불러오기 <small>세이브 + 어드민 설정 전체</small></div>
+<p class="fine-note">아래 JSON을 복사해 보관하거나, 다른 기기에서 붙여넣고 <b>불러오기</b>를 눌러 복원하세요.</p>
+<textarea id="admJsonText" rows="12" spellcheck="false" placeholder="여기에 설정 JSON이 표시됩니다."></textarea>
+<div class="admin-inline wrap"><button class="btn primary" id="admJsonExport" type="button">📄 내보내기</button><button class="btn" id="admJsonCopy" type="button">📋 복사</button><button class="btn gold" id="admJsonImport" type="button">📥 불러오기</button><span class="fine-note" id="admJsonMsg"></span></div>
+</section>
+</div>
+</div>
+<div class="overlay overlay-top hack-overlay" id="hackModal" role="dialog" aria-modal="true" aria-labelledby="hackTitle">
+<div class="sheet hack-sheet">
+<div class="hack-head">
+<div class="hack-title-wrap"><span class="hack-glyph" aria-hidden="true">☢</span><div><h2 id="hackTitle">핵 관리자 패널 <span class="hack-mega">MEGA HACK</span></h2><p class="sheet-sub">어뷰즈 순서 · 물고기 폭격 · 전섭 모드 · 초강력 자원 · 핵 PIN 인증</p></div></div>
+<div class="hack-head-actions"><span class="admin-live" id="hackSyncBadge">● 솔로 모드</span><button class="btn small" id="hackToLight" type="button">🛠️ 라이트 패널</button><button class="btn small" id="hackLockBtn" type="button">🔒 잠금</button><button class="close-btn" type="button" data-close="hackModal" aria-label="닫기">✕</button></div>
+</div>
+<div class="hack-tabs" role="tablist">
+<button class="hack-tab on" type="button" data-htab="seq">⚡ 어뷰즈 순서</button>
+<button class="hack-tab" type="button" data-htab="bomb">🐟 물고기 폭격</button>
+<button class="hack-tab" type="button" data-htab="modes">🎭 모드</button>
+<button class="hack-tab" type="button" data-htab="power">💥 자원·파괴</button>
+<button class="hack-tab" type="button" data-htab="global">🌐 전섭</button>
+</div>
+<section class="hack-pane on" id="htab-seq">
+<div class="hack-title">⚡ 어뷰즈 순서 빌더 <small>스텝을 원하는 순서대로 쌓고 ▶ 순서 시작을 누르면 1번부터 자동 실행돼요!</small></div>
+<div class="hack-card">
+<div class="hack-row">
+<button class="hack-btn gold" id="seqPresetDefault" type="button">🎬 시온 풀코스 어뷰즈 불러오기</button>
+<button class="hack-btn danger" id="seqClearAll" type="button">🧹 순서 비우기</button>
+<span class="hack-chip" id="seqSaveMsg">💾 자동 저장됨</span>
+<span class="hack-chip" id="seqTotalChip">총 0스텝</span>
+</div>
+<div class="hack-row" style="margin-top:9px">
+<select id="seqStepType" class="hack-input" aria-label="추가할 스텝 종류">
+<option value="text">💬 텍스트 보내기 (공지)</option>
+<option value="coin">🪙 코인 뿌리기</option>
+<option value="boost">🚀 부스트 켜기</option>
+<option value="raid">🐙 레이드 시작</option>
+<option value="fish">🐟 물고기 뿌리기</option>
+<option value="mode">🎭 모드 켜기/끄기</option>
+<option value="wait">⏳ 대기(초)</option>
+</select>
+<button class="hack-btn primary" id="seqAddStep" type="button">➕ 스텝 추가</button>
+</div>
+<div class="seq-builder" style="margin-top:8px">
+<div class="seq-opt" data-seqopt="text">
+<select id="seqTextMode" class="hack-input" aria-label="공지 종류"><option value="normal">📣 일반 공지 (2초)</option><option value="urgent">🚨 긴급 공지 (8초)</option><option value="ticker">📢 상단 전광판</option></select>
+<input id="seqTextMsg" class="hack-input" type="text" maxlength="100" placeholder="보낼 문구 (예: 안녕하세요!)" style="flex:1;min-width:160px">
+</div>
+<div class="seq-opt" data-seqopt="coin" hidden>
+<span class="hack-note">뿌릴 코인 금액:</span>
+<input id="seqCoinAmt" class="hack-input" type="number" min="1" value="10000" style="width:150px">
+<div class="seq-chips" id="seqCoinPresets">
+<button type="button" class="hack-btn" data-seqcoin="1000">+1천</button>
+<button type="button" class="hack-btn" data-seqcoin="10000">+1만</button>
+<button type="button" class="hack-btn" data-seqcoin="100000">+10만</button>
+<button type="button" class="hack-btn" data-seqcoin="1000000">+100만</button>
+<button type="button" class="hack-btn" data-seqcoin="100000000">+1억</button>
+</div>
+</div>
+<div class="seq-opt" data-seqopt="boost" hidden>
+<div class="seq-chips" id="seqBoostChips"></div>
+</div>
+<div class="seq-opt" data-seqopt="raid" hidden>
+<select id="seqRaidPick" class="hack-input" aria-label="시작할 레이드"></select>
+<span class="hack-note">전섭 레이드 4종 + 보스 레이드 6종</span>
+</div>
+<div class="seq-opt" data-seqopt="fish" hidden style="display:block">
+<div class="pick-toolbar">
+<select id="seqFishRarity" class="hack-input" aria-label="등급 필터"></select>
+<input id="seqFishSearch" class="hack-input" type="search" placeholder="🔍 물고기 검색">
+<button class="hack-btn" id="seqFishSelectAll" type="button">전체 선택</button>
+<button class="hack-btn" id="seqFishSelectHigh" type="button">디바인+ 전부</button>
+<button class="hack-btn danger" id="seqFishClear" type="button">선택 해제</button>
+<span class="hack-chip" id="seqFishCount">선택 0마리</span>
+</div>
+<div class="fish-pick-grid" id="seqFishGrid"></div>
+</div>
+<div class="seq-opt" data-seqopt="mode" hidden>
+<select id="seqModeAction" class="hack-input" aria-label="모드 동작"><option value="on">🟢 모드 켜기</option><option value="off">⚪ 모드 끄기</option></select>
+<div class="seq-chips" id="seqModeChips"></div>
+</div>
+<div class="seq-opt" data-seqopt="wait" hidden>
+<span class="hack-note">다음 스텝까지 대기:</span>
+<input id="seqWaitSec" class="hack-input" type="number" min="1" step="1" value="3" style="width:96px"><span class="hack-note">초 (제한 없음 · 예: 60, 300, 3600)</span>
+</div>
+</div>
+</div>
+<div class="hack-title">📋 순서 목록 <small>▲▼ 순서 변경 · ✕ 삭제 · 실행 중 현재 스텝이 노랗게 빛나요</small></div>
+<div class="seq-list" id="seqList"></div>
+<div class="hack-card" style="margin-top:8px">
+<div class="seq-runbar">
+<button class="hack-btn primary big" id="seqRunBtn" type="button">▶ 순서 시작</button>
+<button class="hack-btn danger big" id="seqStopBtn" type="button" disabled>⏹ 중지</button>
+<div class="seq-progress"><div id="seqProgressFill"></div></div>
+<span class="hack-chip" id="seqRunStatus">대기 중</span>
+</div>
+<div class="seq-log" id="seqLog" aria-live="polite">⏳ 순서를 준비했어요. 스텝을 추가하고 ▶ 순서 시작을 눌러 보세요!</div>
+</div>
+</section>
+<section class="hack-pane" id="htab-bomb">
+<div class="hack-title">🐟 물고기 폭격 <small>전 등급 다중 선택 · 10연발 · 디바인+ 비 · 보스 3연타</small></div>
+<div class="hack-card">
+<div class="pick-toolbar">
+<select id="bombFishRarity" class="hack-input" aria-label="등급 필터"></select>
+<input id="bombFishSearch" class="hack-input" type="search" placeholder="🔍 물고기 검색">
+<button class="hack-btn" id="bombFishSelectAll" type="button">전체 선택</button>
+<button class="hack-btn" id="bombFishSelectHigh" type="button">디바인+ 전부</button>
+<button class="hack-btn danger" id="bombFishClear" type="button">선택 해제</button>
+<span class="hack-chip" id="bombFishCount">선택 0마리</span>
+</div>
+<div class="fish-pick-grid" id="bombFishGrid"></div>
+</div>
+<div class="hack-title">💥 폭격 버튼 <small>누르면 바다에 즉시 소환!</small></div>
+<div class="hack-card">
+<div class="hack-row">
+<button class="hack-btn primary big" id="bombSpawnSelected" type="button">🎯 선택 물고기 소환</button>
+<button class="hack-btn gold big" id="bombBurst10" type="button">💥 10연발 폭격</button>
+<button class="hack-btn pink big" id="bombDivineRain" type="button">🌈 디바인+ 비 15초</button>
+<button class="hack-btn danger" id="bombBoss3" type="button">👑 보스 3연타 동시 소환</button>
+<button class="hack-btn" id="bombForceHigh" type="button">🎯 100% 신규/디바인+ 확률 1분</button>
+<button class="hack-btn gold" id="bombChest3" type="button">🎁 황금 보물상자 ×3</button>
+<button class="hack-btn danger" id="bombClear" type="button">🗑 소환 물고기 전체 삭제</button>
+</div>
+<div class="hack-row">
+<select id="bombBossPick" class="hack-input" aria-label="보스 선택"></select>
+<span class="hack-note">보스 3연타에 쓸 보스</span>
+</div>
+<p class="hack-status" id="bombStatus" role="status">바다에 소환된 출현어 없음</p>
+</div>
+</section>
+<section class="hack-pane" id="htab-modes">
+<div class="hack-title">🎭 전섭 실시간 모드 <small>Supabase fishing_global_state 동기화 — 접속한 모든 어부 화면에 즉시 적용!</small></div>
+<div class="hack-row" style="margin-bottom:6px">
+<button class="hack-btn pink big" id="hackPartyAll" type="button">🎉 풀파티 올인원 (디스코+코인비+무지개+거대)</button>
+<button class="hack-btn danger" id="hackModesOff" type="button">🧹 모든 모드 끄기</button>
+<span class="hack-chip" id="hackModeCount">활성 모드 0개</span>
+</div>
+<div class="mode-grid" id="hackModeGrid"></div>
+<p class="hack-status" id="hackModeStatus">모드 버튼을 누르면 전섭에 즉시 반영돼요.</p>
+</section>
+<section class="hack-pane" id="htab-power">
+<div class="hack-title">💰 초강력 자원 <small>내 코인·장비·도감을 한 방에</small></div>
+<div class="hack-card">
+<div class="hack-row">
+<button class="hack-btn gold" data-hack-coin="1000000" type="button">🪙 내 코인 +100만</button>
+<button class="hack-btn gold" data-hack-coin="100000000" type="button">🪙 내 코인 +1억</button>
+<button class="hack-btn gold" id="hackGift1M" type="button">🎁 전원 코인 +100만 뿌리기</button>
+<button class="hack-btn gold" id="hackGift100M" type="button">🎁 전원 코인 +1억 뿌리기</button>
+<button class="hack-btn danger" id="hackCoinResetAll" type="button">🪙 전섭 코인 전체 회수 (0원)</button>
+</div>
+<div class="hack-row">
+<button class="hack-btn primary" id="hackMaxAll" type="button">⚡ 내 장비 즉시 올맥스</button>
+<button class="hack-btn" id="hackUnlockCodex" type="button">📖 도감 전체 해금</button>
+<button class="hack-btn danger" id="hackResetCodex" type="button">도감 초기화</button>
+<button class="hack-btn danger" id="hackClearFish" type="button">🗑 모든 물고기 전체 삭제</button>
+</div>
+</div>
+<p class="hack-status" id="hackPowerStatus">준비 완료.</p>
+</section>
+<section class="hack-pane" id="htab-global">
+<div class="hack-title">🌐 전섭 연결 · 동기화 <small>Supabase Realtime · fishing_global_state / events</small></div>
+<div class="hack-card">
+<div class="hack-row">
+<span class="hack-chip" id="hackGlobalMode">상태 확인 중…</span>
+<span class="hack-chip" id="hackGlobalPin">PIN: —</span>
+<button class="hack-btn" id="hackGlobalToggle2" type="button">🌐 전섭 전체에 함께 적용 ON/OFF</button>
+<button class="hack-btn" id="hackGlobalVerify" type="button">🔐 전섭 PIN 다시 확인</button>
+<button class="hack-btn" id="hackGlobalPing" type="button">📡 전섭 연결 새로고침</button>
+</div>
+<p class="hack-note" id="hackGlobalMsg">연결 확인 중…</p>
+</div>
+<div class="hack-title">📢 핵 공지 발송 <small>여기서도 긴급·일반 공지 바로 보내기 (입력창 유지 · Enter 전송)</small></div>
+<div class="hack-card">
+<div class="hack-row">
+<input id="hackNoticeText" class="hack-input" type="text" maxlength="100" placeholder="공지 문구를 입력하세요" style="flex:1;min-width:180px">
+<button class="hack-btn danger" id="hackNoticeUrgent" type="button">🚨 긴급 공지</button>
+<button class="hack-btn primary" id="hackNoticeNormal" type="button">📣 일반 공지 (2초)</button>
+</div>
+</div>
+</section>
+</div>
+</div>
+<div class="overlay overlay-top boss-result-overlay" id="bossResultModal" role="dialog" aria-modal="true" aria-labelledby="bossResultTitle">
+<div class="sheet sheet-sm boss-result-sheet" id="bossResultCard">
+<div class="boss-result-icon" id="bossResultIcon" aria-hidden="true">👑</div>
+<h2 id="bossResultTitle">보스 격파!</h2>
+<p id="bossResultDesc" class="sheet-sub"></p>
+<div class="boss-result-reward" id="bossResultReward">+0 🪙</div>
+<div class="boss-result-meta" id="bossResultMeta"></div>
+<button class="btn gold full big" id="bossResultClose" type="button">확인</button>
+</div>
+</div>
+<div class="raid-result" id="raidResultCard" hidden role="dialog" aria-modal="false" aria-labelledby="raidResultTitle">
+<div class="raid-result-sheet" id="raidResultSheet">
+<div class="raid-result-icon" id="raidResultIcon" aria-hidden="true">💥</div>
+<div class="raid-result-kicker" id="raidResultKicker">🌐 전섭 레이드</div>
+<h2 id="raidResultTitle">전섭 레이드 격파!!</h2>
+<p class="raid-result-desc" id="raidResultDesc"></p>
+<div class="raid-result-reward" id="raidResultReward">+0 🪙</div>
+<div class="raid-result-meta" id="raidResultMeta"></div>
+<div class="raid-result-top" id="raidResultTop"></div>
+<button class="btn gold full big" id="raidResultClose" type="button">확인</button>
+<div class="raid-result-note" id="raidResultNote"></div>
+</div>
+</div>
+<div class="overlay overlay-top chest-overlay" id="chestModal" role="dialog" aria-modal="true" aria-labelledby="chestTitle">
+<div class="sheet chest-sheet" id="chestSheet">
+<div class="chest-glow" aria-hidden="true"></div>
+<div class="chest-art" id="chestArt" aria-hidden="true">🎁✨</div>
+<div class="chest-kicker">✨ 황금 보물상자 개봉!! ✨</div>
+<h2 id="chestTitle">대박 코인!</h2>
+<div class="chest-reward" id="chestReward">+0 🪙</div>
+<p class="chest-desc" id="chestDesc">황금빛 동전이 쏟아져 나왔어요!</p>
+<button class="btn gold full big" id="chestClose" type="button">확인</button>
+</div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" crossorigin="anonymous"></script>
+<script src="dsf_00.js"></script>
+<script src="dsf_01.js"></script>
+<script src="dsf_02.js"></script>
+<script src="dsf_03.js"></script>
+<script src="dsf_04.js"></script>
+<script src="dsf_05.js"></script>
+<script src="dsf_06.js"></script>
+<script src="dsf_07.js"></script>
+<script src="dsf_08.js"></script>
+<script src="dsf_09.js"></script>
+<script src="dsf_10.js"></script>
+<script src="dsf_11.js"></script>
+<script src="dsf_12.js"></script>
+<script src="dsf_13.js"></script>
+<script src="dsf_14.js"></script>
+<script src="dsf_15.js"></script>
+<script src="dsf_16.js"></script>
+<script src="dsf_17.js"></script>
+<script src="dsf_18.js"></script>
+<script src="dsf_19.js"></script>
+<script src="dsf_20.js"></script>
+<script src="dsf_21.js"></script>
+<script src="dsf_22.js"></script>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
 <header><h1>전설의 심해 낚시</h1><p>서비스가 종료되었습니다</p></header>
@@ -38,7 +809,7 @@ article p{margin-bottom:16px}
 <p>그 모든 장면에 함께해 주신 어부님,<br>진심으로 고맙습니다.</p>
 <p>잡은 물고기는 놓아주어도<br>함께한 기억은 오래 간직하겠습니다.</p>
 <p class="sign">전설의 심해 낚시 운영자 드림</p>
-<button id="again">마지막 바다 보기</button>
+<button id="again">바다 다시 보기</button>
 </article>
 </div>
 <script>
@@ -54,30 +825,6 @@ addEventListener('resize',size);size();
 function dot(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
 function grad(y0,y1,a,b){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
 const wave=(px,t,o)=>Math.sin(px*.018+t*1.3+o)*5+Math.sin(px*.007-t*.8+o)*4;
-function sunset(t,e){
- const k=calm?1:Math.min(1,e/3),sink=calm?.5:Math.min(1,e/25),sea=H*.57,sx=W*.5,r=Math.min(W*.17,90),sy=sea-r*1.1+sink*r*1.4;
- x.save();x.globalAlpha=k;
- let g=grad(0,sea,'#2b2358','#ffb25e');g.addColorStop(.45,'#8a3f7a');g.addColorStop(.75,'#f0686a');
- x.fillStyle=g;x.fillRect(0,0,W,sea);
- g=x.createRadialGradient(sx,sy,r*.5,sx,sy,r*4);g.addColorStop(0,'#ffe7a8aa');g.addColorStop(1,'#ffb25e00');
- x.fillStyle=g;x.fillRect(0,0,W,sea);
- x.fillStyle=grad(sy-r,sy+r,'#fff4c2','#ff7a4d');x.beginPath();x.arc(sx,sy,r,0,7);x.fill();
- for(let i=0;i<7;i++){const cx=(((i*.173+t*.006*(1+i%3))%1)*1.4-.2)*W,cy=H*(.27+(i*.047)%.24);
-  x.fillStyle=i%2?'#ffc08a66':'#5b2f6b80';x.beginPath();x.ellipse(cx,cy,50+i*11,5+i%3*3,0,0,7);x.fill()}
- x.fillStyle=grad(sea,H,'#d9606a','#150f33');x.fillRect(0,sea,W,H-sea);
- for(let y=sea+3,i=0;y<H;y+=7,i++){
-  const w=r*(1.7-i*.02)+Math.sin(t*2+i*1.7)*r*.45,a=Math.max(.1,.85-i*.025);
-  x.fillStyle=`rgba(255,214,130,${a})`;x.fillRect(sx-w/2+Math.sin(t+i)*7,y,Math.max(8,w),2.5);
-  x.fillStyle='rgba(255,180,170,.25)';
-  for(let j=0;j<4;j++)x.fillRect((((j*.27+i*.137+t*.012)%1))*W,y+3,18+i,1.5)}
- x.strokeStyle='#2a1838';x.lineWidth=2;
- for(let i=0;i<5;i++){const bx=W*.14+i*28+(t*7)%(W*.3),by=H*.33+(i%3)*14,f=Math.sin(t*4+i)*4;
-  x.beginPath();x.moveTo(bx-9,by-f);x.quadraticCurveTo(bx-4,by-5,bx,by);x.quadraticCurveTo(bx+4,by-5,bx+9,by-f);x.stroke()}
- const bx=W*.27,by=sea+34+Math.sin(t*1.2)*3;
- x.fillStyle='#1c1030';x.beginPath();x.moveTo(bx-42,by-8);x.lineTo(bx+42,by-8);x.lineTo(bx+27,by+9);x.lineTo(bx-29,by+9);x.fill();
- x.fillRect(bx-7,by-29,13,23);x.beginPath();x.arc(bx,by-35,8,0,7);x.fill();
- x.restore();
-}
 function draw(ms){
  const t=calm?0:ms/1000,sea=H*.57;
  x.fillStyle=grad(0,sea,'#0a1030','#4a4478');x.fillRect(0,0,W,H);
@@ -113,24 +860,11 @@ function draw(ms){
   x.save();x.translate(lx,ly);x.rotate(.5);x.shadowColor='#ffd98a';x.shadowBlur=30;
   x.fillStyle='#bdf3e6cc';x.fillRect(-9,-6,18,32);x.fillRect(-4,-16,8,11);x.fillStyle='#f6ecd4';x.fillRect(-4,0,8,19);x.restore();
  }else{dot(lx,ly,7,'#fff');x.fillStyle='#ff6b57';x.beginPath();x.arc(lx,ly,7,Math.PI,0);x.fill()}
- if(state==='sunset')sunset(t,(ms-start)/1000);
  requestAnimationFrame(draw);
 }
-const h=document.querySelector('h1'),sub=document.querySelector('header p');
-function reset(){state='idle';h.textContent='전설의 심해 낚시';sub.textContent='서비스가 종료되었습니다';btn.textContent='마지막 캐스팅'}
-btn.onclick=()=>{if(state==='sunset'){reset();return}state='cast';start=performance.now();btn.disabled=true};
-document.getElementById('again').onclick=()=>{letter.classList.remove('on');state='sunset';start=performance.now();h.textContent='안녕, 우리의 바다';sub.textContent='함께해 줘서 고마웠어요';btn.disabled=false;btn.textContent='처음으로';btn.focus()};
+btn.onclick=()=>{state='cast';start=performance.now();btn.disabled=true};
+document.getElementById('again').onclick=()=>{letter.classList.remove('on');state='idle';btn.disabled=false;btn.textContent='마지막 캐스팅';btn.focus()};
 requestAnimationFrame(draw);
-</script>
-<script>
-addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{
- const k=e.code;
- if(k==='F12'
-  ||(e.ctrlKey&&e.shiftKey&&['KeyI','KeyJ','KeyC'].includes(k))
-  ||(e.metaKey&&e.altKey&&['KeyI','KeyJ','KeyC','KeyU'].includes(k))
-  ||((e.ctrlKey||e.metaKey)&&['KeyU','KeyS'].includes(k)))e.preventDefault();
-},true);
 </script>
 </body>
 </html>
