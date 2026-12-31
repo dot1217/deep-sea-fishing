@@ -5,7 +5,7 @@
    ============================================================ */
 'use strict';
 
-const APP_VERSION = '3.3.0';
+const APP_VERSION = '3.7.0';
 const SAVE_KEY = 'dsf_save_v1';
 const ADMIN_KEY = 'dsf_admin_v1';
 const START_COINS = 180;
@@ -298,7 +298,7 @@ function defaultSave() {
 function defaultAdmin() {
   return {
     /* 🔐 PIN 평문은 저장하지 않는다 — 라이트/핵 PIN은 Supabase 서버 RPC로만 검증하고 세션 메모리에만 둔다 */
-    version: 'v3.6.0 · 🔐 라이트·핵 PIN 분리',
+    version: 'v3.7.0 · 🟢 동접자 · 제네시스·앱솔루트 · 신화 레이드',
     logs: [
       { id: 'log-v3.3', date: '2026.12.28', title: 'v3.3 🎰 핵 확률 조작 · 📕 전섭 도감 삭제 · 💥 전섭 모든 기록 초기화!', text: '☢ 핵 패널 🎰 확률 조작 탭(등급 배율 ×0~×1000·실시간 최종 확률 미리보기·프리셋 6종·특정 물고기 확정/부스트·보물상자 확률·전섭 동기화), 🌐 전섭 탭 📕 도감 삭제(코드 인증)·💥 모든 기록 초기화(4단계 관문), 🔄 내 배·낚싯대만 기본으로, 그리고 구버전 세이브는 종이배·나뭇가지로 시작해요!' },
       { id: 'log-v3.2', date: '2026.12.28', title: 'v3.2 🛍 배·낚싯대 상점 · 업그레이드 대개편!', text: '🚤 배 상점 11종(종이배→오메가 노아) · 🎣 낚싯대 상점 12종(나뭇가지→오메가 심연 로드) · ⬆ 영구 업그레이드 8종(Lv.25~30) · 📈 물가 대폭 상향 · 📱 모든 화면 크기에 맞춘 반응형 최적화!' },
@@ -398,7 +398,7 @@ function loadAdmin() {
     a.fever = ['', 'neon', 'storm', 'gold'].includes(a.fever) ? a.fever : '';
     a.luckMax = !!a.luckMax; a.godLine = !!a.godLine; a.infiniteCoins = !!a.infiniteCoins;
     a.noticeEnabled = !!a.noticeEnabled; a.noticeText = String(a.noticeText || '');
-    a.version = String(a.version || baseVersion); if (/^v[123]\.[012]\./.test(a.version)) a.version = baseVersion; a.noticeEnabled = !!a.noticeEnabled;
+    a.version = String(a.version || baseVersion); if (/^v[123]\.[0-6]\./.test(a.version)) a.version = baseVersion; a.noticeEnabled = !!a.noticeEnabled;
     return a;
   } catch (e) { return base; }
 }
