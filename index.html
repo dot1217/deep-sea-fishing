@@ -38,7 +38,7 @@ article p{margin-bottom:16px}
 <p>그 모든 장면에 함께해 주신 어부님,<br>진심으로 고맙습니다.</p>
 <p>잡은 물고기는 놓아주어도<br>함께한 기억은 오래 간직하겠습니다.</p>
 <p class="sign">전설의 심해 낚시 운영자 드림</p>
-<button id="again">바다 다시 보기</button>
+<button id="again">마지막 바다 보기</button>
 </article>
 </div>
 <script>
@@ -54,6 +54,30 @@ addEventListener('resize',size);size();
 function dot(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
 function grad(y0,y1,a,b){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
 const wave=(px,t,o)=>Math.sin(px*.018+t*1.3+o)*5+Math.sin(px*.007-t*.8+o)*4;
+function sunset(t,e){
+ const k=calm?1:Math.min(1,e/3),sink=calm?.5:Math.min(1,e/25),sea=H*.57,sx=W*.5,r=Math.min(W*.17,90),sy=sea-r*1.1+sink*r*1.4;
+ x.save();x.globalAlpha=k;
+ let g=grad(0,sea,'#2b2358','#ffb25e');g.addColorStop(.45,'#8a3f7a');g.addColorStop(.75,'#f0686a');
+ x.fillStyle=g;x.fillRect(0,0,W,sea);
+ g=x.createRadialGradient(sx,sy,r*.5,sx,sy,r*4);g.addColorStop(0,'#ffe7a8aa');g.addColorStop(1,'#ffb25e00');
+ x.fillStyle=g;x.fillRect(0,0,W,sea);
+ x.fillStyle=grad(sy-r,sy+r,'#fff4c2','#ff7a4d');x.beginPath();x.arc(sx,sy,r,0,7);x.fill();
+ for(let i=0;i<7;i++){const cx=(((i*.173+t*.006*(1+i%3))%1)*1.4-.2)*W,cy=H*(.27+(i*.047)%.24);
+  x.fillStyle=i%2?'#ffc08a66':'#5b2f6b80';x.beginPath();x.ellipse(cx,cy,50+i*11,5+i%3*3,0,0,7);x.fill()}
+ x.fillStyle=grad(sea,H,'#d9606a','#150f33');x.fillRect(0,sea,W,H-sea);
+ for(let y=sea+3,i=0;y<H;y+=7,i++){
+  const w=r*(1.7-i*.02)+Math.sin(t*2+i*1.7)*r*.45,a=Math.max(.1,.85-i*.025);
+  x.fillStyle=`rgba(255,214,130,${a})`;x.fillRect(sx-w/2+Math.sin(t+i)*7,y,Math.max(8,w),2.5);
+  x.fillStyle='rgba(255,180,170,.25)';
+  for(let j=0;j<4;j++)x.fillRect((((j*.27+i*.137+t*.012)%1))*W,y+3,18+i,1.5)}
+ x.strokeStyle='#2a1838';x.lineWidth=2;
+ for(let i=0;i<5;i++){const bx=W*.14+i*28+(t*7)%(W*.3),by=H*.33+(i%3)*14,f=Math.sin(t*4+i)*4;
+  x.beginPath();x.moveTo(bx-9,by-f);x.quadraticCurveTo(bx-4,by-5,bx,by);x.quadraticCurveTo(bx+4,by-5,bx+9,by-f);x.stroke()}
+ const bx=W*.27,by=sea+34+Math.sin(t*1.2)*3;
+ x.fillStyle='#1c1030';x.beginPath();x.moveTo(bx-42,by-8);x.lineTo(bx+42,by-8);x.lineTo(bx+27,by+9);x.lineTo(bx-29,by+9);x.fill();
+ x.fillRect(bx-7,by-29,13,23);x.beginPath();x.arc(bx,by-35,8,0,7);x.fill();
+ x.restore();
+}
 function draw(ms){
  const t=calm?0:ms/1000,sea=H*.57;
  x.fillStyle=grad(0,sea,'#0a1030','#4a4478');x.fillRect(0,0,W,H);
@@ -89,10 +113,13 @@ function draw(ms){
   x.save();x.translate(lx,ly);x.rotate(.5);x.shadowColor='#ffd98a';x.shadowBlur=30;
   x.fillStyle='#bdf3e6cc';x.fillRect(-9,-6,18,32);x.fillRect(-4,-16,8,11);x.fillStyle='#f6ecd4';x.fillRect(-4,0,8,19);x.restore();
  }else{dot(lx,ly,7,'#fff');x.fillStyle='#ff6b57';x.beginPath();x.arc(lx,ly,7,Math.PI,0);x.fill()}
+ if(state==='sunset')sunset(t,(ms-start)/1000);
  requestAnimationFrame(draw);
 }
-btn.onclick=()=>{state='cast';start=performance.now();btn.disabled=true};
-document.getElementById('again').onclick=()=>{letter.classList.remove('on');state='idle';btn.disabled=false;btn.textContent='마지막 캐스팅';btn.focus()};
+const h=document.querySelector('h1'),sub=document.querySelector('header p');
+function reset(){state='idle';h.textContent='전설의 심해 낚시';sub.textContent='서비스가 종료되었습니다';btn.textContent='마지막 캐스팅'}
+btn.onclick=()=>{if(state==='sunset'){reset();return}state='cast';start=performance.now();btn.disabled=true};
+document.getElementById('again').onclick=()=>{letter.classList.remove('on');state='sunset';start=performance.now();h.textContent='안녕, 우리의 바다';sub.textContent='함께해 줘서 고마웠어요';btn.disabled=false;btn.textContent='처음으로';btn.focus()};
 requestAnimationFrame(draw);
 </script>
 </body>
