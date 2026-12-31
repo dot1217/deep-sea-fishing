@@ -319,7 +319,7 @@ function applyAdminAuctionFishDefaults() {
 function renderAdminAuctionForm() {
   const sel = $('admAucFish'); if (!sel) return;
   if (!_admFishFilled) {
-    const order = { omega: 0, eternal: 1, celestial: 2, cosmic: 3, divine: 4, mythic: 5, legendary: 6, epic: 7, rare: 8, common: 9, boss: 10 };
+    const order = { absolute: -2, genesis: -1, omega: 0, eternal: 1, celestial: 2, cosmic: 3, divine: 4, mythic: 5, legendary: 6, epic: 7, rare: 8, common: 9, boss: 10 };
     const list = FISH.filter((f) => !f.chest).slice().sort((a, b) => (order[a.rarity] == null ? 9 : order[a.rarity]) - (order[b.rarity] == null ? 9 : order[b.rarity]) || b.price - a.price);
     sel.innerHTML = list.map((f) => '<option value="' + esc(f.id) + '">' + esc(rarityMeta(f.rarity).short) + ' · ' + esc(f.name) + ' (' + fmt(f.price) + '🪙)</option>').join('');
     _admFishFilled = true;
