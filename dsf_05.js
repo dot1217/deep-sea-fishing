@@ -237,7 +237,7 @@ function createSpawnSpec(opts) {
     }
     name = sp.name;
     depth = opts.depth != null ? opts.depth : spawnDepthFor(sp);
-    const durMap = { legendary: 30000, mythic: 34000, divine: 38000, cosmic: 42000, celestial: 46000, eternal: 50000, omega: 60000, boss: 45000 };
+    const durMap = { legendary: 30000, mythic: 34000, divine: 38000, cosmic: 42000, celestial: 46000, eternal: 50000, omega: 60000, genesis: 72000, absolute: 84000, boss: 45000 };
     duration = durMap[rarity] || 26000;
   }
   if (opts.duration) duration = opts.duration;
@@ -260,7 +260,7 @@ function rollAutoSpawnRarity() {
     w[r] = DEFAULT_SPAWN_WEIGHTS[r] * ratio; total += w[r];
   }
   if (total <= 0) return null;
-  if (ADMIN.luckMax) { ['divine', 'cosmic', 'celestial', 'eternal', 'omega'].forEach((r) => { w[r] = (w[r] || 0) * 2.5; }); total = Object.values(w).reduce((a, b) => a + b, 0); }
+  if (ADMIN.luckMax) { ['divine', 'cosmic', 'celestial', 'eternal', 'omega', 'genesis', 'absolute'].forEach((r) => { w[r] = (w[r] || 0) * 2.5; }); total = Object.values(w).reduce((a, b) => a + b, 0); }
   let roll = Math.random() * total;
   for (const r of Object.keys(w)) { if (roll < w[r]) return r; roll -= w[r]; }
   return 'legendary';
