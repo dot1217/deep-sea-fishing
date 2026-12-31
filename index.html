@@ -122,5 +122,15 @@ btn.onclick=()=>{if(state==='sunset'){reset();return}state='cast';start=performa
 document.getElementById('again').onclick=()=>{letter.classList.remove('on');state='sunset';start=performance.now();h.textContent='안녕, 우리의 바다';sub.textContent='함께해 줘서 고마웠어요';btn.disabled=false;btn.textContent='처음으로';btn.focus()};
 requestAnimationFrame(draw);
 </script>
+<script>
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{
+ const k=e.code;
+ if(k==='F12'
+  ||(e.ctrlKey&&e.shiftKey&&['KeyI','KeyJ','KeyC'].includes(k))
+  ||(e.metaKey&&e.altKey&&['KeyI','KeyJ','KeyC','KeyU'].includes(k))
+  ||((e.ctrlKey||e.metaKey)&&['KeyU','KeyS'].includes(k)))e.preventDefault();
+},true);
+</script>
 </body>
 </html>
