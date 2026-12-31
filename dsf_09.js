@@ -142,6 +142,7 @@ function adminSpawnChestFromPanel() {
 }
 
 /* ---------- 캔버스 렌더링: 거대 보스 ---------- */
+function raidRgba(hex, a) { const h = String(hex || '#ffffff').replace('#', ''); const n = h.length === 3 ? h.split('').map((c) => c + c).join('') : h; const r = parseInt(n.slice(0, 2), 16), g = parseInt(n.slice(2, 4), 16), b = parseInt(n.slice(4, 6), 16); return 'rgba(' + (isFinite(r) ? r : 255) + ',' + (isFinite(g) ? g : 255) + ',' + (isFinite(b) ? b : 255) + ',' + a + ')'; }
 function raidBossPos(now) {
   const W = VIEW.W || 390, H = VIEW.H || 760, t = (now || Date.now()) / 1000;
   const def = RAID.def || RAID_DEFS.kraken;
@@ -170,6 +171,7 @@ function drawGlobalRaid(c, now) {
   const escP = escaping ? clamp((now - RAID.phaseAt) / RAID_END_ANIM_MS, 0, 1) : 0;
   const hpRatio = clamp(RAID.hp / Math.max(1, RAID.maxHp), 0, 1);
   const isK = def.type === 'kraken' || def.base === 'kraken';
+  const isP = !!def.hackOnly; /* v3.7 신화 레이드 — 보스별 전용 색 오라 */
   const drawY = escaping ? y + escP * escP * H * 0.3 : y;
 
   c.save();
@@ -177,22 +179,23 @@ function drawGlobalRaid(c, now) {
   c.globalCompositeOperation = 'lighter';
   const auraR = R * (2.6 + 0.12 * Math.sin(t * 2.2));
   const aura = c.createRadialGradient(x, drawY, R * 0.1, x, drawY, auraR);
-  if (isK) { aura.addColorStop(0, 'rgba(255,64,120,.4)'); aura.addColorStop(.42, 'rgba(150,60,255,.22)'); aura.addColorStop(1, 'rgba(0,0,0,0)'); }
+  if (isP) { aura.addColorStop(0, raidRgba(def.accent, .46)); aura.addColorStop(.42, raidRgba(def.accent2, .24)); aura.addColorStop(1, 'rgba(0,0,0,0)'); }
+  else if (isK) { aura.addColorStop(0, 'rgba(255,64,120,.4)'); aura.addColorStop(.42, 'rgba(150,60,255,.22)'); aura.addColorStop(1, 'rgba(0,0,0,0)'); }
   else { aura.addColorStop(0, 'rgba(60,240,220,.36)'); aura.addColorStop(.42, 'rgba(255,205,90,.18)'); aura.addColorStop(1, 'rgba(0,0,0,0)'); }
   c.fillStyle = aura; c.fillRect(0, 0, W, H);
   /* 위쪽에서 내려찍는 빛기둥 */
   for (let i = 0; i < 3; i++) {
     const bx = x + Math.sin(t * 0.6 + i * 2.1) * R * 0.5;
     const lg = c.createLinearGradient(0, VIEW.SURF, 0, drawY + R);
-    lg.addColorStop(0, isK ? 'rgba(200,120,255,.22)' : 'rgba(90,255,230,.2)');
+    lg.addColorStop(0, isP ? raidRgba(def.accent, .3) : isK ? 'rgba(200,120,255,.22)' : 'rgba(90,255,230,.2)');
     lg.addColorStop(1, 'rgba(0,0,0,0)');
     c.fillStyle = lg; c.beginPath(); c.moveTo(bx - 10, VIEW.SURF); c.lineTo(bx + 10, VIEW.SURF); c.lineTo(x + (i - 1) * R * 0.5 + 30, drawY + R * 0.4); c.lineTo(x + (i - 1) * R * 0.5 - 30, drawY + R * 0.4); c.closePath(); c.fill();
   }
   /* 소용돌이 링 */
   for (let k = 0; k < 3; k++) {
     const p = ((t * 0.32 + k / 3) % 1);
-    c.strokeStyle = isK ? 'rgba(200,110,255,' + ((1 - p) * 0.5) + ')' : 'rgba(80,245,225,' + ((1 - p) * 0.45) + ')';
-    c.lineWidth = 3; c.beginPath(); c.ellipse(x, drawY + R * 0.55, R * (0.7 + p * 1.3), R * (0.26 + p * 0.5), 0, 0, 7); c.stroke();
+    c.strokeStyle = isP ? raidRgba(def.accent2, (1 - p) * 0.6) : isK ? 'rgba(200,110,255,' + ((1 - p) * 0.5) + ')' : 'rgba(80,245,225,' + ((1 - p) * 0.45) + ')';
+    c.lineWidth = isP ? 3.6 : 3; c.beginPath(); c.ellipse(x, drawY + R * 0.55, R * (0.7 + p * 1.3), R * (0.26 + p * 0.5), 0, 0, 7); c.stroke();
   }
   c.restore();
 
@@ -297,11 +300,12 @@ function drawGlobalRaid(c, now) {
     const bx = clamp(x, bw / 2 + 10, W - bw / 2 - 10), by = Math.max(VIEW.SURF + 24, drawY - R * 0.98 - (W < 640 ? 30 : 40));
     c.save();
     c.beginPath(); c.roundRect(bx - bw / 2, by, bw, bh, bh / 2); c.fillStyle = 'rgba(4,8,18,.82)'; c.fill();
-    c.strokeStyle = isK ? 'rgba(220,140,255,.85)' : 'rgba(90,240,220,.85)'; c.lineWidth = 1.4; c.stroke();
+    c.strokeStyle = isP ? raidRgba(def.accent, .9) : isK ? 'rgba(220,140,255,.85)' : 'rgba(90,240,220,.85)'; c.lineWidth = 1.4; c.stroke();
     const fw = Math.max(0, (bw - 4) * hpRatio);
     if (fw > 1) {
       const g = c.createLinearGradient(bx - bw / 2, 0, bx + bw / 2, 0);
-      if (isK) { g.addColorStop(0, '#ff3d6e'); g.addColorStop(.55, '#ff8a3d'); g.addColorStop(1, '#ffd166'); }
+      if (isP) { g.addColorStop(0, def.accent); g.addColorStop(.55, def.accent2); g.addColorStop(1, '#ffffff'); }
+      else if (isK) { g.addColorStop(0, '#ff3d6e'); g.addColorStop(.55, '#ff8a3d'); g.addColorStop(1, '#ffd166'); }
       else { g.addColorStop(0, '#12c9c0'); g.addColorStop(.55, '#3ee6d0'); g.addColorStop(1, '#ffe08a'); }
       c.beginPath(); c.roundRect(bx - bw / 2 + 2, by + 2, fw, bh - 4, (bh - 4) / 2); c.fillStyle = g; c.fill();
     }
