@@ -39,8 +39,8 @@ function drawSpawnOne(c, now, SP) {
     c.lineWidth = 2.2; c.beginPath(); c.ellipse(sx, sy, rr * (0.7 + pulse * 0.7), rr * (0.5 + pulse * 0.5), 0, 0, 7); c.stroke();
   }
   /* 초고등급(코스믹+) 전용 이중 오라 */
-  if (SP.rarity === 'cosmic' || SP.rarity === 'celestial' || SP.rarity === 'eternal' || SP.rarity === 'omega') {
-    const ar = rr * (SP.rarity === 'omega' ? 1.5 : 1.28);
+  if (SP.rarity === 'cosmic' || SP.rarity === 'celestial' || SP.rarity === 'eternal' || SP.rarity === 'omega' || SP.rarity === 'genesis' || SP.rarity === 'absolute') {
+    const ar = rr * (SP.rarity === 'absolute' ? 1.9 : SP.rarity === 'genesis' ? 1.7 : SP.rarity === 'omega' ? 1.5 : 1.28);
     const ag = c.createRadialGradient(sx, sy, ar * 0.2, sx, sy, ar);
     ag.addColorStop(0, meta.color + (dim ? '22' : '66')); ag.addColorStop(.55, meta.color2 + (dim ? '14' : '33')); ag.addColorStop(1, meta.color2 + '00');
     c.fillStyle = ag; c.beginPath(); c.arc(sx, sy, ar, 0, 7); c.fill();
